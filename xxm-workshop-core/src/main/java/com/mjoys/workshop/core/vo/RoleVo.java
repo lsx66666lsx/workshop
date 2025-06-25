@@ -1,0 +1,51 @@
+package com.mjoys.workshop.core.vo;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.workshop.common.constants.PageInfo;
+import lombok.Data;
+import lombok.experimental.Accessors;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.util.Date;
+
+/**
+ * 角色表
+ * @TableName t_role
+ */
+@Data
+@Accessors(chain = true)
+public class RoleVo {
+    /**
+     * 主键
+     */
+    private Integer id;
+
+    /**
+     * 名称
+     */
+    private String roleName;
+
+    /**
+     * 编码
+     */
+    private String code;
+
+    /**
+     * 状态（-1 已删除 0 停用 1启用）
+     */
+    private Integer status;
+
+    /**
+     * 创建时间
+     */
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createdTime;
+
+    /**
+     * 修改时间
+     */
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date modifiedTime;
+}

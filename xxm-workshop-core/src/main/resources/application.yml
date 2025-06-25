@@ -1,11 +1,13 @@
 server:
-  port: 8081
+  port: 8061
   servlet:
     context-path: /api
 spring:
   config:
     activate:
       on-profile: dev
+  jackson:
+    time-zone: Asia/Shanghai
   # 主配置中定义公共属性
   application:
     name: xxm-workshop

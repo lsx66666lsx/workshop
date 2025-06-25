@@ -1,0 +1,55 @@
+package com.mjoys.workshop.common.constants;
+
+import com.mjoys.workshop.common.enums.CodeEnum;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class MessageBeanT<T>{
+    private Integer code;
+    private String message;
+    private T data;
+    //扩展字段
+    private Object extent;
+
+    public MessageBeanT(Integer code, String message) {
+        this.code = code;
+        this.message = message;
+    }
+
+    // 含 code、message、data 的构造器
+    public MessageBeanT(Integer code, String message, T data) {
+        this.code = code;
+        this.message = message;
+        this.data = data;
+    }
+    
+    public static <T> MessageBeanT<T> success() {
+        return new MessageBeanT(CodeEnum.SUCCESS.getCode(), CodeEnum.SUCCESS.getDesc(), null, null);
+    }
+    public static <T> MessageBeanT<T> success(T data) {
+        return new MessageBeanT(CodeEnum.SUCCESS.getCode(), CodeEnum.SUCCESS.getDesc(), data, null);
+    }
+
+    public static <T> MessageBeanT<T> fail() {
+        return new MessageBeanT(CodeEnum.EXCEPTION.getCode(), CodeEnum.EXCEPTION.getDesc(), null, null);
+    }
+    public static <T> MessageBeanT<T> fail(T data) {
+        return new MessageBeanT(CodeEnum.EXCEPTION.getCode(), CodeEnum.EXCEPTION.getDesc(), data, null);
+    }
+
+
+    public static <T> MessageBeanT<T> noData() {
+        return new MessageBeanT(CodeEnum.NODATA.getCode(),CodeEnum.NODATA.getDesc(),null, null);
+    }
+
+    public static <T> MessageBeanT<T> fail(Integer code, String message) {
+        return new MessageBeanT(code, message, null, null);
+    }
+    public static <T> MessageBeanT<T> fail(int code, String message, T data) {
+        return new MessageBeanT(code,message,data, null);
+    }
+}

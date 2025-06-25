@@ -1,0 +1,64 @@
+package com.mjoys.workshop.core.config;
+
+
+import com.mjoys.workshop.common.constants.MessageBeanT;
+import com.mjoys.workshop.common.enums.CodeEnum;
+import com.mjoys.workshop.common.exception.BusinessException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
+
+import java.nio.file.AccessDeniedException;
+import java.sql.SQLSyntaxErrorException;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    // 1. 处理自定义业务异常
+    @ExceptionHandler(BusinessException.class)
+    public MessageBeanT<Void> handleBusinessException(BusinessException e) {
+        log.warn("业务异常: code={}, msg={}", e.getCode(), e.getMessage(), e);
+        return MessageBeanT.fail(e.getCode(), e.getMessage());
+    }
+
+    // 2. 处理参数校验异常
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public MessageBeanT<Map<String, String>> handleValidationException(MethodArgumentNotValidException e) {
+        log.warn("参数校验异常: {}", e.getMessage(), e);
+        Map<String, String> errors = e.getBindingResult().getFieldErrors().stream()
+                .collect(Collectors.toMap(FieldError::getField, FieldError::getDefaultMessage, (v1, v2) -> v1));
+        return MessageBeanT.fail(400, "参数校验失败", errors);
+    }
+
+    // 3. 处理资源不存在异常
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public MessageBeanT<String> handleNotFound(NoHandlerFoundException e) {
+        log.warn("资源不存在: {}", e.getRequestURL(), e);
+        return MessageBeanT.fail(404, "资源不存在"+ e.getRequestURL());
+    }
+
+    // 4. 处理权限不足异常
+    @ExceptionHandler(AccessDeniedException.class)
+    public MessageBeanT<String> handleAccessDenied(AccessDeniedException e) {
+        log.warn("无访问权限: {}", e.getMessage(), e);
+        return MessageBeanT.fail(403, "无访问权限");
+    }
+    @ExceptionHandler(SQLSyntaxErrorException.class)
+    public MessageBeanT handleSQLSyntaxError(SQLSyntaxErrorException ex) {
+        log.error("SQL 语法错误：", ex);
+        return MessageBeanT.fail(CodeEnum.EXCEPTION.getCode(),"系统异常，请联系管理员");
+    }
+
+    // 5. 兜底处理所有未捕获异常
+    @ExceptionHandler(Exception.class)
+    public MessageBeanT<String> handleUnknownException(Exception e) {
+        log.error("系统异常: {}", e.getMessage(), e);
+        return MessageBeanT.fail(500, "系统繁忙，请稍后重试");
+    }
+}

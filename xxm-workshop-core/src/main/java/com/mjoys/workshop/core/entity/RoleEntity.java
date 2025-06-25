@@ -1,0 +1,54 @@
+package com.mjoys.workshop.core.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import java.util.Date;
+import lombok.Data;
+import lombok.experimental.Accessors;
+
+/**
+ * 角色表
+ * @TableName t_role
+ */
+@Data
+@TableName(value ="t_role")
+@Accessors(chain = true)
+public class RoleEntity {
+    /**
+     * 主键
+     */
+    @TableId(value = "id", type = IdType.AUTO)
+    private Integer id;
+
+    /**
+     * 名称
+     */
+    @TableField(value = "role_name")
+    private String roleName;
+
+    /**
+     * 编码
+     */
+    @TableField(value = "code")
+    private String code;
+
+    /**
+     * 状态（-1 已删除 0 停用 1启用）
+     */
+    @TableField(value = "status")
+    private Integer status;
+
+    /**
+     * 创建时间
+     */
+    @TableField(value = "created_time")
+    private Date createdTime;
+
+    /**
+     * 修改时间
+     */
+    @TableField(value = "modified_time")
+    private Date modifiedTime;
+}
