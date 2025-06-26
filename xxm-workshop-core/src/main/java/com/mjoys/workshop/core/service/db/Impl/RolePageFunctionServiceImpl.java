@@ -1,10 +1,14 @@
 package com.mjoys.workshop.core.service.db.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.workshop.core.entity.RolePageFunctionEntity;
 import com.mjoys.workshop.core.mapper.RolePageFunctionEntityMapper;
 import com.mjoys.workshop.core.service.db.IRolePageFunctionService;
 import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+import java.util.List;
 
 /**
 * @author EDY
@@ -15,6 +19,10 @@ import org.springframework.stereotype.Service;
 public class RolePageFunctionServiceImpl extends ServiceImpl<RolePageFunctionEntityMapper, RolePageFunctionEntity>
     implements IRolePageFunctionService {
 
+    @Override
+    public List<RolePageFunctionEntity> getRolePageFunctions(Integer roleId) {
+        return this.query().eq("role_id", roleId).list();
+    }
 }
 
 

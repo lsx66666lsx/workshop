@@ -28,7 +28,7 @@ public class RoleManageController {
         return MessageBeanT.success(list);
     }
     /**
-     * 查询所有的角色列表
+     * 查询角色列表
      * @return
      */
     @PostMapping("/getRoleList")
@@ -36,5 +36,4 @@ public class RoleManageController {
         List<RoleVo> roleList=roleManageService.getRoleList(roleDto);
         return MessageBeanT.success(roleList);
     }
-    //TODO查询角色的页面权限
 }

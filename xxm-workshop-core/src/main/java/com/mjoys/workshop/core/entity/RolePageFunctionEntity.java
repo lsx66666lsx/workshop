@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.workshop.core.vo.RolePageFunctionVo;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -61,4 +62,15 @@ public class RolePageFunctionEntity implements Serializable {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime modifiedTime;
+
+    public RolePageFunctionVo toVo() {
+        RolePageFunctionVo vo = new RolePageFunctionVo();
+        vo.setId(this.id);
+        vo.setRoleId(this.roleId);
+        vo.setPageFunctionId(this.pageFunctionId);
+        vo.setAppId(this.appId);
+        vo.setCreatedTime(this.createdTime);
+        vo.setModifiedTime(this.modifiedTime);
+        return vo;
+    }
 }

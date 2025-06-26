@@ -17,6 +17,10 @@ import java.util.List;
 public class PageFunctionManageController {
     @Resource
     private PageFunctionManageService pageFunctionManageService;
+    /**
+     * 获取所有页面功能
+     * @return
+     */
     @GetMapping("/GetPageFunctions")
     public MessageBeanT getPageFunctions() {
         List<PageFunctionVo> FunctionList =pageFunctionManageService.getPageFunctions();
