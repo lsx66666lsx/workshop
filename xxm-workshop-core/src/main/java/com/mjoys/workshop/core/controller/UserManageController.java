@@ -11,10 +11,9 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.List;
-
-@RequestMapping("/v1/user")
-@RestController
 @Slf4j
+@RestController
+@RequestMapping("/v1/user")
 public class UserManageController {
     @Resource
     private UserManageService userManageService;

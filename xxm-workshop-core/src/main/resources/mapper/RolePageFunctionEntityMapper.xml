@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mjoys.workshop.core.mapper.RolePageFunctionEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.mjoys.workshop.core.entity.RolePageFunctionEntity">
+            <id property="id" column="id" />
+            <result property="roleId" column="role_id" />
+            <result property="pageFunctionId" column="page_function_id" />
+            <result property="appId" column="APPID" />
+            <result property="createdTime" column="created_time" />
+            <result property="modifiedTime" column="modified_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,role_id,page_function_id,APPID,created_time,modified_time
+    </sql>
+</mapper>

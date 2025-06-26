@@ -22,6 +22,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @TableName(value ="t_role")
 @Accessors(chain = true)
 public class RoleEntity implements Serializable {
+    private static final long serialVersionUID = 1L;
     /**
      * 主键
      */
@@ -58,5 +59,7 @@ public class RoleEntity implements Serializable {
      * 修改时间
      */
     @TableField(value = "modified_time")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime modifiedTime;
 }

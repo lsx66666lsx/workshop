@@ -21,6 +21,7 @@ import java.util.Date;
 @Accessors(chain = true)
 @TableName(value ="t_user_role")
 public class UserRoleEntity implements Serializable {
+    private static final long serialVersionUID = 1L;
     /**
      * 主键
      */

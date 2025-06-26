@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mjoys.workshop.core.mapper.PageFunctionEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.mjoys.workshop.core.entity.PageFunctionEntity">
+            <id property="id" column="id" />
+            <result property="name" column="name" />
+            <result property="appId" column="app_id" />
+            <result property="parentId" column="parent_id" />
+            <result property="idPath" column="id_path" />
+            <result property="isLeaf" column="is_leaf" />
+            <result property="type" column="type" />
+            <result property="url" column="url" />
+            <result property="apiPattern" column="api_pattern" />
+            <result property="status" column="status" />
+            <result property="comments" column="comments" />
+            <result property="createdTime" column="created_time" />
+            <result property="modifiedTime" column="modified_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,appid,parentid,id_path,isleaf,
+        type,url,api_pattern,status,comments,
+        created_time,modified_time
+    </sql>
+</mapper>

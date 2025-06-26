@@ -1,0 +1,22 @@
+package com.mjoys.workshop.core.service.db.Impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mjoys.workshop.core.entity.RolePageFunctionEntity;
+import com.mjoys.workshop.core.mapper.RolePageFunctionEntityMapper;
+import com.mjoys.workshop.core.service.db.IRolePageFunctionService;
+import org.springframework.stereotype.Service;
+
+/**
+* @author EDY
+* @description 针对表【t_role_page_function(角色页面功能关系表)】的数据库操作Service实现
+* @createDate 2025-06-26 14:01:57
+*/
+@Service
+public class RolePageFunctionServiceImpl extends ServiceImpl<RolePageFunctionEntityMapper, RolePageFunctionEntity>
+    implements IRolePageFunctionService {
+
+}
+
+
+
+
