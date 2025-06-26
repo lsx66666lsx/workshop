@@ -6,10 +6,12 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mjoys.workshop.common.constants.PageInfo;
+import com.mjoys.workshop.core.entity.RoleEntity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
@@ -44,12 +46,22 @@ public class RoleDto  extends PageInfo {
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createdTime;
+    private LocalDateTime createdTime;
 
     /**
      * 修改时间
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date modifiedTime;
+    private LocalDateTime modifiedTime;
+
+    public RoleEntity toEntity() {
+        return new RoleEntity()
+                .setId(this.id)
+                .setRoleName(this.roleName)
+                .setCode(this.code)
+                .setStatus(this.status)
+                .setCreatedTime(this.createdTime)
+                .setModifiedTime(this.modifiedTime);
+    }
 }

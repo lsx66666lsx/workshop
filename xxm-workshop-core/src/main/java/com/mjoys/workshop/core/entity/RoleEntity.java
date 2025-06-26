@@ -4,9 +4,15 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.springframework.format.annotation.DateTimeFormat;
 
 /**
  * 角色表
@@ -15,7 +21,7 @@ import lombok.experimental.Accessors;
 @Data
 @TableName(value ="t_role")
 @Accessors(chain = true)
-public class RoleEntity {
+public class RoleEntity implements Serializable {
     /**
      * 主键
      */
@@ -44,11 +50,13 @@ public class RoleEntity {
      * 创建时间
      */
     @TableField(value = "created_time")
-    private Date createdTime;
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime createdTime;
 
     /**
      * 修改时间
      */
     @TableField(value = "modified_time")
-    private Date modifiedTime;
+    private LocalDateTime modifiedTime;
 }

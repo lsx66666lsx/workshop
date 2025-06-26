@@ -5,11 +5,13 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.core.dto.UserDto;
 import com.mjoys.workshop.core.entity.UserEntity;
 import com.mjoys.workshop.core.entity.UserRoleEntity;
 import com.mjoys.workshop.core.mapper.UserMapper;
 import com.mjoys.workshop.core.service.db.IUserService;
+import com.mjoys.workshop.core.utils.PageUtils;
 import com.mjoys.workshop.core.vo.UserVo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -26,18 +28,14 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
     @Override
     public List<UserVo> getUserList(UserDto userDto) {
         Page<UserVo> page = new Page<>(userDto.getOffset(), userDto.getLimit());
-        String[] orderByParts = userDto.getOrderBy().split("\\+");
-        if(StringUtils.isNotBlank(userDto.getOrderBy()) && orderByParts.length>0&&!"asc".equals(orderByParts[0])&&!"desc".equals(orderByParts[0])){
-            String column = orderByParts[0];
-            boolean isAsc = false;
-            if(orderByParts.length>1){
-                isAsc = "asc".equalsIgnoreCase(orderByParts[1]);
-            }
-
-            page.addOrder(new OrderItem(column, isAsc));
-        }else{
-            page.addOrder(new OrderItem("created_time", false));
+        if(StringUtils.isNotBlank(userDto.getOrderBy())){
+            String[] orderByParts = userDto.getOrderBy().split("\\+");
+            OrderItem orderItem = PageUtils.getOrderItem(orderByParts);
+            page.addOrder(orderItem);
+        }else {
+            page.addOrder(OrderItem.desc("created_time"));
         }
+
         return userMapper.getUserList(page, userDto.toEntity()).getRecords();
     }
 
@@ -50,6 +48,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
     public void delUserInfo(Integer id) {
         this.update(new LambdaUpdateWrapper<UserEntity>()
                 .eq(UserEntity::getId, id)
-                .set(UserEntity::getStatus, -1));
+                .set(UserEntity::getStatus, BusinessConstants.UserStatus.DELETED));
     }
 }

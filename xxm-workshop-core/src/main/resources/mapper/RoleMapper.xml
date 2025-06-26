@@ -4,16 +4,48 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.mjoys.workshop.core.mapper.RoleMapper">
 
-    <resultMap id="BaseResultMap" type="com.mjoys.workshop.core.entity.RoleEntity">
-            <id property="id" column="id" />
-            <result property="role_name" column="role_name" />
-            <result property="code" column="code" />
-            <result property="status" column="status" />
-            <result property="created_time" column="created_time" />
-            <result property="modified_time" column="modified_time" />
-    </resultMap>
 
     <sql id="Base_Column_List">
         id,role_name,code,status,created_time,modified_time
     </sql>
+
+    <select id="getRoleNameList" resultType="java.lang.String">
+        select role_name from t_role where status = 1
+    </select>
+    <select id="getRoleInfo" resultType="com.mjoys.workshop.core.entity.RoleEntity">
+        select a.id,a.role_name, a.code, a.status,a.created_time,a.modified_time
+        from t_role a
+        <where>
+            <if test="roleEntity.id != null">
+                AND id = #{roleEntity.id}
+            </if>
+            <if test="roleEntity.roleName != null and roleEntity.roleName != ''">
+                AND role_name LIKE CONCAT('%', #{roleEntity.roleName}, '%')
+            </if>
+            <if test="roleEntity.code != null and roleEntity.code != ''">
+                AND code LIKE CONCAT('%', #{roleEntity.code}, '%')
+            </if>
+            <if test="true">
+                AND a.status = 1
+            </if>
+        </where>
+    </select>
+    <select id="getRoleList" resultType="com.mjoys.workshop.core.vo.RoleVo">
+        select a.id,a.role_name, a.code, a.status,a.created_time,a.modified_time
+        from t_role a
+        <where>
+            <if test="roleEntity.id != null">
+                AND id = #{roleEntity.id}
+            </if>
+            <if test="roleEntity.roleName != null and roleEntity.roleName != ''">
+                AND role_name LIKE CONCAT('%', #{roleEntity.roleName}, '%')
+            </if>
+            <if test="roleEntity.code != null and roleEntity.code != ''">
+                AND code LIKE CONCAT('%', #{roleEntity.code}, '%')
+            </if>
+            <if test="true">
+                AND a.status = 1
+            </if>
+        </where>
+    </select>
 </mapper>

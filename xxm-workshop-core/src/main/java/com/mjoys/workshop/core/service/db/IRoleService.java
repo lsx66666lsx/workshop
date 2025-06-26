@@ -1,7 +1,11 @@
 package com.mjoys.workshop.core.service.db;
 
+import com.mjoys.workshop.core.dto.RoleDto;
 import com.mjoys.workshop.core.entity.RoleEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.mjoys.workshop.core.vo.RoleVo;
+
+import java.util.List;
 
 /**
 * @author EDY
@@ -10,5 +14,9 @@ import com.baomidou.mybatisplus.extension.service.IService;
 */
 public interface IRoleService extends IService<RoleEntity> {
 
-    RoleEntity getRoleInfo(String roleName);
+    RoleEntity getRoleInfo(RoleDto roleDto);
+
+    List<String> getRoleNameList();
+
+    List<RoleVo> getRoleList(RoleDto roleDto);
 }
