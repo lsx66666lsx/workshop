@@ -19,7 +19,7 @@ public class JwtUtil {
 
     // 使用安全的密钥生成方式
     private final Key SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS512);
-    private final long EXPIRATION_TIME = 86400000; // 1天、
+    private final long EXPIRATION_TIME = 86400000; // 1天
     public String generateToken(UserDetails userDetails) {
         return Jwts.builder()
                 .setSubject(userDetails.getUsername())

@@ -21,7 +21,7 @@ public class PageFunctionManageController {
      * 获取所有页面功能
      * @return
      */
-    @GetMapping("/GetPageFunctions")
+    @GetMapping("/getPageFunctions")
     public MessageBeanT getPageFunctions() {
         List<PageFunctionVo> FunctionList =pageFunctionManageService.getPageFunctions();
         if (FunctionList == null||FunctionList.size()==0){

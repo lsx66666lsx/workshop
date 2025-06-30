@@ -80,7 +80,7 @@ public class RolePageApiCheckFilter implements Filter {
     public void addDefaultUrl(Set<String> api_patterns) {
         //默认提供接口
         api_patterns.add("/api/v1/auth/login");
-
+        api_patterns.add("/api/v1/auth/logout");
 /*        api_patterns.add("/v1/auth/token");
         api_patterns.add("/v1/uac/user/pagefunctiontree");
         api_patterns.add("/v1/uac/userroles");

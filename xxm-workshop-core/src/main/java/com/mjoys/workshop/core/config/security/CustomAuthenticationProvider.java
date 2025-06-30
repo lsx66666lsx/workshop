@@ -17,20 +17,8 @@ import java.util.Objects;
 import java.util.HashMap;
 
 @Slf4j
-//@Component
 public class CustomAuthenticationProvider extends DaoAuthenticationProvider {
 
-/*    @Autowired
-    private UserDetailsService userDetailsService;
-    @Resource
-    private PasswordEncoder passwordEncoder;
-
-    @PostConstruct
-    public void init() {
-        this.setUserDetailsService(userDetailsService);
-        this.setPasswordEncoder(passwordEncoder);
-    }*/
-    //Service注入
 
     @Override
     protected void additionalAuthenticationChecks(UserDetails userDetails, UsernamePasswordAuthenticationToken authentication) throws AuthenticationException {

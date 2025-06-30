@@ -64,10 +64,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if(StringUtils.isBlank(userJson)){
                     userDetails = userDetailsService.loadUserByUsername(username);
                     redissonClient.getBucket(Constants.redis_user_info_pre +username).set(mapper.writeValueAsString(userDetails), 30, TimeUnit.MINUTES);
-
-                    /*String jsonString = mapper.writeValueAsString(userDetails);
-                    UserDetails userDetails1 = mapper.readValue(jsonString, MjoysUser.class);
-                    System.out.println(userDetails1);*/
                 }else{
 //                    userDetails= mapper.readValue(userJson, MjoysUser.class);
                     userDetails = lenientParseUserDetails(userJson);
@@ -75,13 +71,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-            }else{
+            } else{
                 throw new RuntimeException("token无效");
             }
         }
 
         filterChain.doFilter(request, response);
     }
+    //处理反序列化异常的问题
     private UserDetails lenientParseUserDetails(String userJson) throws JsonProcessingException {
         JsonNode root = mapper.readTree(userJson);
 

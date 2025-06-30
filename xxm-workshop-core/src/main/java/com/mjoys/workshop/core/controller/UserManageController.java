@@ -74,8 +74,8 @@ public class UserManageController {
         return MessageBeanT.success(vo);
     }
 
-    @GetMapping("/delUser/{id}")
-    public MessageBeanT delUser(@PathVariable Integer id){
+    @GetMapping("/delUser")
+    public MessageBeanT delUser(@RequestParam Integer id){
         UserVo uservo = userManageService.getUserInfo(new UserDto().setId(id));
         if(id== null&&uservo==null){
             return MessageBeanT.fail(CodeEnum.NODATA.getCode(),"参数存在空值");

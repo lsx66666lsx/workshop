@@ -16,15 +16,6 @@ import org.springframework.security.core.GrantedAuthority;
 
 @Configuration
 public class JacksonConfig {
-
-    /*@Bean
-    public ObjectMapper objectMapper() {
-        return new ObjectMapper()
-            .registerModule(new JavaTimeModule()) // 支持Java 8日期时间
-            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false) // 不使用时间戳格式
-            .configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false) // 允许空bean
-            .enable(SerializationFeature.INDENT_OUTPUT); // 开发环境美化输出
-    }*/
     @Bean
     public ObjectMapper objectMapper() {
         PolymorphicTypeValidator ptv = BasicPolymorphicTypeValidator.builder()
@@ -34,9 +25,9 @@ public class JacksonConfig {
                 .build();
 
         return new ObjectMapper()
-                .registerModule(new JavaTimeModule())
+                .registerModule(new JavaTimeModule())// 支持Java 8日期时间
                 .registerModule(securityModule())
-                .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
+                .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)// 不使用时间戳格式
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
                 .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true)
                 .setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY)
@@ -47,6 +38,7 @@ public class JacksonConfig {
 
     private SimpleModule securityModule() {
         SimpleModule module = new SimpleModule();
+        //专门处理 GrantedAuthority 类型的反序列化操作。
         module.addDeserializer(GrantedAuthority.class, new GrantedAuthorityDeserializer());
         return module;
     }
