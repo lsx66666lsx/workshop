@@ -2,11 +2,13 @@ package com.mjoys.workshop.core.controller;
 
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.common.enums.CodeEnum;
+import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.UserDto;
 import com.mjoys.workshop.core.service.biz.UserManageService;
 import com.mjoys.workshop.core.vo.UserVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -34,7 +36,8 @@ public class UserManageController {
      * @return
      */
     @PostMapping("/addUserInfo")
-    public MessageBeanT addUserInfo(@RequestBody UserDto userDto){
+    public MessageBeanT addUserInfo(@RequestBody UserDto userDto,
+                                    @AuthenticationPrincipal MjoysUser mjoysUser){
         if(StringUtils.isAnyBlank(userDto.getUser(),userDto.getPassword(),userDto.getName())
                 ||userDto.getRoleIds()==null){
             return MessageBeanT.fail(CodeEnum.NODATA.getCode(),"参数存在空值");
@@ -46,8 +49,7 @@ public class UserManageController {
         userDto.setStatus(1);
         //添加用户信息
         UserVo save = userManageService.save(userDto);
-        //TODO:待登录模块弄完，添加操作人的信息
-        log.info("用户：{} 新增用户：{} ", userDto.getUser(),userDto.getUser());
+        log.info("用户：{} 新增用户：{} ", mjoysUser.getUsername(),userDto.getUser());
         return MessageBeanT.success(save);
     }
     /**
@@ -57,7 +59,8 @@ public class UserManageController {
      * @return
      */
     @PostMapping("/updateUserInfo")
-    public MessageBeanT updateUserInfo(@RequestBody UserDto userDto){
+    public MessageBeanT updateUserInfo(@RequestBody UserDto userDto,
+                                       @AuthenticationPrincipal MjoysUser mjoysUser){
         if(StringUtils.isAnyBlank(userDto.getUser(),userDto.getPassword(),userDto.getName())
                 ||userDto.getRoleIds()==null){
             return MessageBeanT.fail(CodeEnum.NODATA.getCode(),"参数存在空值");
@@ -69,20 +72,19 @@ public class UserManageController {
         userDto.setId(uservo.getId());
         userDto.setCreatedTime(uservo.getCreatedTime());
         UserVo vo = userManageService.updateUserInfo(userDto);
-        //TODO:待登录模块弄完，添加操作人的信息
-        log.info("用户：{} 修改用户：{} ", userDto.getUser(),userDto.getUser());
+        log.info("用户：{} 修改用户：{} ", mjoysUser.getUsername(),userDto.getUser());
         return MessageBeanT.success(vo);
     }
 
     @GetMapping("/delUser")
-    public MessageBeanT delUser(@RequestParam Integer id){
+    public MessageBeanT delUser(@RequestParam Integer id,
+                                @AuthenticationPrincipal MjoysUser mjoysUser){
         UserVo uservo = userManageService.getUserInfo(new UserDto().setId(id));
         if(id== null&&uservo==null){
             return MessageBeanT.fail(CodeEnum.NODATA.getCode(),"参数存在空值");
         }
         userManageService.delUserInfo(id);
-        //TODO:待登录模块弄完，添加操作人的信息
-        log.info("用户：{} 删除用户：{} ", id,uservo.getUser());
+        log.info("用户：{} 删除用户：{} ", mjoysUser.getUsername(),uservo.getUser());
         return MessageBeanT.success();
     }
 }

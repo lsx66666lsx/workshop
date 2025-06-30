@@ -2,7 +2,9 @@ package com.mjoys.workshop.core.controller;
 
 import com.mjoys.workshop.common.constants.Constants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
+import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.UserDto;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
@@ -11,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.provider.OAuth2Authentication;
@@ -20,7 +23,7 @@ import com.mjoys.workshop.utils.JwtUtil;
 import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
-
+@Slf4j
 @RestController
 @RequestMapping("/v1/auth")
 public class AuthController {
@@ -50,12 +53,14 @@ public class AuthController {
         return MessageBeanT.success(jwt);
     }
     @PostMapping("/logout")
-    public MessageBeanT logout(@RequestHeader(value = "Authorization") String token) {
+    public MessageBeanT logout(@RequestHeader(value = "Authorization") String token,
+                               @AuthenticationPrincipal MjoysUser mjoysUser) {
         if(StringUtils.isNotEmpty(token)) {
             String username = jwtUtil.getUsernameFromToken(token);
             redissonClient.getBucket(Constants.redis_user_token_pre + username).delete();
             redissonClient.getBucket(Constants.redis_user_info_pre + username).delete();
         }
+        log.info("用户{}退出",mjoysUser.getUsername());
         return MessageBeanT.success();
     }
 }
