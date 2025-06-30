@@ -3,6 +3,7 @@ package com.mjoys.workshop.core.controller;
 import com.mjoys.workshop.common.constants.Constants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.dto.UserDto;
+import org.apache.commons.lang3.StringUtils;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,10 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.provider.OAuth2Authentication;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.mjoys.workshop.utils.JwtUtil;
 
 import javax.annotation.Resource;
@@ -50,5 +48,14 @@ public class AuthController {
         //5、重复登录时，消除redis中的用户信息
         redissonClient.getBucket(Constants.redis_user_info_pre+userDetails.getUsername()).delete();
         return MessageBeanT.success(jwt);
+    }
+    @PostMapping("/logout")
+    public MessageBeanT logout(@RequestHeader(value = "Authorization") String token) {
+        if(StringUtils.isNotEmpty(token)) {
+            String username = jwtUtil.getUsernameFromToken(token);
+            redissonClient.getBucket(Constants.redis_user_token_pre + username).delete();
+            redissonClient.getBucket(Constants.redis_user_info_pre + username).delete();
+        }
+        return MessageBeanT.success();
     }
 }
