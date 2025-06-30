@@ -45,4 +45,8 @@ public class BusinessConstants {
          */
         public static final Integer ENABLED = 1;
     }
+    public static class login {
+        public static String check_login_limit_attempt_redis_pre = "check_login_limit_attempt-";
+        public static String check_login_limit_time_redis_pre = "check_login_limit_time-";
+    }
 }

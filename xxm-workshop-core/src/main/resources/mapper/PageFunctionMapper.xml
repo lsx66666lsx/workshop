@@ -2,7 +2,7 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.mjoys.workshop.core.mapper.PageFunctionEntityMapper">
+<mapper namespace="com.mjoys.workshop.core.mapper.PageFunctionMapper">
 
     <resultMap id="BaseResultMap" type="com.mjoys.workshop.core.entity.PageFunctionEntity">
             <id property="id" column="id" />
@@ -25,4 +25,12 @@
         type,url,api_pattern,status,comments,
         created_time,modified_time
     </sql>
+    <select id="getPageFunctionId" resultType="java.lang.Integer">
+        select id from t_page_function
+        <where>
+            <if test="requestURI != null">
+                and api_pattern LIKE CONCAT('%',#{requestURI},'%')
+            </if>
+        </where>
+    </select>
 </mapper>

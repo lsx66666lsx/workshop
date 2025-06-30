@@ -9,7 +9,7 @@ import com.mjoys.workshop.core.entity.RolePageFunctionEntity;
 * @createDate 2025-06-26 14:01:57
 * @Entity com.mjoys.workshop.core.vo.RolePageFunctionEntity
 */
-public interface RolePageFunctionEntityMapper extends BaseMapper<RolePageFunctionEntity> {
+public interface RolePageFunctionMapper extends BaseMapper<RolePageFunctionEntity> {
 
 }
 

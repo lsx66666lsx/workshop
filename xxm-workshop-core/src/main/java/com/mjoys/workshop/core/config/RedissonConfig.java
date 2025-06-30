@@ -1,9 +1,11 @@
 package com.mjoys.workshop.core.config;
 
 import com.alibaba.druid.filter.config.ConfigTools;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.logging.log4j.util.Strings;
 import org.redisson.Redisson;
 import org.redisson.client.codec.StringCodec;
+import org.redisson.codec.JsonJacksonCodec;
 import org.redisson.config.ClusterServersConfig;
 import org.redisson.config.Config;
 import org.redisson.config.SentinelServersConfig;
@@ -27,6 +29,9 @@ public class RedissonConfig {
 
     @Value("${spring.redis.decrypt.key:}")
     private String redisDecryptkey;
+
+    @Autowired
+    private ObjectMapper mapper;
 
     @Bean
     public Redisson redisson() throws Exception {
@@ -70,7 +75,9 @@ public class RedissonConfig {
         }
 
         //指定序列化方式防止升级导致日期格式不匹配的错误
-        config.setCodec(new StringCodec(StandardCharsets.UTF_8));
+//        config.setCodec(new StringCodec(StandardCharsets.UTF_8));
+        // 使用自定义的Jackson配置
+        config.setCodec(new JsonJacksonCodec(mapper));
         return (Redisson) Redisson.create(config);
     }
 

@@ -54,7 +54,7 @@ public class UserManageService {
     }
 
     /**
-     * 获取用户信息,传入的参数就是条件信息
+     * 获取正常的用户信息,传入的参数就是条件信息
      * @param userDto
      * @return
      */

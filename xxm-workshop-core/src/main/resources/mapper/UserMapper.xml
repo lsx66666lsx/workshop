@@ -26,7 +26,7 @@
         GROUP BY a.user
     </select>
     <select id="getUserInfo" resultType="com.mjoys.workshop.core.entity.UserEntity">
-        select a.id,a.user, a.name, a.phone,a.created_time,a.modified_time
+        select a.id,a.user,a.password, a.name, a.phone,a.status,a.created_time,a.modified_time
         from t_user a
         <where>
             <if test="userEntity.id != null">
@@ -41,9 +41,14 @@
             <if test="userEntity.phone != null and userEntity.phone != ''">
                 AND phone LIKE CONCAT('%', #{userEntity.phone}, '%')
             </if>
-            <if test="true">
-                AND a.status = 1
-            </if>
+            <choose>
+                <when test="userEntity.status != null">
+                    AND a.status = #{userEntity.status}
+                </when>
+                <otherwise>
+                    AND a.status = 1
+                </otherwise>
+            </choose>
         </where>
     </select>
 </mapper>

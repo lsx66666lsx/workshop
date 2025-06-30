@@ -13,4 +13,5 @@ import java.util.List;
 public interface IRolePageFunctionService extends IService<RolePageFunctionEntity> {
 
     List<RolePageFunctionEntity> getRolePageFunctions(Integer roleId);
+
 }

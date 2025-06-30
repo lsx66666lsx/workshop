@@ -14,4 +14,6 @@ import java.util.List;
 public interface IPageFunctionService extends IService<PageFunctionEntity> {
 
     List<PageFunctionEntity> getPageFunctions();
+
+    List<Integer> getPageFunctionId(String requestURI);
 }

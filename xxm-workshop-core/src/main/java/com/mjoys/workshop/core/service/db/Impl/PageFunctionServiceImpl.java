@@ -2,11 +2,11 @@ package com.mjoys.workshop.core.service.db.Impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.workshop.core.entity.PageFunctionEntity;
-import com.mjoys.workshop.core.mapper.PageFunctionEntityMapper;
+import com.mjoys.workshop.core.mapper.PageFunctionMapper;
 import com.mjoys.workshop.core.service.db.IPageFunctionService;
-import com.mjoys.workshop.core.vo.PageFunctionVo;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
 
@@ -16,12 +16,20 @@ import java.util.List;
 * @createDate 2025-06-26 13:57:06
 */
 @Service
-public class PageFunctionServiceImpl extends ServiceImpl<PageFunctionEntityMapper, PageFunctionEntity>
+public class PageFunctionServiceImpl extends ServiceImpl<PageFunctionMapper, PageFunctionEntity>
     implements IPageFunctionService {
 
+    @Resource
+    private PageFunctionMapper pageFunctionMapper;
     @Override
     public List<PageFunctionEntity> getPageFunctions() {
         return this.list();
+    }
+
+    @Override
+    public List<Integer> getPageFunctionId(String requestURI) {
+        List<Integer> list=pageFunctionMapper.getPageFunctionId(requestURI);
+        return list;
     }
 }
 
