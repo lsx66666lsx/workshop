@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
-
+//用于在应用启动时解密数据源密码并覆盖配置中的原始密码
 @Component
 public class DataSourceOverrideEnvProcessor implements EnvironmentPostProcessor {
 
