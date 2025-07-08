@@ -1,8 +1,6 @@
 // JwtAuthenticationFilter.java
 package com.mjoys.workshop.core.config.security;
 
-import com.alibaba.fastjson.JSON;
-import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -55,7 +53,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String redisToken = (String) redissonClient.getBucket(Constants.redis_user_token_pre + username).get();
                 //3、防止重复登录和token过期
                 if(redisToken==null||!redisToken.equals(token)||!jwtUtil.validateToken(token, username)){
-                    throw new RuntimeException("token失效重新登录");
+                    filterChain.doFilter(request, response);
+//                    throw new BadCredentialsException("token失效请重新登录");
                 }
                 //4、从redis中获取用户信息
                 String userJson = (String) redissonClient.getBucket(Constants.redis_user_info_pre +username).get();
@@ -71,9 +70,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-            } else{
-                throw new RuntimeException("token无效");
             }
+            /*else{
+                throw new BadCredentialsException("token失效请重新登录");
+            }*/
         }
 
         filterChain.doFilter(request, response);

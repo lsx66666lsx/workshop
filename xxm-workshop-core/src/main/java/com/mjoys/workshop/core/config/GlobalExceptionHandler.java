@@ -5,6 +5,8 @@ import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.common.enums.CodeEnum;
 import com.mjoys.workshop.common.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -43,19 +45,19 @@ public class GlobalExceptionHandler {
         return MessageBeanT.fail(404, "资源不存在"+ e.getRequestURL());
     }
 
-    // 4. 处理权限不足异常
-    @ExceptionHandler(AccessDeniedException.class)
-    public MessageBeanT<String> handleAccessDenied(AccessDeniedException e) {
-        log.warn("无访问权限: {}", e.getMessage(), e);
-        return MessageBeanT.fail(403, "无访问权限");
-    }
     @ExceptionHandler(SQLSyntaxErrorException.class)
     public MessageBeanT handleSQLSyntaxError(SQLSyntaxErrorException ex) {
         log.error("SQL 语法错误：", ex);
         return MessageBeanT.fail(CodeEnum.EXCEPTION.getCode(),"系统异常，请联系管理员");
     }
 
-    // 5. 兜底处理所有未捕获异常
+    @ExceptionHandler({AuthenticationException.class})
+    public MessageBeanT<String> handleBadCredentialsException(AuthenticationException e) {
+        log.error("账号或密码错误: {}", e.getMessage(), e);
+        return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(),"账号或密码错误");
+    }
+
+    // 兜底处理所有未捕获异常
     @ExceptionHandler(Exception.class)
     public MessageBeanT<String> handleUnknownException(Exception e) {
         log.error("系统异常: {}", e.getMessage(), e);

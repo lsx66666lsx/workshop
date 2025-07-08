@@ -25,10 +25,4 @@ public class MyPasswordEncoder extends MessageDigestPasswordEncoder {
 		}
 		return false;
 	}
-
-	public static void main(String[] args) {
-		String a= "e09aee5d6628d90265f714537281e8eb0a95c338";
-//		System.out.println(StringUtil.getSHA1(String.format("%s%s", Constants.SECRET_KEY , "888888")));
-//		System.out.println(StringUtil.getSHA1(String.format("%s%s", Constants.SECRET_KEY , "Xxm@135246")));
-	}
 }

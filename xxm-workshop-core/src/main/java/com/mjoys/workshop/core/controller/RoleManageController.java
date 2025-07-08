@@ -5,7 +5,6 @@ import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.RoleDto;
 import com.mjoys.workshop.core.service.biz.RoleManageService;
 import com.mjoys.workshop.core.vo.RoleVo;
-import com.sun.deploy.security.MozillaJSSDSASignature;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;

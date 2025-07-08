@@ -6,11 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerIntercept
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * @Desc MybatisPlusConfig
- * @Author wuyr
- * @Date 2023/8/28 17:03
- **/
+
 @Configuration
 public class MybatisPlusConfig {
     /**
