@@ -72,8 +72,6 @@ public class RedissonConfig {
             config.useSingleServer().setAddress("redis://" + redisProperties.getHost() + ":" + redisProperties.getPort()).setPassword(redisPassword1);
         }
 
-        //指定序列化方式防止升级导致日期格式不匹配的错误
-//        config.setCodec(new StringCodec(StandardCharsets.UTF_8));
         // 使用自定义的Jackson配置
         config.setCodec(new JsonJacksonCodec(mapper));
         return (Redisson) Redisson.create(config);

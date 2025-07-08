@@ -1,4 +1,4 @@
-package com.mjoys.workshop.core.config;
+package com.mjoys.workshop.core.exception;
 
 
 import com.mjoys.workshop.common.constants.MessageBeanT;
@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
-import java.nio.file.AccessDeniedException;
 import java.sql.SQLSyntaxErrorException;
 import java.util.Map;
 import java.util.stream.Collectors;

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mjoys.workshop.core.mapper.ServiceInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.mjoys.workshop.core.entity.ServiceEntity">
+            <id property="id" column="id" />
+            <result property="service_version" column="service_version" />
+            <result property="service_type" column="service_type" />
+            <result property="service_description" column="service_description" />
+            <result property="reference_version" column="reference_version" />
+            <result property="created_by" column="created_by" />
+            <result property="created_time" column="created_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,service_version,service_type,service_description,reference_version,created_by,
+        created_time
+    </sql>
+</mapper>
