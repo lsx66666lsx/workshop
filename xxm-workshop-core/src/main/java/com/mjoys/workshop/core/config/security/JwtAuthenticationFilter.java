@@ -54,7 +54,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 //3、防止重复登录和token过期
                 if(redisToken==null||!redisToken.equals(token)||!jwtUtil.validateToken(token, username)){
                     filterChain.doFilter(request, response);
-//                    throw new BadCredentialsException("token失效请重新登录");
                 }
                 //4、从redis中获取用户信息
                 String userJson = (String) redissonClient.getBucket(Constants.redis_user_info_pre +username).get();
@@ -64,16 +63,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     userDetails = userDetailsService.loadUserByUsername(username);
                     redissonClient.getBucket(Constants.redis_user_info_pre +username).set(mapper.writeValueAsString(userDetails), 30, TimeUnit.MINUTES);
                 }else{
-//                    userDetails= mapper.readValue(userJson, MjoysUser.class);
                     userDetails = lenientParseUserDetails(userJson);
                 }
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
-            /*else{
-                throw new BadCredentialsException("token失效请重新登录");
-            }*/
         }
 
         filterChain.doFilter(request, response);

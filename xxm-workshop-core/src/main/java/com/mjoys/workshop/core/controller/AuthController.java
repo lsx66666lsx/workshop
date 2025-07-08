@@ -4,6 +4,8 @@ import com.mjoys.workshop.common.constants.Constants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.UserDto;
+import com.mjoys.workshop.core.service.db.IUserService;
+import com.mjoys.workshop.core.vo.UserVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.redisson.api.RedissonClient;
@@ -27,6 +29,8 @@ public class AuthController {
     @Resource
     private JwtUtil jwtUtil;
 
+    @Resource
+    private IUserService userService;
     @Resource
     private RedissonClient redissonClient;
     @PostMapping("/login")
@@ -56,5 +60,15 @@ public class AuthController {
         }
         log.info("用户{}退出",mjoysUser.getUsername());
         return MessageBeanT.success();
+    }
+
+    @PostMapping("/token")
+    public MessageBeanT getUserInfoByToken(@RequestHeader(value = "Authorization") String token,
+                                           @AuthenticationPrincipal MjoysUser mjoysUser) {
+        if(StringUtils.isEmpty(token)) {
+            return MessageBeanT.fail("token不能为空");
+        }
+        UserVo userRoleInfo = userService.getUserRoleInfo(new UserDto().setName(mjoysUser.getUsername()));
+        return MessageBeanT.success(userRoleInfo);
     }
 }

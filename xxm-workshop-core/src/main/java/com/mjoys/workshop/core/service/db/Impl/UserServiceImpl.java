@@ -1,6 +1,5 @@
 package com.mjoys.workshop.core.service.db.Impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -8,7 +7,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.core.dto.UserDto;
 import com.mjoys.workshop.core.entity.UserEntity;
-import com.mjoys.workshop.core.entity.UserRoleEntity;
 import com.mjoys.workshop.core.mapper.UserMapper;
 import com.mjoys.workshop.core.service.db.IUserService;
 import com.mjoys.workshop.core.utils.PageUtils;
@@ -17,8 +15,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -37,6 +33,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
         }
 
         return userMapper.getUserList(page, userDto.toEntity()).getRecords();
+    }
+    @Override
+    public UserVo getUserRoleInfo(UserDto userDto){
+        return userMapper.getUserRoleInfo(userDto.toEntity());
     }
 
     @Override

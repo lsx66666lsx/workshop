@@ -51,4 +51,25 @@
             </choose>
         </where>
     </select>
+    <select id="getUserRoleInfo" resultType="com.mjoys.workshop.core.vo.UserVo">
+        SELECT a.id,a.user, a.name, a.phone,a.created_time,a.modified_time,
+        GROUP_CONCAT(c.role_name SEPARATOR ',') AS role_name
+        FROM t_user a
+        LEFT JOIN t_user_role b ON a.id = b.user_id
+        LEFT JOIN t_role c ON b.role_id = c.id
+        <where>
+            <if test="userEntity.user != null and userEntity.user != ''">
+                AND user LIKE CONCAT('%', #{userEntity.user}, '%')
+            </if>
+            <if test="userEntity.name != null and userEntity.name != ''">
+                AND name LIKE CONCAT('%', #{userEntity.name}, '%')
+            </if>
+            <if test="userEntity.phone != null and userEntity.phone != ''">
+                AND phone LIKE CONCAT('%', #{userEntity.phone}, '%')
+            </if>
+            <if test="true">
+                AND a.status = 1
+            </if>
+        </where>
+    </select>
 </mapper>

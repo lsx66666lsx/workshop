@@ -75,5 +75,6 @@ public class RolePageApiCheckFilter implements Filter {
         //默认提供接口
         api_patterns.add("/api/v1/auth/login");
         api_patterns.add("/api/v1/auth/logout");
+        api_patterns.add("/api/v1/auth/token");
     }
 }

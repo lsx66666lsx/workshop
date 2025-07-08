@@ -12,6 +12,8 @@ public interface IUserService extends IService<UserEntity> {
 
     List<UserVo> getUserList(UserDto userDto);
 
+    UserVo getUserRoleInfo(UserDto userDto);
+
     UserEntity getUserInfo(UserDto userDto);
 
     void delUserInfo(Integer id);

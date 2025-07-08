@@ -10,6 +10,7 @@ import org.apache.ibatis.annotations.Param;
 public interface UserMapper extends BaseMapper<UserEntity> {
     Page<UserVo> getUserList(@Param("page") Page<UserVo> page, @Param("userEntity") UserEntity userEntity);
 
-
     UserEntity getUserInfo(@Param("userEntity")UserEntity userEntity);
+
+    UserVo getUserRoleInfo(@Param("userEntity")UserEntity userEntity);
 }
