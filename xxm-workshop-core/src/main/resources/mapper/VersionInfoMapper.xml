@@ -17,4 +17,19 @@
             </if>
         </where>
     </select>
+    <select id="getReleaseInfoByVersion" resultType="com.mjoys.workshop.core.entity.ReleaseVersionEntity">
+        select *
+        from t_version_info
+        <where>
+            <if test="entity.id != null">
+                AND id = #{entity.id}
+            </if>
+            <if test="entity.releaseVersion != null and entity.releaseVersion != ''">
+                AND release_version LIKE CONCAT('%', #{entity.releaseVersion}, '%')
+            </if>
+            <if test="entity.versionInfo != null and entity.versionInfo != ''">
+                AND version_info LIKE CONCAT('%', #{entity.versionInfo}, '%')
+            </if>
+        </where>
+    </select>
 </mapper>

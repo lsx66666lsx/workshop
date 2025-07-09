@@ -16,6 +16,8 @@ import org.apache.ibatis.annotations.Param;
 public interface VersionInfoMapper extends BaseMapper<ReleaseVersionEntity> {
 
     IPage<ReleaseVersionVo> getReleaseVersionList(@Param("page") Page<ReleaseVersionVo> page, @Param("entity") ReleaseVersionEntity entity);
+
+    ReleaseVersionEntity getReleaseInfoByVersion(@Param("entity")ReleaseVersionEntity entity);
 }
 
 

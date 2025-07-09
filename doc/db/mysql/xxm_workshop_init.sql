@@ -100,6 +100,9 @@ VALUES
     ('添加服务列表',1,17,'16,17,19',1,2,NULL,'/api/service/manage/addServiceInfo',1,'添加服务列表'),
     ('获取所有服务类型',1,17,'16,17,20',1,2,NULL,'/api/service/manage/getServiceType',1,'获取所有服务类型'),
     ('更新服务信息',1,17,'16,17,21',1,2,NULL,'/api/service/manage/updateServiceInfo',1,'更新服务信息'),
+    ('发布版本管理',1,16,'16,22',0,1,'/version/manage/release',NULL,1,'发布版本管理'),
+    ("获取发布版本列表",1,22,'16,22,23',1,2,NULL,'/api/release/manage/getReleaseVersionList',1,"获取发布版本列表"),
+    ("添加发布版本",1,22,'16,22,24',1,2,NULL,'/api/release/manage/addReleaseVersion',1,"添加发布版本")
 
 
 INSERT INTO xxm_workshop.t_role_page_function (role_id, page_function_id, app_id)
@@ -114,7 +117,12 @@ VALUES
     (1, 18, 1),
     (1, 19, 1),
     (1, 20, 1),
-    (1, 21, 1)
+    (1, 21, 1),
+    (1, 22, 1),
+    (1, 23, 1),
+    (1, 24, 1)
+
+
 
 
 

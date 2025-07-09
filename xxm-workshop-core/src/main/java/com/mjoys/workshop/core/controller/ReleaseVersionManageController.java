@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 @RestController
@@ -22,41 +23,70 @@ import java.util.List;
 public class ReleaseVersionManageController {
     @Resource
     private ReleaseVersionManageService releaseVersionManageService;
+
     /**
      * 查询所有的引用版本
+     *
      * @return
      */
     @PostMapping("/getReleaseVersion")
     public MessageBeanT getReleaseVersion() {
         return MessageBeanT.success();
     }
+
     /**
      * 获取发布版本列表
      */
     @PostMapping("/getReleaseVersionList")
     public MessageBeanT getReleaseVersionList(@RequestBody ReleaseVersionDto releaseVersionDto,
                                               @AuthenticationPrincipal MjoysUser mjoysUser) {
-        List<ReleaseVersionVo> voList=releaseVersionManageService.getReleaseVersionList(releaseVersionDto);
+        List<ReleaseVersionVo> voList = releaseVersionManageService.getReleaseVersionList(releaseVersionDto);
         return MessageBeanT.success(voList);
     }
+
     /**
      * 添加发布版本
      */
     @PostMapping("/addReleaseVersion")
     public MessageBeanT addReleaseVersion(@RequestBody ReleaseVersionDto releaseVersionDto,
                                           @AuthenticationPrincipal MjoysUser mjoysUser) {
-        if (StringUtils.isAnyBlank(releaseVersionDto.getReleaseVersion(), releaseVersionDto.getVersionInfo())){
+        if (StringUtils.isAnyBlank(releaseVersionDto.getReleaseVersion(), releaseVersionDto.getVersionInfo())) {
             log.error("添加发布版本失败，参数为空");
             return MessageBeanT.fail("添加发布版本失败，参数为空");
         }
-        ReleaseVersionVo releaseInfoVo =releaseVersionManageService.getReleaseInfo(releaseVersionDto);
-        if (releaseInfoVo != null){
+        ReleaseVersionVo releaseInfoVo = releaseVersionManageService.getReleaseInfo(releaseVersionDto);
+        if (releaseInfoVo != null) {
             log.error("添加发布版本失败，该版本已存在");
             return MessageBeanT.fail("添加发布版本失败，该版本已存在");
         }
         releaseVersionDto.setCreatedBy(mjoysUser.getUsername()).setUpdateBy(mjoysUser.getUsername());
-        ReleaseVersionVo versionInfoVo=releaseVersionManageService.addReleaseVersion(releaseVersionDto);
-        log.info("用户：{} 添加发布版本：{}", mjoysUser.getUsername(),versionInfoVo.getReleaseVersion());
+        ReleaseVersionVo versionInfoVo = releaseVersionManageService.addReleaseVersion(releaseVersionDto);
+        log.info("用户：{} 添加发布版本：{}", mjoysUser.getUsername(), versionInfoVo.getReleaseVersion());
         return MessageBeanT.success(versionInfoVo);
+    }
+
+    /**
+     * 更新发布版本信息
+     */
+    @PostMapping("/updateReleaseVersion")
+    public MessageBeanT updateReleaseVersion(@RequestBody ReleaseVersionDto releaseVersionDto,
+                                             @AuthenticationPrincipal MjoysUser mjoysUser) {
+        if (StringUtils.isAnyBlank(releaseVersionDto.getReleaseVersion(), releaseVersionDto.getVersionInfo())|| releaseVersionDto.getId() == null) {
+            log.error("更新发布版本失败，参数为空");
+            return MessageBeanT.fail("更新发布版本失败，参数为空");
+        }
+        ReleaseVersionDto dto = new ReleaseVersionDto().setId(releaseVersionDto.getId()).setReleaseVersion(releaseVersionDto.getReleaseVersion());
+        ReleaseVersionVo releaseInfoVo = releaseVersionManageService.getReleaseInfo(dto);
+        if (releaseInfoVo == null) {
+            log.error("更新发布版本失败，该版本不存在");
+            return MessageBeanT.fail("更新发布版本失败，该版本不存在");
+        } else if (!Objects.equals(releaseInfoVo.getReleaseVersion(), releaseVersionDto.getReleaseVersion())) {
+            log.error("禁止修改发布版本的版本号");
+            return MessageBeanT.fail("禁止修改发布版本的版本号");
+        }
+        releaseVersionDto.setUpdateBy(mjoysUser.getUsername());
+        Boolean result = releaseVersionManageService.updateReleaseVersion(releaseVersionDto);
+        log.info("用户：{} 更新发布版本：{}", mjoysUser.getUsername(), releaseInfoVo.getReleaseVersion());
+        return result ? MessageBeanT.success() : MessageBeanT.fail();
     }
 }

@@ -29,15 +29,30 @@ public class ReleaseVersionManageService {
         return MessageBeanT.success();
     }
 
+    /**
+     * 获取发布版本列表
+     * @param versionInfoDto
+     * @return
+     */
     public List<ReleaseVersionVo> getReleaseVersionList(ReleaseVersionDto versionInfoDto) {
         return versionInfoService.getReleaseVersionList(versionInfoDto);
     }
 
+    /**
+     * 获取发布版本信息
+     * @param versionInfoDto
+     * @return
+     */
     public ReleaseVersionVo getReleaseInfo(ReleaseVersionDto versionInfoDto) {
-        ReleaseVersionVo vo=versionInfoService.getReleaseInfoByVersion(versionInfoDto);
-        return vo;
+
+        return versionInfoService.getReleaseInfoByVersion(versionInfoDto);
     }
 
+    /**
+     * 添加发布版本
+     * @param versionInfoDto
+     * @return
+     */
     @Transactional
     public ReleaseVersionVo addReleaseVersion(ReleaseVersionDto versionInfoDto) {
         //1、添加发布版本
@@ -49,5 +64,15 @@ public class ReleaseVersionManageService {
         VersionServiceDto versionServiceDto = new VersionServiceDto().setReleaseVersionId(vo.getId()).setTypeList(serviceType).setCreatedBy(versionInfoDto.getCreatedBy());
         versionServiceInfoService.addBatchVersionServiceInfo(versionServiceDto);
         return vo;
+    }
+
+    /**
+     * 更新发布版本
+     * @param releaseVersionDto
+     * @return
+     */
+    public Boolean updateReleaseVersion(ReleaseVersionDto releaseVersionDto) {
+
+        return versionInfoService.updateReleaseVersion(releaseVersionDto);
     }
 }

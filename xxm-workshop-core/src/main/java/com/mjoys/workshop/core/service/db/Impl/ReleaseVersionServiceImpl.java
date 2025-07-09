@@ -42,9 +42,14 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
 
     @Override
     public ReleaseVersionVo getReleaseInfoByVersion(ReleaseVersionDto versionInfoDto) {
-        QueryWrapper<ReleaseVersionEntity> queryWrapper = new QueryWrapper<>();
+        /*QueryWrapper<ReleaseVersionEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("id", versionInfoDto.getId());
         queryWrapper.eq("release_version", versionInfoDto.getReleaseVersion());
         ReleaseVersionEntity versionInfoEntity = versionInfoMapper.selectOne(queryWrapper);
+        if (versionInfoEntity == null){
+            return null;
+        }*/
+        ReleaseVersionEntity versionInfoEntity = versionInfoMapper.getReleaseInfoByVersion(versionInfoDto.toEntity());
         if (versionInfoEntity == null){
             return null;
         }
@@ -56,6 +61,13 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
         ReleaseVersionEntity entity = versionInfoDto.toEntity();
         this.save(entity);
         return entity.toVo();
+    }
+
+    @Override
+    public Boolean updateReleaseVersion(ReleaseVersionDto releaseVersionDto) {
+        ReleaseVersionEntity entity = releaseVersionDto.toEntity();
+
+        return this.updateById(entity);
     }
 }
 

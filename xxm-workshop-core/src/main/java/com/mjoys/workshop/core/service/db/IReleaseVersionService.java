@@ -19,4 +19,6 @@ public interface IReleaseVersionService extends IService<ReleaseVersionEntity> {
     ReleaseVersionVo getReleaseInfoByVersion(ReleaseVersionDto versionInfoDto);
 
     ReleaseVersionVo addReleaseVersion(ReleaseVersionDto versionInfoDto);
+
+    Boolean updateReleaseVersion(ReleaseVersionDto releaseVersionDto);
 }
