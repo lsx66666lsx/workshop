@@ -42,8 +42,6 @@ public class ServiceVo {
     /**
      * 创建人
      */
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private String createBy;
 
     /**

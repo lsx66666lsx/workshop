@@ -24,4 +24,19 @@
             </if>
         </where>
     </select>
+    <select id="getServiceInfo" resultType="com.mjoys.workshop.core.entity.ServiceEntity">
+        SELECT *
+        FROM t_service_info
+        <where>
+            <if test="serviceEntity.serviceVersion != null and serviceEntity.serviceVersion != ''">
+                AND service_version LIKE CONCAT('%', #{serviceEntity.serviceVersion}, '%')
+            </if>
+            <if test="serviceEntity.serviceType != null and serviceEntity.serviceType != ''">
+                AND service_type LIKE CONCAT('%', #{serviceEntity.serviceType}, '%')
+            </if>
+            <if test="serviceEntity.serviceDescription != null and serviceEntity.serviceDescription != ''">
+                AND service_description LIKE CONCAT('%', #{serviceEntity.serviceDescription}, '%')
+            </if>
+        </where>
+    </select>
 </mapper>

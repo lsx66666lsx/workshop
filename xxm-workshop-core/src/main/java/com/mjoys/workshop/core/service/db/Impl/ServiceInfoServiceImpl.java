@@ -9,12 +9,10 @@ import com.mjoys.workshop.core.mapper.ServiceInfoMapper;
 import com.mjoys.workshop.core.service.db.IServiceInfoService;
 import com.mjoys.workshop.core.utils.PageUtils;
 import com.mjoys.workshop.core.vo.ServiceVo;
-import com.mjoys.workshop.core.vo.UserVo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -39,6 +37,20 @@ public class ServiceInfoServiceImpl extends ServiceImpl<ServiceInfoMapper, Servi
             page.addOrder(OrderItem.desc("created_time"));
         }
         return serviceInfoMapper.getServiceList(page,serviceDto.toEntity()).getRecords();
+    }
+    @Override
+    public ServiceVo getServiceInfo(ServiceDto serviceDto) {
+        ServiceEntity serviceEntity=serviceInfoMapper.getServiceInfo(serviceDto.toEntity());
+        if(serviceEntity==null){
+            return null;
+        }
+        return serviceEntity.toVo();
+    }
+
+    @Override
+    public ServiceVo addServiceInfo(ServiceEntity entity) {
+        this.save(entity);
+        return entity.toVo();
     }
 }
 

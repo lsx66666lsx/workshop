@@ -66,6 +66,7 @@ public class AuthController {
     public MessageBeanT getUserInfoByToken(@RequestHeader(value = "Authorization") String token,
                                            @AuthenticationPrincipal MjoysUser mjoysUser) {
         if(StringUtils.isEmpty(token)) {
+            log.error("token不能为空");
             return MessageBeanT.fail("token不能为空");
         }
         UserVo userRoleInfo = userService.getUserRoleInfo(new UserDto().setName(mjoysUser.getUsername()));

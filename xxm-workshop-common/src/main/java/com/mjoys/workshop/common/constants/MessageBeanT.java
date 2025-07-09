@@ -40,6 +40,9 @@ public class MessageBeanT<T>{
     public static <T> MessageBeanT<T> fail(T data) {
         return new MessageBeanT(CodeEnum.EXCEPTION.getCode(), CodeEnum.EXCEPTION.getDesc(), data, null);
     }
+    public static <T> MessageBeanT<T> fail(String message) {
+        return new MessageBeanT(CodeEnum.EXCEPTION.getCode(), message, null, null);
+    }
 
 
     public static <T> MessageBeanT<T> noData() {

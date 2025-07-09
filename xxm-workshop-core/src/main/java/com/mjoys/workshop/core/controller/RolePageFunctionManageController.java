@@ -22,7 +22,8 @@ public class RolePageFunctionManageController {
     @GetMapping("/getRolePageFunctions")
     public MessageBeanT getRolePageFunctions(@RequestParam Integer roleId) {
         if (roleId==null){
-            return MessageBeanT.fail("参数role_id不能为空");
+            log.info("参数roleId不能为空");
+            return MessageBeanT.fail("参数roleId不能为空");
         }
         List<RolePageFunctionVo> RolePageFunctionVoList =rolePageFunctionManageService.getRolePageFunctions(roleId);
         if (RolePageFunctionVoList == null||RolePageFunctionVoList.size()==0){

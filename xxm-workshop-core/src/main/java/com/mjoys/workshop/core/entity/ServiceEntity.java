@@ -1,13 +1,11 @@
 package com.mjoys.workshop.core.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 
 import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.workshop.core.vo.ServiceVo;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -18,6 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @Accessors(chain = true)
+@TableName(value ="t_service_info")
 public class ServiceEntity {
     /**
      * 主键ID
@@ -53,15 +52,23 @@ public class ServiceEntity {
      * 创建人
      */
     @TableField(value = "created_by")
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private String createdBy;
 
     /**
      * 创建时间
      */
-    @TableField(value = "created_time")
+    @TableField(value = "created_time", fill = FieldFill.INSERT)
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdTime;
+
+    public ServiceVo toVo() {
+        return new ServiceVo().setId(this.id)
+                .setServiceVersion(this.serviceVersion)
+                .setServiceType(this.serviceType)
+                .setServiceDescription(this.serviceDescription)
+                .setReferenceVersion(this.referenceVersion)
+                .setCreateBy(this.createdBy)
+                .setCreatedTime(this.createdTime);
+    }
 }

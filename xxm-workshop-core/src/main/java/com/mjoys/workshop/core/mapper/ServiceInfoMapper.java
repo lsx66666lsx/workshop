@@ -11,6 +11,8 @@ import org.apache.ibatis.annotations.Param;
 public interface ServiceInfoMapper extends BaseMapper<ServiceEntity> {
 
     IPage<ServiceVo> getServiceList(@Param("page")Page<ServiceVo> page,@Param("serviceEntity") ServiceEntity entity);
+
+    ServiceEntity getServiceInfo(@Param("serviceEntity")ServiceEntity entity);
 }
 
 

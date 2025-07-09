@@ -24,6 +24,7 @@ public class PageFunctionManageController {
     public MessageBeanT getPageFunctions() {
         List<PageFunctionVo> FunctionList =pageFunctionManageService.getPageFunctions();
         if (FunctionList == null||FunctionList.size()==0){
+            log.info("页面功能不存在");
             return MessageBeanT.noData();
         }
         return MessageBeanT.success(FunctionList);

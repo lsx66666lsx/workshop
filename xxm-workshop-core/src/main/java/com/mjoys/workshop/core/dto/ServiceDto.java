@@ -44,8 +44,6 @@ public class ServiceDto extends  PageInfo {
     /**
      * 创建人
      */
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private String createdBy;
 
     /**

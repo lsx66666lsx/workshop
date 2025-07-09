@@ -9,6 +9,7 @@ import com.mjoys.workshop.core.vo.UserVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -39,7 +40,7 @@ public class UserManageController {
     public MessageBeanT addUserInfo(@RequestBody UserDto userDto,
                                     @AuthenticationPrincipal MjoysUser mjoysUser){
         if(StringUtils.isAnyBlank(userDto.getUser(),userDto.getPassword(),userDto.getName())
-                ||userDto.getRoleIds()==null){
+                || CollectionUtils.isEmpty(userDto.getRoleIds())){
             return MessageBeanT.fail(CodeEnum.NODATA.getCode(),"参数存在空值");
         }
         UserVo userInfo = userManageService.getUserInfo(new UserDto().setUser(userDto.getUser()));

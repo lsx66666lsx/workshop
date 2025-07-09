@@ -15,4 +15,8 @@ import java.util.List;
 public interface IServiceInfoService extends IService<ServiceEntity> {
 
     List<ServiceVo> getServiceList(ServiceDto serviceDto);
+
+    ServiceVo getServiceInfo(ServiceDto serviceDto);
+
+    ServiceVo addServiceInfo(ServiceEntity entity);
 }
