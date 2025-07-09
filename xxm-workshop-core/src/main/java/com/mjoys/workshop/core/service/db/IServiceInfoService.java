@@ -1,13 +1,18 @@
 package com.mjoys.workshop.core.service.db;
 
+import com.mjoys.workshop.core.dto.ServiceDto;
 import com.mjoys.workshop.core.entity.ServiceEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.mjoys.workshop.core.vo.ServiceVo;
+
+import java.util.List;
 
 /**
 * @author EDY
 * @description 针对表【t_service_info(服务信息表)】的数据库操作Service
 * @createDate 2025-07-08 16:42:12
 */
-public interface ServiceInfoEntityService extends IService<ServiceEntity> {
+public interface IServiceInfoService extends IService<ServiceEntity> {
 
+    List<ServiceVo> getServiceList(ServiceDto serviceDto);
 }

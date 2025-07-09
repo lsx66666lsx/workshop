@@ -1,0 +1,47 @@
+package com.mjoys.workshop.core.service.db.Impl;
+
+import com.baomidou.mybatisplus.core.metadata.OrderItem;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mjoys.workshop.core.dto.ServiceDto;
+import com.mjoys.workshop.core.entity.ServiceEntity;
+import com.mjoys.workshop.core.mapper.ServiceInfoMapper;
+import com.mjoys.workshop.core.service.db.IServiceInfoService;
+import com.mjoys.workshop.core.utils.PageUtils;
+import com.mjoys.workshop.core.vo.ServiceVo;
+import com.mjoys.workshop.core.vo.UserVo;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.Collections;
+import java.util.List;
+
+/**
+* @author EDY
+* @description 针对表【t_service_info(服务信息表)】的数据库操作Service实现
+* @createDate 2025-07-08 16:42:12
+*/
+@Service
+public class ServiceInfoServiceImpl extends ServiceImpl<ServiceInfoMapper, ServiceEntity>
+    implements IServiceInfoService {
+
+    @Resource
+    private ServiceInfoMapper serviceInfoMapper;
+    @Override
+    public List<ServiceVo> getServiceList(ServiceDto serviceDto) {
+        Page<ServiceVo> page = new Page<>(serviceDto.getOffset(), serviceDto.getLimit());
+        if(StringUtils.isNotBlank(serviceDto.getOrderBy())){
+            String[] orderByParts = serviceDto.getOrderBy().split("\\+");
+            OrderItem orderItem = PageUtils.getOrderItem(orderByParts);
+            page.addOrder(orderItem);
+        }else {
+            page.addOrder(OrderItem.desc("created_time"));
+        }
+        return serviceInfoMapper.getServiceList(page,serviceDto.toEntity()).getRecords();
+    }
+}
+
+
+
+

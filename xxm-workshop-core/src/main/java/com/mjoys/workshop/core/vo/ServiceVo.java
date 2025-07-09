@@ -22,34 +22,34 @@ public class ServiceVo {
     /**
      * 服务版本
      */
-    private String service_version;
+    private String serviceVersion;
 
     /**
      * 服务类型
      */
-    private String service_type;
+    private String serviceType;
 
     /**
      * 服务说明
      */
-    private String service_description;
+    private String serviceDescription;
 
     /**
      * 引用版本
      */
-    private String reference_version;
+    private String referenceVersion;
 
     /**
      * 创建人
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private String created_by;
+    private String createBy;
 
     /**
      * 创建时间
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime created_time;
+    private LocalDateTime createdTime;
 }
