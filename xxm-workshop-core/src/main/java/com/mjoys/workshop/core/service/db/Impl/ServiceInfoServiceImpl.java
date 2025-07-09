@@ -62,6 +62,12 @@ public class ServiceInfoServiceImpl extends ServiceImpl<ServiceInfoMapper, Servi
         List<String> list = serviceInfoMapper.getServiceType();
         return list;
     }
+
+    @Override
+    public ServiceVo ServiceVo(ServiceEntity entity) {
+        this.updateById(entity);
+        return entity.toVo();
+    }
 }
 
 

@@ -1,6 +1,7 @@
 package com.mjoys.workshop.core.service.biz;
 
 import com.mjoys.workshop.core.dto.ServiceDto;
+import com.mjoys.workshop.core.entity.ServiceEntity;
 import com.mjoys.workshop.core.service.db.IServiceInfoService;
 import com.mjoys.workshop.core.vo.ServiceVo;
 import com.mjoys.workshop.core.vo.UserVo;
@@ -40,5 +41,14 @@ public class ServiceManageService {
 
     public List<String> getServiceType() {
         return serviceInfoService.getServiceType();
+    }
+
+    public ServiceVo getServiceById(Integer id) {
+        ServiceEntity serviceEntity=serviceInfoService.getById(id);
+        return serviceEntity.toVo();
+    }
+
+    public ServiceVo updateServiceInfo(ServiceDto serviceDto) {
+        return serviceInfoService.ServiceVo(serviceDto.toEntity());
     }
 }

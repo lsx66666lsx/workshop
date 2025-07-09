@@ -42,7 +42,6 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRoleEnt
     }
     /**
      * 移除用户角色关系
-     * @param entity
      */
     @Override
     public void delUserRoleInfo(Integer userId) {

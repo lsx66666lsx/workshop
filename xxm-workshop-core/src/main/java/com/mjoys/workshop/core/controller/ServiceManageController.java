@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 @RestController
@@ -51,9 +52,40 @@ public class ServiceManageController {
         return MessageBeanT.success(serviceVo);
     }
 
+    /**
+     * 获取所有服务类型
+     * @return
+     */
     @PostMapping("/getServiceType")
     public MessageBeanT getServiceType() {
         List<String> serviceTypeList =serviceManageService.getServiceType();
         return MessageBeanT.success(serviceTypeList);
+    }
+
+    /**
+     * 更新服务信息
+     */
+    @PostMapping("/updateServiceInfo")
+    public MessageBeanT updateServiceInfo(@RequestBody ServiceDto serviceDto,
+                                          @AuthenticationPrincipal MjoysUser mjoysUser) {
+        //1、判断参数是否为空
+        if(StringUtils.isAnyBlank(serviceDto.getServiceVersion(),serviceDto.getServiceType(),serviceDto.getServiceDescription())||serviceDto.getId()==null){
+            log.error("服务版本、服务类型、服务描述、Id不能为空");
+            return MessageBeanT.fail("服务版本、服务类型、服务描述、Id不能为空");
+        }
+        ServiceVo serviceInfo = serviceManageService.getServiceById(serviceDto.getId());
+        if (serviceInfo == null){
+            log.error("该服务不存在");
+            return MessageBeanT.fail("该服务不存在");
+        }
+        if (!Objects.equals(serviceInfo.getServiceVersion(), serviceDto.getServiceVersion()) ||
+                !Objects.equals(serviceInfo.getServiceType(), serviceDto.getServiceType())) {
+            return MessageBeanT.fail("服务版本、服务类型不能修改");
+        }
+        ServiceVo vo=serviceManageService.updateServiceInfo(serviceDto);
+        vo.setCreateBy(serviceInfo.getCreateBy());
+        vo.setCreatedTime(serviceInfo.getCreatedTime());
+        log.info("用户：{} 更新服务：{} 服务类型:{}", mjoysUser.getUsername(),serviceDto.getServiceVersion(),serviceDto.getServiceType());
+        return MessageBeanT.success(vo);
     }
 }
