@@ -45,6 +45,9 @@ public class ServiceManageService {
 
     public ServiceVo getServiceById(Integer id) {
         ServiceEntity serviceEntity=serviceInfoService.getById(id);
+        if (serviceEntity==null){
+            return null;
+        }
         return serviceEntity.toVo();
     }
 
