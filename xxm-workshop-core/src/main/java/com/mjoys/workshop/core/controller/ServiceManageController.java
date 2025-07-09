@@ -50,4 +50,10 @@ public class ServiceManageController {
         log.info("用户：{} 添加服务：{} 服务类型:{}", mjoysUser.getUsername(),serviceDto.getServiceVersion(),serviceDto.getServiceType());
         return MessageBeanT.success(serviceVo);
     }
+
+    @PostMapping("/getServiceType")
+    public MessageBeanT getServiceType() {
+        List<String> serviceTypeList =serviceManageService.getServiceType();
+        return MessageBeanT.success(serviceTypeList);
+    }
 }

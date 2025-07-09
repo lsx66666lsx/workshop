@@ -37,4 +37,8 @@ public class ServiceManageService {
         return serviceInfoService.getServiceInfo(new ServiceDto().setServiceVersion(serviceDto.getServiceVersion())
                 .setServiceType(serviceDto.getServiceType()));
     }
+
+    public List<String> getServiceType() {
+        return serviceInfoService.getServiceType();
+    }
 }

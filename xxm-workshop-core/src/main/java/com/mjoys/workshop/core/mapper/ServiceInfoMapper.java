@@ -7,12 +7,16 @@ import com.mjoys.workshop.core.entity.ServiceEntity;
 import com.mjoys.workshop.core.vo.ServiceVo;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 
 public interface ServiceInfoMapper extends BaseMapper<ServiceEntity> {
 
     IPage<ServiceVo> getServiceList(@Param("page")Page<ServiceVo> page,@Param("serviceEntity") ServiceEntity entity);
 
     ServiceEntity getServiceInfo(@Param("serviceEntity")ServiceEntity entity);
+
+    List<String> getServiceType();
 }
 
 

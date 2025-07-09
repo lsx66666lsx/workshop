@@ -39,4 +39,8 @@
             </if>
         </where>
     </select>
+    <select id="getServiceType" resultType="java.lang.String">
+        select service_type
+        from t_service_info
+    </select>
 </mapper>

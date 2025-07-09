@@ -13,6 +13,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -51,6 +52,15 @@ public class ServiceInfoServiceImpl extends ServiceImpl<ServiceInfoMapper, Servi
     public ServiceVo addServiceInfo(ServiceEntity entity) {
         this.save(entity);
         return entity.toVo();
+    }
+    /**
+     * 获取所有的服务类型
+     * @return
+     */
+    @Override
+    public List<String> getServiceType() {
+        List<String> list = serviceInfoMapper.getServiceType();
+        return list;
     }
 }
 
