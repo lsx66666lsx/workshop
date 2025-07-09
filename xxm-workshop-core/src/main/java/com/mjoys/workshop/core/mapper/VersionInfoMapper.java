@@ -1,7 +1,11 @@
 package com.mjoys.workshop.core.mapper;
 
-import com.mjoys.workshop.core.entity.VersionInfoEntity;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.mjoys.workshop.core.entity.ReleaseVersionEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.mjoys.workshop.core.vo.ReleaseVersionVo;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author EDY
@@ -9,8 +13,9 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @createDate 2025-07-09 14:49:25
 * @Entity generator.domain.VersionInfo
 */
-public interface VersionInfoMapper extends BaseMapper<VersionInfoEntity> {
+public interface VersionInfoMapper extends BaseMapper<ReleaseVersionEntity> {
 
+    IPage<ReleaseVersionVo> getReleaseVersionList(@Param("page") Page<ReleaseVersionVo> page, @Param("entity") ReleaseVersionEntity entity);
 }
 
 

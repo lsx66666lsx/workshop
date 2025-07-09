@@ -45,6 +45,16 @@ public class BusinessConstants {
          */
         public static final Integer ENABLED = 1;
     }
+    public static class ReleaseInfo {
+        /**
+         * 0:开发服务打包
+         */
+        public static final Integer DEVELOPING = 0;
+        /**
+         * 1：已发版
+         */
+        public static final Integer RELEASED = 1;
+    }
     public static class login {
         public static String check_login_limit_attempt_redis_pre = "check_login_limit_attempt-";
         public static String check_login_limit_time_redis_pre = "check_login_limit_time-";

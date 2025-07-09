@@ -5,8 +5,16 @@
 <mapper namespace="com.mjoys.workshop.core.mapper.VersionInfoMapper">
 
 
-    <sql id="Base_Column_List">
-        id,release_version,version_info,status,created_by,created_time,
-        update_by,update_time
-    </sql>
+    <select id="getReleaseVersionList" resultType="com.mjoys.workshop.core.vo.ReleaseVersionVo">
+        select *
+        from t_version_info
+        <where>
+            <if test="entity.releaseVersion != null and entity.releaseVersion != ''">
+                AND release_version LIKE CONCAT('%', #{entity.releaseVersion}, '%')
+            </if>
+            <if test="entity.versionInfo != null and entity.versionInfo != ''">
+                AND version_info LIKE CONCAT('%', #{entity.versionInfo}, '%')
+            </if>
+        </where>
+    </select>
 </mapper>

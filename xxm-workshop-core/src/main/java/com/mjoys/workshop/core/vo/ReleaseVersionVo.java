@@ -1,16 +1,17 @@
-package com.mjoys.workshop.core.dto;
+package com.mjoys.workshop.core.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 
 @Data
 @Accessors(chain = true)
-public class VersionInfoDto {
+public class ReleaseVersionVo {
     /**
      * 主键ID
      */
@@ -41,7 +42,7 @@ public class VersionInfoDto {
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createdTime;
+    private LocalDateTime createdTime;
 
     /**
      * 更新人
@@ -53,5 +54,5 @@ public class VersionInfoDto {
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTime;
+    private LocalDateTime modifiedTime;
 }

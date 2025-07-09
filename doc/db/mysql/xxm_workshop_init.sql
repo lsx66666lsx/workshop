@@ -93,7 +93,14 @@ VALUES
     ('新增角色', 1, 4, '1,4,6', 1, 2, NULL, '/api/v1/user/addUserInfo', 1, '新增角色功能'),
     ('更新用户信息', 1, 4, '1,4,7', 1, 2, NULL, '/api/v1/user/updateUserInfo', 1, '更新用户信息功能'),
     ('删除用户信息', 1, 4, '1,4,8', 1, 2, NULL, '/api/v1/user/delUser', 1, '新增角色功能'),
-    ('查询角色信息', 1, 2, '1,2,13', 1, 2, NULL, '/api/v1/role/getRoleList', 1, '查询角色信息功能');
+    ('查询角色信息', 1, 2, '1,2,13', 1, 2, NULL, '/api/v1/role/getRoleList', 1, '查询角色信息功能'),
+    ('版本管理',1,0,16,0,1,'/version/manage',NULL,1,'版本管理'),
+    ('服务管理',1,16,'16,17',0,1,'/version/manage/service',NULL,1,'服务管理'),
+    ('查询服务列表',1,17,'16,17,18',1,2,NULL,'/api/service/manage/getServiceList',1,'查询服务列表'),
+    ('添加服务列表',1,17,'16,17,19',1,2,NULL,'/api/service/manage/addServiceInfo',1,'添加服务列表'),
+    ('获取所有服务类型',1,17,'16,17,20',1,2,NULL,'/api/service/manage/getServiceType',1,'获取所有服务类型'),
+    ('更新服务信息',1,17,'16,17,21',1,2,NULL,'/api/service/manage/updateServiceInfo',1,'更新服务信息'),
+
 
 INSERT INTO xxm_workshop.t_role_page_function (role_id, page_function_id, app_id)
 VALUES
@@ -101,7 +108,15 @@ VALUES
     (1, 5, 1),
     (1, 6, 1),
     (1, 7, 1),
-    (1, 8, 1);
+    (1, 8, 1),
+    (1, 16, 1),
+    (1, 17, 1),
+    (1, 18, 1),
+    (1, 19, 1),
+    (1, 20, 1),
+    (1, 21, 1)
+
+
 
 
 

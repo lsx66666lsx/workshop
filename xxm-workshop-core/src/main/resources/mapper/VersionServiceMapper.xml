@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mjoys.workshop.core.mapper.VersionServiceMapper">
+
+
+    <insert id="addBatchVersionServiceInfo">
+        insert into t_version_service(release_version_id,service_type,created_by) values
+        <foreach item="type" collection="dto.typeList" separator=",">
+            (#{dto.releaseVersionId},#{type},#{dto.createdBy})
+        </foreach>
+    </insert>
+</mapper>
