@@ -2,14 +2,12 @@ package com.mjoys.workshop.core.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.mjoys.workshop.core.dto.UserDto;
 import com.mjoys.workshop.core.vo.UserVo;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.io.Serializable;
 
 @Data

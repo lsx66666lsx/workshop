@@ -8,10 +8,7 @@ import com.mjoys.workshop.core.vo.ServiceVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.List;
@@ -56,7 +53,7 @@ public class ServiceManageController {
      * 获取所有服务类型
      * @return
      */
-    @PostMapping("/getServiceType")
+    @GetMapping("/getServiceType")
     public MessageBeanT getServiceType() {
         List<String> serviceTypeList =serviceManageService.getServiceType();
         return MessageBeanT.success(serviceTypeList);
