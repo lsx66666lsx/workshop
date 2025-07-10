@@ -69,6 +69,11 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
 
         return this.updateById(entity);
     }
+
+    @Override
+    public Boolean delReleaseVersion(Integer id) {
+        return this.removeById(id);
+    }
 }
 
 

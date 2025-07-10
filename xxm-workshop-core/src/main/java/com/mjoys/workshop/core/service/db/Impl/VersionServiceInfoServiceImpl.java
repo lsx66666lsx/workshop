@@ -1,5 +1,6 @@
 package com.mjoys.workshop.core.service.db.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.workshop.core.dto.VersionServiceDto;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
@@ -24,6 +25,14 @@ public class VersionServiceInfoServiceImpl extends ServiceImpl<VersionServiceMap
     @Override
     public void addBatchVersionServiceInfo(VersionServiceDto versionServiceDto) {
         versionServiceMapper.addBatchVersionServiceInfo(versionServiceDto);
+    }
+
+    @Override
+    public Boolean delVersionService(Integer id) {
+        QueryWrapper<VersionServiceEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("release_version_id", id);
+        int result = versionServiceMapper.delete(queryWrapper);
+        return result > 0;
     }
 }
 

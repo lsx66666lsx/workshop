@@ -14,4 +14,6 @@ import java.util.List;
 public interface IVersionServiceInfoService extends IService<VersionServiceEntity> {
 
     void addBatchVersionServiceInfo(VersionServiceDto versionServiceDto);
+
+    Boolean delVersionService(Integer id);
 }
