@@ -1,7 +1,6 @@
 package com.mjoys.workshop.core.controller;
 
 import com.mjoys.workshop.common.constants.BusinessConstants;
-import com.mjoys.workshop.common.constants.Constants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
@@ -32,6 +31,14 @@ public class ReleaseVersionManageController {
     public MessageBeanT getReleaseVersion() {
         List<String> versionList = releaseVersionManageService.getReleaseVersion();
         return MessageBeanT.success(versionList);
+    }
+    /**
+     * 获取版本信息
+     */
+    @GetMapping("/getReleaseInfo")
+    public MessageBeanT getReleaseInfo(@RequestParam("id") Integer id) {
+        ReleaseVersionVo vo = releaseVersionManageService.getReleaseInfo(new ReleaseVersionDto().setId(id));
+        return MessageBeanT.success(vo);
     }
 
     /**
@@ -90,6 +97,9 @@ public class ReleaseVersionManageController {
         return result ? MessageBeanT.success() : MessageBeanT.fail();
     }
 
+    /**
+     * 删除发布版本
+     */
     @GetMapping("/delReleaseVersion")
     public MessageBeanT delReleaseVersion(@RequestParam("id") Integer id,
                                          @AuthenticationPrincipal MjoysUser mjoysUser) {

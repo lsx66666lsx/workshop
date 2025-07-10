@@ -1,6 +1,5 @@
 package com.mjoys.workshop.core.service.db.Impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -14,14 +13,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Collections;
 import java.util.List;
 
-/**
-* @author EDY
-* @description 针对表【t_version_info(版本管理表)】的数据库操作Service实现
-* @createDate 2025-07-09 14:49:25
-*/
+
 @Service
 public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, ReleaseVersionEntity>
     implements IReleaseVersionService {
