@@ -24,13 +24,14 @@ public class ReleaseVersionManageController {
     private ReleaseVersionManageService releaseVersionManageService;
 
     /**
-     * 查询所有的引用版本
+     * 查询所有的版本名称
      *
      * @return
      */
-    @PostMapping("/getReleaseVersion")
+    @GetMapping("/getReleaseVersion")
     public MessageBeanT getReleaseVersion() {
-        return MessageBeanT.success();
+        List<String> versionList = releaseVersionManageService.getReleaseVersion();
+        return MessageBeanT.success(versionList);
     }
 
     /**

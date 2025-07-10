@@ -32,4 +32,8 @@
             </if>
         </where>
     </select>
+    <select id="getReleaseVersion" resultType="java.lang.String">
+        select release_version
+        from t_version_info
+    </select>
 </mapper>

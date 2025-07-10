@@ -14,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -42,13 +43,6 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
 
     @Override
     public ReleaseVersionVo getReleaseInfoByVersion(ReleaseVersionDto versionInfoDto) {
-        /*QueryWrapper<ReleaseVersionEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", versionInfoDto.getId());
-        queryWrapper.eq("release_version", versionInfoDto.getReleaseVersion());
-        ReleaseVersionEntity versionInfoEntity = versionInfoMapper.selectOne(queryWrapper);
-        if (versionInfoEntity == null){
-            return null;
-        }*/
         ReleaseVersionEntity versionInfoEntity = versionInfoMapper.getReleaseInfoByVersion(versionInfoDto.toEntity());
         if (versionInfoEntity == null){
             return null;
@@ -73,6 +67,11 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
     @Override
     public Boolean delReleaseVersion(Integer id) {
         return this.removeById(id);
+    }
+
+    @Override
+    public List<String> getReleaseVersion() {
+        return versionInfoMapper.getReleaseVersion();
     }
 }
 

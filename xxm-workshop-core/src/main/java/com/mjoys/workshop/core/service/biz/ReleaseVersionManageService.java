@@ -1,7 +1,6 @@
 package com.mjoys.workshop.core.service.biz;
 
 import com.mjoys.workshop.common.constants.BusinessConstants;
-import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.dto.VersionServiceDto;
 import com.mjoys.workshop.core.service.db.IReleaseVersionService;
@@ -17,7 +16,7 @@ import java.util.List;
 @Service
 public class ReleaseVersionManageService {
     @Resource
-    private IReleaseVersionService versionInfoService;
+    private IReleaseVersionService releaseVersionService;
 
     @Resource
     private IServiceInfoService serviceInfoService;
@@ -25,8 +24,13 @@ public class ReleaseVersionManageService {
     @Resource
     private IVersionServiceInfoService versionServiceInfoService;
 
-    public MessageBeanT getReleaseVersion() {
-        return MessageBeanT.success();
+    /**
+     * 获取所有的发布版本
+     * @return
+     */
+    public List<String> getReleaseVersion() {
+        List<String> list=releaseVersionService.getReleaseVersion();
+        return list;
     }
 
     /**
@@ -35,7 +39,7 @@ public class ReleaseVersionManageService {
      * @return
      */
     public List<ReleaseVersionVo> getReleaseVersionList(ReleaseVersionDto versionInfoDto) {
-        return versionInfoService.getReleaseVersionList(versionInfoDto);
+        return releaseVersionService.getReleaseVersionList(versionInfoDto);
     }
 
     /**
@@ -45,7 +49,7 @@ public class ReleaseVersionManageService {
      */
     public ReleaseVersionVo getReleaseInfo(ReleaseVersionDto versionInfoDto) {
 
-        return versionInfoService.getReleaseInfoByVersion(versionInfoDto);
+        return releaseVersionService.getReleaseInfoByVersion(versionInfoDto);
     }
 
     /**
@@ -56,7 +60,7 @@ public class ReleaseVersionManageService {
     @Transactional
     public ReleaseVersionVo addReleaseVersion(ReleaseVersionDto versionInfoDto) {
         //1、添加发布版本
-        ReleaseVersionVo vo=versionInfoService.addReleaseVersion(versionInfoDto);
+        ReleaseVersionVo vo= releaseVersionService.addReleaseVersion(versionInfoDto);
         vo.setStatus(BusinessConstants.ReleaseInfo.DEVELOPING);
         //2、添加发布版本成功后
         List<String> serviceType = serviceInfoService.getServiceType();
@@ -73,12 +77,12 @@ public class ReleaseVersionManageService {
      */
     public Boolean updateReleaseVersion(ReleaseVersionDto releaseVersionDto) {
 
-        return versionInfoService.updateReleaseVersion(releaseVersionDto);
+        return releaseVersionService.updateReleaseVersion(releaseVersionDto);
     }
 
     @Transactional
     public Boolean delReleaseVersion(Integer id) {
-        Boolean a = versionInfoService.delReleaseVersion(id);
+        Boolean a = releaseVersionService.delReleaseVersion(id);
         Boolean b = versionServiceInfoService.delVersionService(id);
         return a && b;
     }

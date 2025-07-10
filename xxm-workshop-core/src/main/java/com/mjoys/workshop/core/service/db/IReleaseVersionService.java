@@ -23,4 +23,7 @@ public interface IReleaseVersionService extends IService<ReleaseVersionEntity> {
     Boolean updateReleaseVersion(ReleaseVersionDto releaseVersionDto);
 
     Boolean delReleaseVersion(Integer id);
+
+    List<String> getReleaseVersion();
+
 }
