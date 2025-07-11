@@ -64,17 +64,6 @@ public class VersionServiceManageController {
                 return MessageBeanT.fail("服务类型"+serviceType+"服务版本"+serviceVersion+"不存在");
             }
         }
-        /*//2.3判断服务类型对应的版本是否存在
-        Map<String, String> map = new HashMap<>();
-        versionServiceEntityList.forEach(versionServiceEntity -> {
-            map.put(versionServiceEntity.getServiceType(), versionServiceEntity.getServiceVersion());
-        });
-
-        List<ServiceVo> serviceInfoList = serviceInfoService.batchGetServiceInfo(map);
-        if (serviceInfoList.size() !=versionServiceEntityList.size()){
-            log.info("服务类型对应的服务版本不存在");
-            return MessageBeanT.fail("服务类型对应的服务版本不存在");
-        }*/
         Integer id = versionServiceEntityList.get(0).getReleaseVersionId();
         boolean result = versionServiceManageService.updateServiceTypeVersion(versionServiceEntityList);
         if (!result){

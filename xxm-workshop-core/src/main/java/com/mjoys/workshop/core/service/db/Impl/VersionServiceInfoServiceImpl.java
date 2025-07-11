@@ -72,7 +72,6 @@ public class VersionServiceInfoServiceImpl extends ServiceImpl<VersionServiceMap
     @Override
     public Boolean batchUpdateVersionServiceInfo(List<VersionServiceEntity> versionServiceEntityList) {
         return versionServiceMapper.batchUpdateVersionServiceInfo(versionServiceEntityList);
-
     }
 }
 

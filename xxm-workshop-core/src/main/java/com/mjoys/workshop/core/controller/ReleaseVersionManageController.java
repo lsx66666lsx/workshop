@@ -107,7 +107,7 @@ public class ReleaseVersionManageController {
         if (id != null ) {
             ReleaseVersionVo releaseInfo = releaseVersionManageService.getReleaseInfo(new ReleaseVersionDto().setId(id));
             if ( releaseInfo== null|| releaseInfo.getStatus() == BusinessConstants.ReleaseInfo.RELEASED){
-                log.error("用户{}不能删除已经发布的版本", mjoysUser.getUsername());
+                log.error("用户{}该版本不存在或已经发布", mjoysUser.getUsername());
                 return MessageBeanT.fail("不能删除已经发布的版本");
             }
             releaseVersion = releaseInfo.getReleaseVersion();

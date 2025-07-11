@@ -85,12 +85,6 @@ public class ServiceInfoServiceImpl extends ServiceImpl<ServiceInfoMapper, Servi
         this.updateById(entity);
         return entity.toVo();
     }
-    @Override
-    public List<ServiceVo> batchGetServiceInfo(Map<String, String> map) {
-        /*List<ServiceEntity>  list= serviceInfoMapper.batchGetServiceInfo(map);
-        return list.stream().map(ServiceEntity::toVo).collect(Collectors.toList());*/
-        return null;
-    }
 
     @Override
     public Boolean batchUpdateServiceInfo(String releaseVersion, List<VersionServiceEntity> versionServiceEntityList) {

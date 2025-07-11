@@ -26,7 +26,5 @@ public interface IServiceInfoService extends IService<ServiceEntity> {
 
     ServiceVo ServiceVo(ServiceEntity entity);
 
-    List<ServiceVo> batchGetServiceInfo(Map<String, String> map);
-
     Boolean batchUpdateServiceInfo(String releaseVersion, List<VersionServiceEntity> versionServiceEntityList);
 }

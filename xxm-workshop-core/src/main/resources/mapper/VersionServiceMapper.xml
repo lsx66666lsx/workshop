@@ -16,9 +16,7 @@
         <foreach collection="list" item="item" separator=";">
             UPDATE t_version_service
             <set>
-                <if test="item.serviceVersion != null">
-                    service_version = #{item.serviceVersion},
-                </if>
+                service_version = #{item.serviceVersion},
             </set>
             WHERE release_version_id = #{item.releaseVersionId}
             AND service_type = #{item.serviceType}

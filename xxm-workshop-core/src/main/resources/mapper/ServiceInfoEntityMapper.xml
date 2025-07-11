@@ -38,7 +38,7 @@
         </where>
     </select>
     <select id="getServiceType" resultType="java.lang.String">
-        select service_type
+        select distinct service_type
         from t_service_info
     </select>
     <update id="batchUpdateServiceInfo">
