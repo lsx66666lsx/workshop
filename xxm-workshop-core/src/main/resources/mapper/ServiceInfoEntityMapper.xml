@@ -4,10 +4,8 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.mjoys.workshop.core.mapper.ServiceInfoMapper">
 
-    <sql id="Base_Column_List">
-        id,service_version,service_type,service_description,reference_version,created_by,
-        created_time
-    </sql>
+
+
 
     <select id="getServiceList" resultType="com.mjoys.workshop.core.vo.ServiceVo">
         SELECT *
@@ -43,4 +41,16 @@
         select service_type
         from t_service_info
     </select>
+    <update id="batchUpdateServiceInfo">
+        <foreach collection="list" item="item" separator=";">
+        update t_service_info
+        SET reference_version =
+            CASE WHEN reference_version IS NULL OR reference_version = ''
+                THEN #{releaseVersion}
+                ELSE CONCAT(reference_version, ',', #{releaseVersion})
+            END
+        WHERE service_type = #{item.serviceType}
+            AND service_version = #{item.serviceVersion}
+        </foreach>
+    </update>
 </mapper>

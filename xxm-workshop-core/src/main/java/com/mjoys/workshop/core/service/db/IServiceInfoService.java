@@ -3,9 +3,11 @@ package com.mjoys.workshop.core.service.db;
 import com.mjoys.workshop.core.dto.ServiceDto;
 import com.mjoys.workshop.core.entity.ServiceEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.mjoys.workshop.core.vo.ServiceVo;
 
 import java.util.List;
+import java.util.Map;
 
 /**
 * @author EDY
@@ -23,4 +25,8 @@ public interface IServiceInfoService extends IService<ServiceEntity> {
     List<String> getServiceType();
 
     ServiceVo ServiceVo(ServiceEntity entity);
+
+    List<ServiceVo> batchGetServiceInfo(Map<String, String> map);
+
+    Boolean batchUpdateServiceInfo(String releaseVersion, List<VersionServiceEntity> versionServiceEntityList);
 }

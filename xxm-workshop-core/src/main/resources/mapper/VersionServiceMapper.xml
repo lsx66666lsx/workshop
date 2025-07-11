@@ -11,6 +11,20 @@
             (#{dto.releaseVersionId},#{type},#{dto.createdBy})
         </foreach>
     </insert>
+
+    <update id="batchUpdateVersionServiceInfo">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE t_version_service
+            <set>
+                <if test="item.serviceVersion != null">
+                    service_version = #{item.serviceVersion},
+                </if>
+            </set>
+            WHERE release_version_id = #{item.releaseVersionId}
+            AND service_type = #{item.serviceType}
+        </foreach>
+    </update>
+
     <select id="getServiceList" resultType="com.mjoys.workshop.core.entity.VersionServiceEntity">
         select service_type,service_version
         from t_service_info

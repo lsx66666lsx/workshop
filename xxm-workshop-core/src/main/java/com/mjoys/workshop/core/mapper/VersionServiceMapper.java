@@ -21,6 +21,8 @@ public interface VersionServiceMapper extends BaseMapper<VersionServiceEntity> {
     void addBatchVersionServiceInfo(@Param("dto")VersionServiceDto versionServiceDto);
 
     List<VersionServiceEntity> getServiceList();
+
+    Boolean batchUpdateVersionServiceInfo(@Param("list") List<VersionServiceEntity> versionServiceEntityList);
 }
 
 
