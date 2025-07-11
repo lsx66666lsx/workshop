@@ -6,6 +6,7 @@ import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.dto.ServiceDto;
 import com.mjoys.workshop.core.dto.VersionServiceDto;
+import com.mjoys.workshop.core.dto.VersionServiceRequest;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.mjoys.workshop.core.service.biz.ReleaseVersionManageService;
 import com.mjoys.workshop.core.service.biz.VersionServiceManageService;
@@ -47,12 +48,14 @@ public class VersionServiceManageController {
      * 更新发布版本的服务类型版本
      */
     @PostMapping("/updateServiceTypeVersion")
-    public MessageBeanT updateServiceTypeVersion(@RequestBody List<VersionServiceDto> versionServiceDtoList,
+    public MessageBeanT updateServiceTypeVersion(@RequestBody VersionServiceRequest request,
                                                 @AuthenticationPrincipal MjoysUser mjoysUser) {
+        List<VersionServiceDto> versionServiceDtoList = request.getVersionServiceDtoList();
+        String comment = request.getComment();
         // 1、参数校验
         if (versionServiceDtoList==null||versionServiceDtoList.size()==0){
-            log.info("参数RolePageFunctionVoList不能为空");
-            return MessageBeanT.fail("参数RolePageFunctionVoList不能为空");
+            log.info("参数versionServiceDtoList不能为空");
+            return MessageBeanT.fail("参数versionServiceDtoList不能为空");
         }
         //2、对list中每个服务类型对应的服务版本进行校验，校验版本是否存在
         for (VersionServiceDto versionServiceEntity : versionServiceDtoList) {
@@ -80,10 +83,11 @@ public class VersionServiceManageController {
         if(releaseVersionVo.getStatus()== BusinessConstants.ReleaseInfo.RELEASED){
             return MessageBeanT.fail("该版本已发版");
         }
-        List<VersionServiceEntity> collect = versionServiceDtoList.stream().map(dto->{
-            return dto.toEntity().setCreatedBy(mjoysUser.getUsername());
-        }).collect(Collectors.toList());
-        boolean result = versionServiceManageService.updateServiceTypeVersion(collect);
+        //4、批量转换entity
+        List<VersionServiceEntity> collect = versionServiceDtoList.stream()
+                .map(dto-> dto.toEntity().setCreatedBy(mjoysUser.getUsername()))
+                .collect(Collectors.toList());
+        boolean result = versionServiceManageService.updateServiceTypeVersion(collect,comment);
         if (!result){
             return MessageBeanT.fail("更新角色页面功能关系失败");
         }

@@ -54,7 +54,6 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
     @Override
     public Boolean updateReleaseVersion(ReleaseVersionDto releaseVersionDto) {
         ReleaseVersionEntity entity = releaseVersionDto.toEntity();
-
         return this.updateById(entity);
     }
 

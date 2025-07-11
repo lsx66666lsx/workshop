@@ -43,6 +43,9 @@ public class ReleaseVersionEntity {
     @TableField(value = "status")
     private Integer status;
 
+    @TableField(value = "comment")
+    private String comment;
+
     /**
      * 创建人
      */

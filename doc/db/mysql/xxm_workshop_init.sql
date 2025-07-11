@@ -160,6 +160,7 @@ CREATE TABLE IF NOT EXISTS xxm_workshop.t_version_info
     release_version VARCHAR(128) NOT NULL COMMENT '发布版本',
     version_info    text         NOT NULL COMMENT '版本信息',
     status          tinyint      NOT NULL DEFAULT 0 COMMENT '0:开发服务打包，1：已发版',
+    comment         text         DEFAULT NULL COMMENT '备注',
     created_by      VARCHAR(64)  NOT NULL COMMENT '创建人',
     created_time    DATETIME              DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_by       VARCHAR(64)  NOT NULL COMMENT '更新人',
