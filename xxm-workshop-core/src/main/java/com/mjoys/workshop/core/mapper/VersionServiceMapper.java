@@ -3,9 +3,12 @@ package com.mjoys.workshop.core.mapper;
 import com.mjoys.workshop.core.dto.VersionServiceDto;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
 
 /**
 * @author EDY
@@ -16,6 +19,8 @@ import java.util.List;
 public interface VersionServiceMapper extends BaseMapper<VersionServiceEntity> {
 
     void addBatchVersionServiceInfo(@Param("dto")VersionServiceDto versionServiceDto);
+
+    List<VersionServiceEntity> getServiceList();
 }
 
 

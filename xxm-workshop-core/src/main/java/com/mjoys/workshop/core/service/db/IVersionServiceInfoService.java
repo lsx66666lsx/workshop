@@ -5,6 +5,8 @@ import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
 
 /**
 * @author EDY
@@ -16,4 +18,6 @@ public interface IVersionServiceInfoService extends IService<VersionServiceEntit
     void addBatchVersionServiceInfo(VersionServiceDto versionServiceDto);
 
     Boolean delVersionService(Integer id);
+
+    Map<String, List<String>> getServiceList();
 }

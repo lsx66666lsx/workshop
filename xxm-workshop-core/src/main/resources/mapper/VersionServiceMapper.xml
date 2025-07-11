@@ -11,4 +11,8 @@
             (#{dto.releaseVersionId},#{type},#{dto.createdBy})
         </foreach>
     </insert>
+    <select id="getServiceList" resultType="com.mjoys.workshop.core.entity.VersionServiceEntity">
+        select service_type,service_version
+        from t_service_info
+    </select>
 </mapper>
