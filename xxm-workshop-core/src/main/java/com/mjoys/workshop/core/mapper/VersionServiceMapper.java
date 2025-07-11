@@ -18,7 +18,7 @@ import java.util.TreeSet;
 */
 public interface VersionServiceMapper extends BaseMapper<VersionServiceEntity> {
 
-    void addBatchVersionServiceInfo(@Param("dto")VersionServiceDto versionServiceDto);
+    void addBatchVersionServiceInfo(@Param("entity")VersionServiceEntity versionServiceEntity);
 
     List<VersionServiceEntity> getServiceList();
 

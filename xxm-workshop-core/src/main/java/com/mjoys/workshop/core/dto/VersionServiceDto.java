@@ -2,6 +2,7 @@ package com.mjoys.workshop.core.dto;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -50,4 +51,15 @@ public class VersionServiceDto {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdTime;
+
+    public VersionServiceEntity toEntity() {
+        VersionServiceEntity entity = new VersionServiceEntity();
+        entity.setId(this.id);
+        entity.setReleaseVersionId(this.releaseVersionId);
+        entity.setServiceVersion(this.serviceVersion);
+        entity.setServiceType(this.serviceType);
+        entity.setCreatedBy(this.createdBy);
+        entity.setCreatedTime(this.createdTime);
+        return entity;
+    }
 }

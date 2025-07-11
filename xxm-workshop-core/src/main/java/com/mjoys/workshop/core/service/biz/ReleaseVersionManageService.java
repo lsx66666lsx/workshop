@@ -49,7 +49,7 @@ public class ReleaseVersionManageService {
      */
     public ReleaseVersionVo getReleaseInfo(ReleaseVersionDto versionInfoDto) {
 
-        return releaseVersionService.getReleaseInfoByVersion(versionInfoDto);
+        return releaseVersionService.getReleaseInfo(versionInfoDto);
     }
 
     /**

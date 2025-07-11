@@ -36,7 +36,7 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
     }
 
     @Override
-    public ReleaseVersionVo getReleaseInfoByVersion(ReleaseVersionDto versionInfoDto) {
+    public ReleaseVersionVo getReleaseInfo(ReleaseVersionDto versionInfoDto) {
         ReleaseVersionEntity versionInfoEntity = versionInfoMapper.getReleaseInfoByVersion(versionInfoDto.toEntity());
         if (versionInfoEntity == null){
             return null;
@@ -67,6 +67,7 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
     public List<String> getReleaseVersion() {
         return versionInfoMapper.getReleaseVersion();
     }
+
 }
 
 

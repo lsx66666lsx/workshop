@@ -7,8 +7,8 @@
 
     <insert id="addBatchVersionServiceInfo">
         insert into t_version_service(release_version_id,service_type,created_by) values
-        <foreach item="type" collection="dto.typeList" separator=",">
-            (#{dto.releaseVersionId},#{type},#{dto.createdBy})
+        <foreach item="type" collection="entity.typeList" separator=",">
+            (#{entity.releaseVersionId},#{type},#{entity.createdBy})
         </foreach>
     </insert>
 

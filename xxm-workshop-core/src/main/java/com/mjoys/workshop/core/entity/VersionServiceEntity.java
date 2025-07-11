@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.workshop.core.vo.VersionServiceVo;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -55,4 +56,14 @@ public class VersionServiceEntity {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdTime;
+
+    public VersionServiceVo toVo() {
+        return new VersionServiceVo()
+                .setId(id)
+                .setReleaseVersionId(releaseVersionId)
+                .setServiceVersion(serviceVersion)
+                .setServiceType(serviceType)
+                .setCreatedBy(createdBy)
+                .setCreatedTime(createdTime);
+    }
 }

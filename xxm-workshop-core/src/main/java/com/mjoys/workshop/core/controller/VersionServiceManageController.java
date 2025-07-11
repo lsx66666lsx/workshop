@@ -1,12 +1,17 @@
 package com.mjoys.workshop.core.controller;
 
+import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
+import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.dto.ServiceDto;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
+import com.mjoys.workshop.core.service.biz.ReleaseVersionManageService;
 import com.mjoys.workshop.core.service.biz.VersionServiceManageService;
 import com.mjoys.workshop.core.service.db.IServiceInfoService;
+import com.mjoys.workshop.core.vo.ReleaseVersionVo;
 import com.mjoys.workshop.core.vo.ServiceVo;
+import com.mjoys.workshop.core.vo.VersionServiceVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,6 +30,9 @@ public class VersionServiceManageController {
     private VersionServiceManageService versionServiceManageService;
     @Resource
     private IServiceInfoService serviceInfoService;
+
+    @Resource
+    private ReleaseVersionManageService releaseVersionManageService;
     /**
      * 查询每个服务类型的所有版本
      */
@@ -71,5 +79,24 @@ public class VersionServiceManageController {
         }
         log.info("用户：{} 更新发布版本：{}的服务类型版本", mjoysUser.getUsername(), id);
         return MessageBeanT.success();
+    }
+
+    /**
+     * 获取发布版本的各服务信息
+     */
+    @GetMapping("/getVersionServiceInfo")
+    public MessageBeanT getVersionServiceInfo(@RequestParam("releaseVersionId")Integer releaseVersionId) {
+
+        if (releaseVersionId==null||releaseVersionId==0){
+            log.info("参数releaseVersionId不能为空");
+            return MessageBeanT.fail("参数releaseVersionId不能为空");
+        }
+        //获取该发布版本的信息，并判断状态
+        ReleaseVersionVo releaseVersionVo = releaseVersionManageService.getReleaseInfo(new ReleaseVersionDto().setId(releaseVersionId));
+        if(releaseVersionVo.getStatus()!= BusinessConstants.ReleaseInfo.RELEASED){
+            return MessageBeanT.fail("该版本未发版");
+        }
+        List<VersionServiceVo> versionServiceVoList =versionServiceManageService.getVersionServiceInfo(releaseVersionId);
+        return MessageBeanT.success(versionServiceVoList);
     }
 }

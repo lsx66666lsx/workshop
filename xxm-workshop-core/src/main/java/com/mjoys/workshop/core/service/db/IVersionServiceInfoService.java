@@ -3,6 +3,7 @@ package com.mjoys.workshop.core.service.db;
 import com.mjoys.workshop.core.dto.VersionServiceDto;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.mjoys.workshop.core.vo.VersionServiceVo;
 
 import java.util.List;
 import java.util.Map;
@@ -18,4 +19,6 @@ public interface IVersionServiceInfoService extends IService<VersionServiceEntit
     Map<String, List<String>> getServiceList();
 
     Boolean batchUpdateVersionServiceInfo(List<VersionServiceEntity> versionServiceEntityList);
+
+    List<VersionServiceVo> getVersionServiceInfo(Integer releaseVersionId);
 }

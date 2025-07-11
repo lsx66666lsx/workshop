@@ -6,6 +6,8 @@ import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.mjoys.workshop.core.service.db.IReleaseVersionService;
 import com.mjoys.workshop.core.service.db.IServiceInfoService;
 import com.mjoys.workshop.core.service.db.IVersionServiceInfoService;
+import com.mjoys.workshop.core.vo.ReleaseVersionVo;
+import com.mjoys.workshop.core.vo.VersionServiceVo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,5 +43,9 @@ public class VersionServiceManageService {
         String releaseVersion = releaseVersionService.getById(releaseVersionId).getReleaseVersion();
         Boolean result3 = serviceInfoService.batchUpdateServiceInfo(releaseVersion, versionServiceEntityList);
         return result&result2&result3;
+    }
+
+    public List<VersionServiceVo> getVersionServiceInfo(Integer releaseVersionId) {
+        return versionServiceInfoService.getVersionServiceInfo(releaseVersionId);
     }
 }

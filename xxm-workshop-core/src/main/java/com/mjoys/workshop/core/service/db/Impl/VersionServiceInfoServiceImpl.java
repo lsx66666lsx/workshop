@@ -6,6 +6,7 @@ import com.mjoys.workshop.core.dto.VersionServiceDto;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.mjoys.workshop.core.service.db.IVersionServiceInfoService;
 import com.mjoys.workshop.core.mapper.VersionServiceMapper;
+import com.mjoys.workshop.core.vo.VersionServiceVo;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -21,7 +22,7 @@ public class VersionServiceInfoServiceImpl extends ServiceImpl<VersionServiceMap
     private VersionServiceMapper versionServiceMapper;
     @Override
     public void addBatchVersionServiceInfo(VersionServiceDto versionServiceDto) {
-        versionServiceMapper.addBatchVersionServiceInfo(versionServiceDto);
+        versionServiceMapper.addBatchVersionServiceInfo(versionServiceDto.toEntity());
     }
 
     @Override
@@ -72,6 +73,13 @@ public class VersionServiceInfoServiceImpl extends ServiceImpl<VersionServiceMap
     @Override
     public Boolean batchUpdateVersionServiceInfo(List<VersionServiceEntity> versionServiceEntityList) {
         return versionServiceMapper.batchUpdateVersionServiceInfo(versionServiceEntityList);
+    }
+
+    @Override
+    public List<VersionServiceVo> getVersionServiceInfo(Integer releaseVersionId) {
+        List<VersionServiceEntity> list = versionServiceMapper.selectList(new QueryWrapper<VersionServiceEntity>().eq("release_version_id", releaseVersionId));
+        List<VersionServiceVo> voList = list.stream().map(VersionServiceEntity::toVo).collect(Collectors.toList());
+        return voList;
     }
 }
 
