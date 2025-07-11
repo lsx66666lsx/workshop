@@ -13,6 +13,7 @@ import com.mjoys.workshop.core.service.biz.VersionServiceManageService;
 import com.mjoys.workshop.core.service.db.IServiceInfoService;
 import com.mjoys.workshop.core.vo.ReleaseVersionVo;
 import com.mjoys.workshop.core.vo.ServiceVo;
+import com.mjoys.workshop.core.vo.VersionServiceResponse;
 import com.mjoys.workshop.core.vo.VersionServiceVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -111,6 +112,8 @@ public class VersionServiceManageController {
             return MessageBeanT.fail("该版本未发版");
         }
         List<VersionServiceVo> versionServiceVoList =versionServiceManageService.getVersionServiceInfo(releaseVersionId);
-        return MessageBeanT.success(versionServiceVoList);
+        String comment = releaseVersionManageService.getReleaseInfo(new ReleaseVersionDto().setId(releaseVersionId)).getComment();
+        VersionServiceResponse response = new VersionServiceResponse().setComment(comment).setVersionServiceVoList(versionServiceVoList);
+        return MessageBeanT.success(response);
     }
 }
