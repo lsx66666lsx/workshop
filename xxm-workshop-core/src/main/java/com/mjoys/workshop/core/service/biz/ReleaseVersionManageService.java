@@ -62,11 +62,11 @@ public class ReleaseVersionManageService {
         //1、添加发布版本
         ReleaseVersionVo vo= releaseVersionService.addReleaseVersion(versionInfoDto);
         vo.setStatus(BusinessConstants.ReleaseInfo.DEVELOPING);
-        //2、添加发布版本成功后
+        /*//2、添加发布版本成功后
         List<String> serviceType = serviceInfoService.getServiceType();
         //3、更新版本服务信息
         VersionServiceDto versionServiceDto = new VersionServiceDto().setReleaseVersionId(vo.getId()).setTypeList(serviceType).setCreatedBy(versionInfoDto.getCreatedBy());
-        versionServiceInfoService.addBatchVersionServiceInfo(versionServiceDto);
+        versionServiceInfoService.addBatchVersionServiceInfo(versionServiceDto);*/
         return vo;
     }
 

@@ -21,4 +21,7 @@ public interface IVersionServiceInfoService extends IService<VersionServiceEntit
     Boolean batchUpdateVersionServiceInfo(List<VersionServiceEntity> versionServiceEntityList);
 
     List<VersionServiceVo> getVersionServiceInfo(Integer releaseVersionId);
+
+    Boolean addBatchVersionServiceInfoList(List<VersionServiceEntity> list);
+
 }

@@ -5,6 +5,7 @@ import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.dto.ServiceDto;
+import com.mjoys.workshop.core.dto.VersionServiceDto;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.mjoys.workshop.core.service.biz.ReleaseVersionManageService;
 import com.mjoys.workshop.core.service.biz.VersionServiceManageService;
@@ -21,6 +22,7 @@ import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
@@ -45,15 +47,15 @@ public class VersionServiceManageController {
      * 更新发布版本的服务类型版本
      */
     @PostMapping("/updateServiceTypeVersion")
-    public MessageBeanT updateServiceTypeVersion(@RequestBody List<VersionServiceEntity> versionServiceEntityList,
+    public MessageBeanT updateServiceTypeVersion(@RequestBody List<VersionServiceDto> versionServiceDtoList,
                                                 @AuthenticationPrincipal MjoysUser mjoysUser) {
         // 1、参数校验
-        if (versionServiceEntityList==null||versionServiceEntityList.size()==0){
+        if (versionServiceDtoList==null||versionServiceDtoList.size()==0){
             log.info("参数RolePageFunctionVoList不能为空");
             return MessageBeanT.fail("参数RolePageFunctionVoList不能为空");
         }
         //2、对list中每个服务类型对应的服务版本进行校验，校验版本是否存在
-        for (VersionServiceEntity versionServiceEntity : versionServiceEntityList) {
+        for (VersionServiceDto versionServiceEntity : versionServiceDtoList) {
             //2.1判断发布版本的Id
             if (versionServiceEntity.getReleaseVersionId()==null||versionServiceEntity.getReleaseVersionId()==0){
                 log.info("参数releaseVersionId不能为空");
@@ -72,12 +74,20 @@ public class VersionServiceManageController {
                 return MessageBeanT.fail("服务类型"+serviceType+"服务版本"+serviceVersion+"不存在");
             }
         }
-        Integer id = versionServiceEntityList.get(0).getReleaseVersionId();
-        boolean result = versionServiceManageService.updateServiceTypeVersion(versionServiceEntityList);
+        //3、判断发布版本是否已发版
+        Integer releaseVersionId = versionServiceDtoList.get(0).getReleaseVersionId();
+        ReleaseVersionVo releaseVersionVo = releaseVersionManageService.getReleaseInfo(new ReleaseVersionDto().setId(releaseVersionId));
+        if(releaseVersionVo.getStatus()== BusinessConstants.ReleaseInfo.RELEASED){
+            return MessageBeanT.fail("该版本已发版");
+        }
+        List<VersionServiceEntity> collect = versionServiceDtoList.stream().map(dto->{
+            return dto.toEntity().setCreatedBy(mjoysUser.getUsername());
+        }).collect(Collectors.toList());
+        boolean result = versionServiceManageService.updateServiceTypeVersion(collect);
         if (!result){
             return MessageBeanT.fail("更新角色页面功能关系失败");
         }
-        log.info("用户：{} 更新发布版本：{}的服务类型版本", mjoysUser.getUsername(), id);
+        log.info("用户：{} 更新发布版本：{}的服务类型版本", mjoysUser.getUsername(), releaseVersionId);
         return MessageBeanT.success();
     }
 

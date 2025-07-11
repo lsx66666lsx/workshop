@@ -81,6 +81,12 @@ public class VersionServiceInfoServiceImpl extends ServiceImpl<VersionServiceMap
         List<VersionServiceVo> voList = list.stream().map(VersionServiceEntity::toVo).collect(Collectors.toList());
         return voList;
     }
+
+    @Override
+    public Boolean addBatchVersionServiceInfoList(List<VersionServiceEntity> list) {
+
+        return this.saveBatch(list);
+    }
 }
 
 

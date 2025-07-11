@@ -2,6 +2,7 @@ package com.mjoys.workshop.core.service.biz;
 
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
+import com.mjoys.workshop.core.dto.VersionServiceDto;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.mjoys.workshop.core.service.db.IReleaseVersionService;
 import com.mjoys.workshop.core.service.db.IServiceInfoService;
@@ -15,6 +16,7 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 @Service
 public class VersionServiceManageService {
@@ -34,7 +36,8 @@ public class VersionServiceManageService {
     @Transactional
     public boolean updateServiceTypeVersion(List<VersionServiceEntity> versionServiceEntityList) {
         //1、批量更新版本服务表中该发布版本中每个服务类型的版本
-        Boolean result =versionServiceInfoService.batchUpdateVersionServiceInfo(versionServiceEntityList);
+//        Boolean result =versionServiceInfoService.batchUpdateVersionServiceInfo(versionServiceEntityList);
+        Boolean result =versionServiceInfoService.addBatchVersionServiceInfoList(versionServiceEntityList);
         //2、更新发布版本表中的状态
         Integer releaseVersionId = versionServiceEntityList.get(0).getReleaseVersionId();
         Boolean result2 = releaseVersionService.updateReleaseVersion(new ReleaseVersionDto().setId(releaseVersionId)
