@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS xxm_workshop.t_user
 
 INSERT INTO xxm_workshop.t_user (user, password, name, phone, status, created_time, modified_time)
 VALUES ('admin', 'abcad7ce9377e7c631f202b1ea67f7a80559b323daa5351ab91c041636e5dad6', NULL, NULL, 1, NOW(), NOW());
-VALUES ('hzy', '123456@Zz', NULL, NULL, 1, NOW(), NOW());
+VALUES ('hzy', 'abcad7ce9377e7c631f202b1ea67f7a80559b323daa5351ab91c041636e5dad6', NULL, NULL, 1, NOW(), NOW());
 
 CREATE TABLE IF NOT EXISTS xxm_workshop.t_user_role
 (
@@ -60,8 +60,8 @@ CREATE TABLE IF NOT EXISTS xxm_workshop.t_role_page_function
     page_function_id int NOT NULL COMMENT '页面功能ID',
     app_id           int      DEFAULT 1 COMMENT '应用id',
     created_time     datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    modified_time    datetime DEFAULT CURRENT_TIMESTAMP COMMENT '修改时间'
-) ENGINE = InnoDB
+    modified_time    datetime DEFAULT CURRENT_TIMESTAMP COMMENT  ENGINE = InnoDB'修改时间'
+    )
     DEFAULT CHARSET = utf8mb4 COMMENT ='角色页面功能关系表';
 
 CREATE TABLE IF NOT EXISTS xxm_workshop.t_page_function
@@ -102,19 +102,34 @@ VALUES
     ('更新服务信息',1,17,'16,17,21',1,2,NULL,'/api/service/manage/updateServiceInfo',1,'更新服务信息'),
     ('发布版本管理',1,16,'16,22',0,1,'/version/manage/release',NULL,1,'发布版本管理'),
     ('获取发布版本列表',1,22,'16,22,23',1,2,NULL,'/api/release/manage/getReleaseVersionList',1,"获取发布版本列表"),
-    ('添加发布版本',1,22,'16,22,24',1,2,NULL,'/api/release/manage/addReleaseVersion',1,"添加发布版本"),
-    ('更新发布版本',1,22,'16,22,25',1,2,NULL,'/api/release/manage/updateReleaseVersion',1,"更新发布版本"),
-    ('删除发布版本',1,22,'16,22,26',1,2,NULL,'/api/release/manage/delReleaseVersion',1,"删除发布版本"),
-    ('获取版本信息',1,22,'16,22,27',1,2,NULL,'/api/release/manage/getReleaseInfo',1,"获取版本信息"),
-    ('发布版本详情',1,22,'16,28',0,1,'/api/release/manage/getServiceList',NULL,1,"发布版本详情")
+    ('添加发布版本',1,22,'16,22,24',1,2,NULL,'/api/release/manage/addReleaseVersion',1,'添加发布版本'),
+    ('更新发布版本',1,22,'16,22,25',1,2,NULL,'/api/release/manage/updateReleaseVersion',1,'更新发布版本'),
+    ('删除发布版本',1,22,'16,22,26',1,2,NULL,'/api/release/manage/delReleaseVersion',1,'删除发布版本'),
+    ('获取版本信息',1,22,'16,22,27',1,2,NULL,'/api/release/manage/getReleaseInfo',1,'获取版本信息'),
+    ('发布版本详情',1,22,'16,28',0,1,'/api/release/manage/getServiceList',NULL,1,'发布版本详情'),
+    ('查询每个服务类型的所有版本',1,22,'16,28,29',1,2,NULL,'/api/version/service/getServiceList',1,'查询每个服务类型的所有版本'),
+    ('更新发布版本的服务类型版本',1,22,'16,28,30',1,2,NULL,'/api/version/service/updateServiceTypeVersion',1,'更新发布版本的服务类型版本'),
+    ('获取发布版本的各服务信息',1,22,'16,28,31',1,2,NULL,'/api/version/service/getVersionServiceInfo',1,'获取发布版本的各服务信息'),
+    ('获取所有页面功能',1,2,'1,2,14',1,2,NULL,'/api/v1/pageFunction/getPageFunctions',1,'获取所有页面功能'),
+    ('获取角色页面功能关系列表',1,2,'1,2,15',1,2,NULL,'/api/v1/rolePageFunction/getRolePageFunctions',1,'获取角色页面功能关系列表')
 
 INSERT INTO xxm_workshop.t_role_page_function (role_id, page_function_id, app_id)
 VALUES
+    (1, 1, 1),
+    (1, 2, 1),
+    (1, 3, 1),
     (1, 4, 1),
     (1, 5, 1),
     (1, 6, 1),
     (1, 7, 1),
     (1, 8, 1),
+    (1, 9, 1),
+    (1, 10, 1),
+    (1, 11, 1),
+    (1, 12, 1),
+    (1, 13, 1),
+    (1, 14, 1),
+    (1, 15, 1),
     (1, 16, 1),
     (1, 17, 1),
     (1, 18, 1),
@@ -126,50 +141,45 @@ VALUES
     (1, 24, 1),
     (1, 25, 1),
     (1, 26, 1),
-    (1, 27, 1),
-    (1, 28, 1),
-    (1, 29, 1)
+    (1, 27, 1)
 
 
 
-
-
-
-
-
-
-
-
-CREATE TABLE IF NOT EXISTS xxm_workshop.t_service_info
+CREATE TABLE `t_service_info`
 (
-    id                  INT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
-    service_version     VARCHAR(128) NOT NULL COMMENT '服务版本',
-    service_type        VARCHAR(128) NOT NULL COMMENT '服务类型',
-    service_description TEXT         NOT NULL COMMENT '服务说明',
-    reference_version   TEXT         NOT NULL COMMENT '引用版本',
-    created_by          VARCHAR(64)  NOT NULL COMMENT '创建人',
-    created_time        DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `id`                  int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `service_version`     varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '服务版本',
+    `service_type`        varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '服务类型',
+    `service_description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '服务说明',
+    `reference_version`   text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '引用版本',
+    `created_by`          varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '创建人',
+    `created_time`        datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`) USING BTREE,
+    UNIQUE INDEX `uniq_service_version_type`(`service_version`, `service_type`) USING BTREE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT= '服务信息表';
 
-    UNIQUE KEY uniq_service_version_type (service_version, service_type)
-    ) ENGINE = InnoDB
-    DEFAULT CHARSET = utf8mb4 COMMENT ='服务信息表';
-
-CREATE TABLE IF NOT EXISTS xxm_workshop.t_version_info
+DROP TABLE IF EXISTS `t_version_info`;
+CREATE TABLE `t_version_info`
 (
-    id              INT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
-    release_version VARCHAR(128) NOT NULL COMMENT '发布版本',
-    version_info    text         NOT NULL COMMENT '版本信息',
-    status          tinyint      NOT NULL DEFAULT 0 COMMENT '0:开发服务打包，1：已发版',
-    comment         text         DEFAULT NULL COMMENT '备注',
-    created_by      VARCHAR(64)  NOT NULL COMMENT '创建人',
-    created_time    DATETIME              DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_by       VARCHAR(64)  NOT NULL COMMENT '更新人',
-    update_time     DATETIME              DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
+    `id`              int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `release_version` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '发布版本',
+    `version_info`    text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '版本信息',
+    `status`          tinyint                                                       NOT NULL DEFAULT 0 COMMENT '0:开发服务打包，1：已发版',
+    `created_by`      varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '创建人',
+    `created_time`    datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by`       varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '更新人',
+    `modified_time`   datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '修改时间',
+    `comment`         text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '备注',
+    PRIMARY KEY (`id`) USING BTREE,
+    UNIQUE INDEX `uniq_release_version`(`release_version` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '版本管理表' ROW_FORMAT = Dynamic;
 
-    -- 唯一索引确保版本号唯一
-    UNIQUE KEY uniq_release_version (release_version)
-    ) ENGINE = InnoDB
-    DEFAULT CHARSET = utf8mb4 COMMENT ='版本管理表';
+INSERT INTO `t_version_info` VALUES (4, 'V1.9.7.4.0', '74版本', 1, 'hzy', '2025-07-09 17:32:12', 'hzy', '2025-07-11 13:52:29', NULL);
+INSERT INTO `t_version_info` VALUES (5, 'V1.9.7.3.0', '73版本', 1, 'hzy', '2025-07-09 17:39:51', 'hzy', '2025-07-11 14:22:12', NULL);
+INSERT INTO `t_version_info` VALUES (6, 'V1.9.7.2.0', '72版本3', 1, 'hzy', '2025-07-09 18:03:10', 'hzy', '2025-07-11 16:34:44', '备注');
+INSERT INTO `t_version_info` VALUES (14, 'V1.9.7.1.0', '71版本3', 0, 'hzy', '2025-07-11 14:24:49', 'hzy', '2025-07-11 14:26:02', NULL);
+INSERT INTO `t_version_info` VALUES (15, 'V1.9.7.0.0', '70版本', 0, 'hzy', '2025-07-11 15:15:58', 'hzy', '2025-07-11 15:15:58', NULL);
+INSERT INTO `t_version_info` VALUES (16, 'V1.9.7.6.0', '76版本', 1, 'hzy', '2025-07-11 16:01:15', 'hzy', '2025-07-11 16:06:14', NULL);
 
 CREATE TABLE IF NOT EXISTS xxm_workshop.t_version_service
 (
