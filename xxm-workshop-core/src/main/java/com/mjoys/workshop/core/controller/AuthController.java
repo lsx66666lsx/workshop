@@ -9,6 +9,7 @@ import com.mjoys.workshop.core.vo.UserVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.redisson.api.RedissonClient;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -56,10 +57,10 @@ public class AuthController {
                                @AuthenticationPrincipal MjoysUser mjoysUser) {
         if (StringUtils.isBlank(token) ) {
             log.error("未携带token");
-            return MessageBeanT.fail("未携带token");
+            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(),"token错误");
         } else if (jwtUtil.getUsernameFromToken(token) == null) {
             log.error("token错误");
-            return MessageBeanT.fail("token错误");
+            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(),"token错误");
         }
         String username = jwtUtil.getUsernameFromToken(token);
         redissonClient.getBucket(Constants.redis_user_token_pre + username).delete();
@@ -73,10 +74,10 @@ public class AuthController {
                                            @AuthenticationPrincipal MjoysUser mjoysUser) {
         if (StringUtils.isBlank(token) ) {
             log.error("未携带token");
-            return MessageBeanT.fail("未携带token");
+            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(),"token错误");
         } else if (jwtUtil.getUsernameFromToken(token) == null) {
             log.error("token错误");
-            return MessageBeanT.fail("token错误");
+            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(),"token错误");
         }
         UserVo userRoleInfo = userService.getUserRoleInfo(new UserDto().setName(mjoysUser.getUsername()));
         return MessageBeanT.success(userRoleInfo);
