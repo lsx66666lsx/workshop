@@ -7,7 +7,7 @@ import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.entity.ReleaseVersionEntity;
 import com.mjoys.workshop.core.mapper.VersionInfoMapper;
 import com.mjoys.workshop.core.service.db.IReleaseVersionService;
-import com.mjoys.workshop.core.utils.PageUtils;
+import com.mjoys.workshop.utils.PageUtils;
 import com.mjoys.workshop.core.vo.ReleaseVersionVo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;

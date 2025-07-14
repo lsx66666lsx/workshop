@@ -8,15 +8,13 @@ import com.mjoys.workshop.core.entity.ServiceEntity;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.mjoys.workshop.core.mapper.ServiceInfoMapper;
 import com.mjoys.workshop.core.service.db.IServiceInfoService;
-import com.mjoys.workshop.core.utils.PageUtils;
+import com.mjoys.workshop.utils.PageUtils;
 import com.mjoys.workshop.core.vo.ServiceVo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
 * @author EDY

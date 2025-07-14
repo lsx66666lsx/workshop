@@ -45,7 +45,7 @@ public class AuthController {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String jwt = jwtUtil.generateToken(userDetails);
         //4、将生成的token进行存储到redis
-        redissonClient.getBucket(Constants.redis_user_token_pre+userDetails.getUsername()).set(jwt,30, TimeUnit.MINUTES);
+        redissonClient.getBucket(Constants.redis_user_token_pre+userDetails.getUsername()).set(jwt,Constants.redis_user_token_time, TimeUnit.MINUTES);
         //5、重复登录时，消除redis中的用户信息
         redissonClient.getBucket(Constants.redis_user_info_pre+userDetails.getUsername()).delete();
         return MessageBeanT.success(jwt);

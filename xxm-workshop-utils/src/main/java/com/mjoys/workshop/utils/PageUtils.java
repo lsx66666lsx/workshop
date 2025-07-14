@@ -1,4 +1,4 @@
-package com.mjoys.workshop.core.utils;
+package com.mjoys.workshop.utils;
 
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 

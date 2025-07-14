@@ -9,7 +9,7 @@ import com.mjoys.workshop.core.dto.UserDto;
 import com.mjoys.workshop.core.entity.UserEntity;
 import com.mjoys.workshop.core.mapper.UserMapper;
 import com.mjoys.workshop.core.service.db.IUserService;
-import com.mjoys.workshop.core.utils.PageUtils;
+import com.mjoys.workshop.utils.PageUtils;
 import com.mjoys.workshop.core.vo.UserVo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;

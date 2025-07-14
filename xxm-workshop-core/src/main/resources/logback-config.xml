@@ -118,14 +118,14 @@
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
         </encoder>
     </appender>
-    <root level="ERROR">
+<!--    <root level="ERROR">
         <appender-ref ref="DEBUG"/>
         <appender-ref ref="INFO"/>
         <appender-ref ref="WARN"/>
         <appender-ref ref="ERROR"/>
         <appender-ref ref="CONSOLE"/>
-    </root>
-    //控制台的输出
+    </root>-->
+<!--    控制台的输出-->
     <root level="INFO">
         <appender-ref ref="INFO"/>
         <appender-ref ref="CONSOLE"/>

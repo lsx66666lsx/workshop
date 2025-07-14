@@ -61,7 +61,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 //5、如果第一次发送请求，则获取用户信息并缓存到redis中
                 if(StringUtils.isBlank(userJson)){
                     userDetails = userDetailsService.loadUserByUsername(username);
-                    redissonClient.getBucket(Constants.redis_user_info_pre +username).set(mapper.writeValueAsString(userDetails), 30, TimeUnit.MINUTES);
+                    redissonClient.getBucket(Constants.redis_user_info_pre +username).set(mapper.writeValueAsString(userDetails), Constants.redis_user_token_time, TimeUnit.MINUTES);
                 }else{
                     userDetails = lenientParseUserDetails(userJson);
                 }

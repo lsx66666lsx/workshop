@@ -1,6 +1,5 @@
 package com.mjoys.workshop.core.service.db.Impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -8,14 +7,12 @@ import com.mjoys.workshop.core.dto.RoleDto;
 import com.mjoys.workshop.core.entity.RoleEntity;
 import com.mjoys.workshop.core.service.db.IRoleService;
 import com.mjoys.workshop.core.mapper.RoleMapper;
-import com.mjoys.workshop.core.utils.PageUtils;
+import com.mjoys.workshop.utils.PageUtils;
 import com.mjoys.workshop.core.vo.RoleVo;
-import com.mjoys.workshop.core.vo.UserVo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Collections;
 import java.util.List;
 
 /**
