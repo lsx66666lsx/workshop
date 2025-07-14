@@ -34,7 +34,7 @@ public class ServiceInfoServiceImpl extends ServiceImpl<ServiceInfoMapper, Servi
      */
     @Override
     public List<ServiceVo> getServiceList(ServiceDto serviceDto) {
-        Page<ServiceVo> page = new Page<>(serviceDto.getOffset(), serviceDto.getLimit());
+        Page<ServiceVo> page = new Page<>(serviceDto.getPage(), serviceDto.getPageSize());
         if(StringUtils.isNotBlank(serviceDto.getOrderBy())){
             String[] orderByParts = serviceDto.getOrderBy().split("\\+");
             OrderItem orderItem = PageUtils.getOrderItem(orderByParts);

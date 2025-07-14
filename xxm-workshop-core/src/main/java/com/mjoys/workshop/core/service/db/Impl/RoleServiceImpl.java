@@ -38,7 +38,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, RoleEntity>
 
     @Override
     public List<RoleVo> getRoleList(RoleDto roleDto) {
-        Page<RoleVo> page = new Page<>(roleDto.getOffset(), roleDto.getLimit());
+        Page<RoleVo> page = new Page<>(roleDto.getPage(), roleDto.getPageSize());
         if(StringUtils.isNotBlank(roleDto.getOrderBy())){
             String[] orderByParts = roleDto.getOrderBy().split("\\+");
             OrderItem orderItem = PageUtils.getOrderItem(orderByParts);

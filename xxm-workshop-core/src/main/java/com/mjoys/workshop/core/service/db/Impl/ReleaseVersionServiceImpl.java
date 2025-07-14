@@ -24,7 +24,7 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
     private VersionInfoMapper versionInfoMapper;
     @Override
     public List<ReleaseVersionVo> getReleaseVersionList(ReleaseVersionDto releaseVersionDto) {
-        Page<ReleaseVersionVo> page = new Page<>(releaseVersionDto.getOffset(), releaseVersionDto.getLimit());
+        Page<ReleaseVersionVo> page = new Page<>(releaseVersionDto.getPage(), releaseVersionDto.getPageSize());
         if(StringUtils.isNotBlank(releaseVersionDto.getOrderBy())){
             String[] orderByParts = releaseVersionDto.getOrderBy().split("\\+");
             OrderItem orderItem = PageUtils.getOrderItem(orderByParts);

@@ -6,23 +6,24 @@ import lombok.experimental.Accessors;
 @Data
 @Accessors(chain = true)
 public class PageInfo{
-    private Integer offset = 1;
-
-    private Integer limit = 10;
+    //页码
+    private Integer page;
+    //每页数量
+    private Integer pageSize;
 
     private String orderBy= "";
 
-    public Integer getOffset() {
-        if (limit == null || limit == 0) {
+    public Integer getPage() {
+        if (page == null || page == 0) {
             return 1;
         }
-        return offset;
+        return page;
     }
 
-    public Integer getLimit() {
-        if (limit == null || limit < 1 || limit > Integer.MAX_VALUE) {
-            return 20;
+    public Integer getPageSize() {
+        if (pageSize == null || pageSize < 1 || pageSize > Integer.MAX_VALUE) {
+            return 10;
         }
-        return limit;
+        return pageSize;
     }
 }

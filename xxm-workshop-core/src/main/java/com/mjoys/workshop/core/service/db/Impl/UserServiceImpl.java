@@ -23,7 +23,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
     private UserMapper userMapper;
     @Override
     public List<UserVo> getUserList(UserDto userDto) {
-        Page<UserVo> page = new Page<>(userDto.getOffset(), userDto.getLimit());
+        Page<UserVo> page = new Page<>(userDto.getPage(), userDto.getPageSize());
         if(StringUtils.isNotBlank(userDto.getOrderBy())){
             String[] orderByParts = userDto.getOrderBy().split("\\+");
             OrderItem orderItem = PageUtils.getOrderItem(orderByParts);
