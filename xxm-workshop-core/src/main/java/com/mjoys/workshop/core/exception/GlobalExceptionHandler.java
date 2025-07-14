@@ -56,6 +56,16 @@ public class GlobalExceptionHandler {
         return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(),"账号或密码错误");
     }
 
+    // 处理空指针异常
+    @ExceptionHandler(NullPointerException.class)
+    public MessageBeanT handleNullPointerException(NullPointerException ex) {
+        String error =
+                "NULL_POINTER_EXCEPTION"+
+                "发生空指针异常: " + ex.getMessage()+
+                "请检查对象是否已正确初始化"+
+                HttpStatus.INTERNAL_SERVER_ERROR.value();
+        return new MessageBeanT<>(HttpStatus.INTERNAL_SERVER_ERROR.value(),error);
+    }
     // 兜底处理所有未捕获异常
     @ExceptionHandler(Exception.class)
     public MessageBeanT<String> handleUnknownException(Exception e) {

@@ -50,24 +50,33 @@ public class AuthController {
         redissonClient.getBucket(Constants.redis_user_info_pre+userDetails.getUsername()).delete();
         return MessageBeanT.success(jwt);
     }
+
     @PostMapping("/logout")
-    public MessageBeanT logout(@RequestHeader(value = "Authorization") String token,
+    public MessageBeanT logout(@RequestHeader(value = "Authorization", required = false) String token,
                                @AuthenticationPrincipal MjoysUser mjoysUser) {
-        if(StringUtils.isNotEmpty(token)) {
-            String username = jwtUtil.getUsernameFromToken(token);
-            redissonClient.getBucket(Constants.redis_user_token_pre + username).delete();
-            redissonClient.getBucket(Constants.redis_user_info_pre + username).delete();
+        if (StringUtils.isBlank(token) ) {
+            log.error("未携带token");
+            return MessageBeanT.fail("未携带token");
+        } else if (jwtUtil.getUsernameFromToken(token) == null) {
+            log.error("token错误");
+            return MessageBeanT.fail("token错误");
         }
-        log.info("用户{}退出",mjoysUser.getUsername());
+        String username = jwtUtil.getUsernameFromToken(token);
+        redissonClient.getBucket(Constants.redis_user_token_pre + username).delete();
+        redissonClient.getBucket(Constants.redis_user_info_pre + username).delete();
+        log.info("用户{}退出", mjoysUser.getUsername());
         return MessageBeanT.success();
     }
 
     @PostMapping("/token")
-    public MessageBeanT getUserInfoByToken(@RequestHeader(value = "Authorization") String token,
+    public MessageBeanT getUserInfoByToken(@RequestHeader(value = "Authorization", required = false) String token,
                                            @AuthenticationPrincipal MjoysUser mjoysUser) {
-        if(StringUtils.isEmpty(token)) {
-            log.error("token不能为空");
-            return MessageBeanT.fail("token不能为空");
+        if (StringUtils.isBlank(token) ) {
+            log.error("未携带token");
+            return MessageBeanT.fail("未携带token");
+        } else if (jwtUtil.getUsernameFromToken(token) == null) {
+            log.error("token错误");
+            return MessageBeanT.fail("token错误");
         }
         UserVo userRoleInfo = userService.getUserRoleInfo(new UserDto().setName(mjoysUser.getUsername()));
         return MessageBeanT.success(userRoleInfo);
