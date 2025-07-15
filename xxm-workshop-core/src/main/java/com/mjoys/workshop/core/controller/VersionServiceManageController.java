@@ -21,9 +21,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -58,13 +56,16 @@ public class VersionServiceManageController {
             log.info("参数versionServiceDtoList不能为空");
             return MessageBeanT.fail("参数versionServiceDtoList不能为空");
         }
+        // 1.1判断发布版本Id不能为空
+        Integer releaseVersionId = request.getReleaseVersionId();
+        if (releaseVersionId==null||releaseVersionId==0){
+            log.info("参数releaseVersionId不能为空");
+            return MessageBeanT.fail("参数releaseVersionId不能为空");
+        }
         //2、对list中每个服务类型对应的服务版本进行校验，校验版本是否存在
         for (VersionServiceDto versionServiceEntity : versionServiceDtoList) {
-            //2.1判断发布版本的Id
-            if (versionServiceEntity.getReleaseVersionId()==null||versionServiceEntity.getReleaseVersionId()==0){
-                log.info("参数releaseVersionId不能为空");
-                return MessageBeanT.fail("参数releaseVersionId不能为空");
-            }
+            //2.1添加发布版本的Id
+            versionServiceEntity.setReleaseVersionId(request.getReleaseVersionId());
             //2.2判断服务类型和版本不能为空
             String serviceType = versionServiceEntity.getServiceType();
             String serviceVersion = versionServiceEntity.getServiceVersion();
@@ -79,7 +80,6 @@ public class VersionServiceManageController {
             }
         }
         //3、判断发布版本是否已发版
-        Integer releaseVersionId = versionServiceDtoList.get(0).getReleaseVersionId();
         ReleaseVersionVo releaseVersionVo = releaseVersionManageService.getReleaseInfo(new ReleaseVersionDto().setId(releaseVersionId));
         if(releaseVersionVo.getStatus()== BusinessConstants.ReleaseInfo.RELEASED){
             return MessageBeanT.fail("该版本已发版");
