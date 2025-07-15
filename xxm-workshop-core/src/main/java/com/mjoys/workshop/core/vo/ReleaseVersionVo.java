@@ -27,7 +27,6 @@ public class ReleaseVersionVo {
      */
     private String versionInfo;
 
-    private String comment;
 
     /**
      * 0:开发服务打包，1：已发版
