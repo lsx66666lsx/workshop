@@ -114,12 +114,12 @@ public class VersionServiceManageController {
             return MessageBeanT.fail("参数releaseVersionId不能为空");
         }
         //获取该发布版本的信息，并判断状态
-        ReleaseVersionVo releaseVersionVo = releaseVersionManageService.getReleaseInfo(new ReleaseVersionDto().setId(releaseVersionId));
-        if(releaseVersionVo.getStatus()!= BusinessConstants.ReleaseInfo.RELEASED){
+        ReleaseVersionEntity releaseVersion = versionInfoMapper.getReleaseInfoByVersion(new ReleaseVersionEntity().setId(releaseVersionId));
+        if(releaseVersion.getStatus()!= BusinessConstants.ReleaseInfo.RELEASED){
             return MessageBeanT.fail("该版本未发版");
         }
         List<VersionServiceVo> versionServiceVoList =versionServiceManageService.getVersionServiceInfo(releaseVersionId);
-        String comment = versionInfoMapper.getReleaseInfoByVersion(new ReleaseVersionEntity().setId(releaseVersionId)).getComment();
+        String comment = releaseVersion.getComment();
         VersionServiceResponse response = new VersionServiceResponse().setComment(comment).setVersionServiceVoList(versionServiceVoList);
         return MessageBeanT.success(response);
     }

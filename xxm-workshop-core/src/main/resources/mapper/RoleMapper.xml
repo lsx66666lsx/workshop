@@ -5,10 +5,6 @@
 <mapper namespace="com.mjoys.workshop.core.mapper.RoleMapper">
 
 
-    <sql id="Base_Column_List">
-        id,role_name,code,status,created_time,modified_time
-    </sql>
-
     <select id="getRoleNameList" resultType="java.lang.String">
         select role_name from t_role where status = 1
     </select>

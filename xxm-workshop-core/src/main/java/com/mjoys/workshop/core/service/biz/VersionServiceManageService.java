@@ -36,7 +36,6 @@ public class VersionServiceManageService {
     @Transactional
     public boolean updateServiceTypeVersion(List<VersionServiceEntity> versionServiceEntityList,String  comment) {
         //1、批量更新版本服务表中该发布版本中每个服务类型的版本
-//        Boolean result =versionServiceInfoService.batchUpdateVersionServiceInfo(versionServiceEntityList);
         Boolean result =versionServiceInfoService.addBatchVersionServiceInfoList(versionServiceEntityList);
         //2、更新发布版本表中的状态
         Integer releaseVersionId = versionServiceEntityList.get(0).getReleaseVersionId();

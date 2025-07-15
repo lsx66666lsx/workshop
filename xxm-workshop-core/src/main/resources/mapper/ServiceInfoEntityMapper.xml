@@ -5,8 +5,6 @@
 <mapper namespace="com.mjoys.workshop.core.mapper.ServiceInfoMapper">
 
 
-
-
     <select id="getServiceList" resultType="com.mjoys.workshop.core.vo.ServiceVo">
         SELECT *
         FROM t_service_info
