@@ -28,6 +28,7 @@ public enum CodeEnum {
         DUPLICATE_NAME(20040,"名字存在重复的记录"),//名字存在重复的记录
         TIME_OUT(21000,"查询超时"),//查询超时
         REMOTE_SERVICE_OUT(21001,"远程服务异常"),//远程服务异常
+        UNAUTHORIZED(40001,"未授权"),
         JSON_EXCEPTION(50001,"富信息异常"),//富信息异常
         EXCEPTION(50000,"系统异常"),//系统异常
         UNSUPPORTED_FILE_FORMAT(60001,"不支持的文件格式"),//不支持的文件格式

@@ -55,12 +55,8 @@ public class AuthController {
     @PostMapping("/logout")
     public MessageBeanT logout(@RequestHeader(value = "Authorization", required = false) String token,
                                @AuthenticationPrincipal MjoysUser mjoysUser) {
-        if (StringUtils.isBlank(token) ) {
-            log.error("未携带token");
-            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(),"token错误");
-        } else if (jwtUtil.getUsernameFromToken(token) == null) {
-            log.error("token错误");
-            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(),"token错误");
+        if (!validateToken(token)) {
+            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "token无效");
         }
         String username = jwtUtil.getUsernameFromToken(token);
         redissonClient.getBucket(Constants.redis_user_token_pre + username).delete();
@@ -72,14 +68,24 @@ public class AuthController {
     @PostMapping("/token")
     public MessageBeanT getUserInfoByToken(@RequestHeader(value = "Authorization", required = false) String token,
                                            @AuthenticationPrincipal MjoysUser mjoysUser) {
-        if (StringUtils.isBlank(token) ) {
-            log.error("未携带token");
-            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(),"token错误");
-        } else if (jwtUtil.getUsernameFromToken(token) == null) {
-            log.error("token错误");
-            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(),"token错误");
+        if (!validateToken(token)) {
+            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "token无效");
         }
-        UserVo userRoleInfo = userService.getUserRoleInfo(new UserDto().setName(mjoysUser.getUsername()));
+        UserVo userRoleInfo = userService.getUserRoleInfo(new UserDto().setName(jwtUtil.getUsernameFromToken(token)));
         return MessageBeanT.success(userRoleInfo);
+    }
+
+    private boolean validateToken(String token) {
+        if (StringUtils.isBlank(token)) {
+            log.error("未携带token");
+            return false;
+        }
+
+        String username = jwtUtil.getUsernameFromToken(token);
+        if (StringUtils.isBlank(username)) {
+            log.error("token错误");
+            return false;
+        }
+        return true;
     }
 }

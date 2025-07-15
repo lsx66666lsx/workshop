@@ -6,6 +6,6 @@ public class Constants {
     //存储用户token前缀
     public static String redis_user_token_pre = "workshop_user_token_";
     //用户和token存储的时间
-    public static Integer redis_user_token_time = 30;
+    public static Integer redis_user_token_time = 1440;
 
 }

@@ -18,7 +18,7 @@ public class JwtUtil {
     private static final Logger log = LoggerFactory.getLogger(JwtUtil.class);
 
     // 使用安全的密钥生成方式
-    private final Key SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS512);
+    private final Key SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS256);
     private final long EXPIRATION_TIME = 86400000; // 1天
     public String generateToken(UserDetails userDetails) {
         return Jwts.builder()
