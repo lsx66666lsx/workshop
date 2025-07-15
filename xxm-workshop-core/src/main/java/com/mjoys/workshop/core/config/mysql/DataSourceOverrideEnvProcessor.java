@@ -1,4 +1,4 @@
-package com.mjoys.workshop.core.config;
+package com.mjoys.workshop.core.config.mysql;
 
 import com.alibaba.druid.filter.config.ConfigTools;
 import org.springframework.boot.SpringApplication;

@@ -1,4 +1,4 @@
-package com.mjoys.workshop.core.config;
+package com.mjoys.workshop.core.config.redis;
 
 import com.alibaba.druid.filter.config.ConfigTools;
 import com.fasterxml.jackson.databind.ObjectMapper;

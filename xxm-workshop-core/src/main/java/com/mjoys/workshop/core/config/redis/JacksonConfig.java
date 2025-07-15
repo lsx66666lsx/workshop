@@ -1,4 +1,4 @@
-package com.mjoys.workshop.core.config;
+package com.mjoys.workshop.core.config.redis;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;

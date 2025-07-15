@@ -1,4 +1,4 @@
-package com.mjoys.workshop.core.config;
+package com.mjoys.workshop.core.config.mysql;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import org.apache.ibatis.reflection.MetaObject;
