@@ -79,7 +79,6 @@ public class ReleaseVersionEntity {
                 .setReleaseVersion(this.releaseVersion)
                 .setVersionInfo(this.versionInfo)
                 .setStatus(this.status)
-                .setComment(this.comment)
                 .setCreatedBy(this.createdBy)
                 .setCreatedTime(this.createdTime)
                 .setUpdateBy(this.updateBy)

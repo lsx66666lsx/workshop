@@ -7,10 +7,14 @@ import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.dto.ServiceDto;
 import com.mjoys.workshop.core.dto.VersionServiceDto;
 import com.mjoys.workshop.core.dto.VersionServiceRequest;
+import com.mjoys.workshop.core.entity.ReleaseVersionEntity;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
+import com.mjoys.workshop.core.mapper.VersionInfoMapper;
 import com.mjoys.workshop.core.service.biz.ReleaseVersionManageService;
 import com.mjoys.workshop.core.service.biz.VersionServiceManageService;
+import com.mjoys.workshop.core.service.db.IReleaseVersionService;
 import com.mjoys.workshop.core.service.db.IServiceInfoService;
+import com.mjoys.workshop.core.service.db.Impl.ReleaseVersionServiceImpl;
 import com.mjoys.workshop.core.vo.ReleaseVersionVo;
 import com.mjoys.workshop.core.vo.ServiceVo;
 import com.mjoys.workshop.core.vo.VersionServiceResponse;
@@ -35,6 +39,9 @@ public class VersionServiceManageController {
 
     @Resource
     private ReleaseVersionManageService releaseVersionManageService;
+
+    @Resource
+    private VersionInfoMapper versionInfoMapper;
     /**
      * 查询每个服务类型的所有版本
      */
@@ -112,7 +119,7 @@ public class VersionServiceManageController {
             return MessageBeanT.fail("该版本未发版");
         }
         List<VersionServiceVo> versionServiceVoList =versionServiceManageService.getVersionServiceInfo(releaseVersionId);
-        String comment = releaseVersionManageService.getReleaseInfo(new ReleaseVersionDto().setId(releaseVersionId)).getComment();
+        String comment = versionInfoMapper.getReleaseInfoByVersion(new ReleaseVersionEntity().setId(releaseVersionId)).getComment();
         VersionServiceResponse response = new VersionServiceResponse().setComment(comment).setVersionServiceVoList(versionServiceVoList);
         return MessageBeanT.success(response);
     }
