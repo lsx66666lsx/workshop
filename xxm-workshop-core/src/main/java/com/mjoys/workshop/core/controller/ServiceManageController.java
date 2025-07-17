@@ -80,7 +80,7 @@ public class ServiceManageController {
             return MessageBeanT.fail("服务版本、服务类型不能修改");
         }
         ServiceVo vo=serviceManageService.updateServiceInfo(serviceDto);
-        vo.setCreateBy(serviceInfo.getCreateBy());
+        vo.setCreatedBy(serviceInfo.getCreatedBy());
         vo.setCreatedTime(serviceInfo.getCreatedTime());
         log.info("用户：{} 更新服务：{} 服务类型:{}", mjoysUser.getUsername(),serviceDto.getServiceVersion(),serviceDto.getServiceType());
         return MessageBeanT.success(vo);

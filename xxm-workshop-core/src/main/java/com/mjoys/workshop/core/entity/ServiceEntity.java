@@ -68,7 +68,7 @@ public class ServiceEntity {
                 .setServiceType(this.serviceType)
                 .setServiceDescription(this.serviceDescription)
                 .setReferenceVersion(this.referenceVersion)
-                .setCreateBy(this.createdBy)
+                .setCreatedBy(this.createdBy)
                 .setCreatedTime(this.createdTime);
     }
 }

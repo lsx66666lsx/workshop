@@ -42,7 +42,7 @@ public class ServiceVo {
     /**
      * 创建人
      */
-    private String createBy;
+    private String createdBy;
 
     /**
      * 创建时间

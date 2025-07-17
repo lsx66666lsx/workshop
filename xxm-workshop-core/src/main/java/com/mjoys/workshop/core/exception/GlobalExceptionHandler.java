@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
@@ -65,6 +66,11 @@ public class GlobalExceptionHandler {
                 "请检查对象是否已正确初始化"+
                 HttpStatus.INTERNAL_SERVER_ERROR.value();
         return new MessageBeanT<>(HttpStatus.INTERNAL_SERVER_ERROR.value(),error);
+    }
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public MessageBeanT<String> handleMissingServletRequestParameterException(MissingServletRequestParameterException ex) {
+        log.warn("请求参数缺失或格式错误: {}", ex.getParameterName(), ex);
+        return MessageBeanT.fail(HttpStatus.BAD_REQUEST.value(), "请求参数缺失或格式错误: " + ex.getParameterName());
     }
     // 兜底处理所有未捕获异常
     @ExceptionHandler(Exception.class)

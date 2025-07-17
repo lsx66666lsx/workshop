@@ -75,10 +75,9 @@ public class ReleaseVersionManageService {
         return releaseVersionService.updateReleaseVersion(releaseVersionDto);
     }
 
-    @Transactional
     public Boolean delReleaseVersion(Integer id) {
         Boolean a = releaseVersionService.delReleaseVersion(id);
-        Boolean b = versionServiceInfoService.delVersionService(id);
-        return a && b;
+//        Boolean b = versionServiceInfoService.delVersionService(id);
+        return a;
     }
 }
