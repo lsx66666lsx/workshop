@@ -5,7 +5,7 @@ server:
 spring:
   config:
     activate:
-      on-profile: dev
+      on-profile: k3s
   jackson:
     time-zone: Asia/Shanghai
   # 主配置中定义公共属性
