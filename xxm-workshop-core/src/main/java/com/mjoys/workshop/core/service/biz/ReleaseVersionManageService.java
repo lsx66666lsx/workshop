@@ -80,4 +80,7 @@ public class ReleaseVersionManageService {
 //        Boolean b = versionServiceInfoService.delVersionService(id);
         return a;
     }
+    public Long releaseVersionCount() {
+        return releaseVersionService.count();
+    }
 }

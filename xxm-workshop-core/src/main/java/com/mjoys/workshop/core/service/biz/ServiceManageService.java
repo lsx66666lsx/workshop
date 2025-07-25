@@ -54,4 +54,8 @@ public class ServiceManageService {
     public ServiceVo updateServiceInfo(ServiceDto serviceDto) {
         return serviceInfoService.ServiceVo(serviceDto.toEntity());
     }
+
+    public Long serviceCount(){
+        return serviceInfoService.count();
+    }
 }
