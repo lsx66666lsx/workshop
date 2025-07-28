@@ -61,7 +61,7 @@ public class ReleaseVersionManageController {
             log.error("添加发布版本失败，参数为空");
             return MessageBeanT.fail("添加发布版本失败，参数为空");
         }
-        ReleaseVersionVo releaseInfoVo = releaseVersionManageService.getReleaseInfo(releaseVersionDto);
+        ReleaseVersionVo releaseInfoVo = releaseVersionManageService.getReleaseInfo(new ReleaseVersionDto().setReleaseVersion(releaseVersionDto.getReleaseVersion()));
         if (releaseInfoVo != null) {
             log.error("添加发布版本失败，该版本已存在");
             return MessageBeanT.fail("添加发布版本失败，该版本已存在");
