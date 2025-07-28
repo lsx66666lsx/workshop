@@ -57,7 +57,6 @@ public class ReleaseVersionManageService {
      * @param versionInfoDto
      * @return
      */
-    @Transactional
     public ReleaseVersionVo addReleaseVersion(ReleaseVersionDto versionInfoDto) {
         //1、添加发布版本
         ReleaseVersionVo vo= releaseVersionService.addReleaseVersion(versionInfoDto);
