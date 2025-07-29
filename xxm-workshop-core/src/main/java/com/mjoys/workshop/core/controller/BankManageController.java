@@ -27,6 +27,12 @@ public class BankManageController {
     @Resource
     private BankInfoManageService bankInfoManageService;
 
+    /**
+     * 添加银行信息以及对应的多个文件信息（因为没有确认时，数据库中没有存储对应文件的信息，所以可以有定时任务去扫描清除文件）
+     * @param bankRequest
+     * @param mjoysUser
+     * @return
+     */
     @PostMapping("/addBankInfo")
     public MessageBeanT addBankInfo(@RequestBody BankRequest bankRequest,
                                     @AuthenticationPrincipal MjoysUser mjoysUser) {
@@ -46,8 +52,33 @@ public class BankManageController {
         }
         Boolean result = bankInfoManageService.addBankInfo(bankInfoDto.setUseStatus(BusinessConstants.BankInfo.ENABLED).
                 setCreatedBy(mjoysUser.getUsername()).
-                setUpdateBy(mjoysUser.getUsername()), bankRequest.getFileDto().setCreateBy(mjoysUser.getUsername()));
+                setUpdateBy(mjoysUser.getUsername()), bankRequest.getFileDtoList(),mjoysUser.getUsername());
         log.info("用户{}添加银行信息成功{}", mjoysUser.getUsername(), bankInfoDto.getBankName());
+        return result?MessageBeanT.success():MessageBeanT.fail();
+    }
+
+    /**
+     * 编辑银行信息
+     */
+    @PostMapping("/updateBankInfo")
+    public MessageBeanT updateBankInfo(@RequestBody BankRequest bankRequest,
+                                    @AuthenticationPrincipal MjoysUser mjoysUser) {
+        BankInfoDto bankInfoDto = bankRequest.getBankInfoDto();
+        if(StringUtils.isBlank(bankInfoDto.getBankNumber())||StringUtils.isBlank(bankInfoDto.getBankName())||
+                StringUtils.isBlank(bankInfoDto.getAreaDirector())||StringUtils.isBlank(bankInfoDto.getOperationManager())||
+                bankInfoDto.getOperationStatus()== null || StringUtils.isBlank(bankInfoDto.getReleaseVersion())||
+                bankInfoDto.getId()==null){
+            log.error("参数中存在null值");
+            return MessageBeanT.fail("参数中存在null值");
+        }
+        BankInfoVo bankInfo = bankInfoManageService.getBankInfo(new BankInfoDto().setId(bankInfoDto.getId()));
+        if (bankInfo == null){
+            log.error("该银行不存在");
+            return MessageBeanT.fail("该银行不存在");
+        }
+        Boolean result =bankInfoManageService.updateBankInfo(bankRequest.getBankInfoDto().setUpdateBy(mjoysUser.getUsername())
+                , bankRequest.getFileDtoList(), mjoysUser.getUsername());
+        log.info("用户{}修改银行信息成功{}", mjoysUser.getUsername(), bankInfoDto.getBankName());
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
 }

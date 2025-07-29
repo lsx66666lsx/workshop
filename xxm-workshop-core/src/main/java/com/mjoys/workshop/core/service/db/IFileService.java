@@ -10,4 +10,5 @@ import com.mjoys.workshop.core.entity.FileEntity;
 */
 public interface IFileService extends IService<FileEntity> {
 
+    void delByBankId(Integer bankId);
 }

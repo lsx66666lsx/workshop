@@ -9,8 +9,9 @@ import com.mjoys.workshop.core.entity.FileEntity;
 * @createDate 2025-07-29 14:19:52
 * @Entity generator.domain.TFile
 */
-public interface TFileMapper extends BaseMapper<FileEntity> {
+public interface FileMapper extends BaseMapper<FileEntity> {
 
+    void delByBankId(Integer bankId);
 }
 
 

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 @Service
 public class BankInfoManageService {
@@ -26,12 +27,30 @@ public class BankInfoManageService {
     }
 
     @Transactional
-    public Boolean addBankInfo(BankInfoDto bankInfoDto, FileDto fileDto) {
+    public Boolean addBankInfo(BankInfoDto bankInfoDto, List<FileDto> fileDtoList, String userName) {
         BankInfoEntity bankInfoEntity = bankInfoDto.toEntity();
         boolean save = bankInfoService.save(bankInfoEntity);
-        fileDto.setBankId(bankInfoEntity.getId())
-                .setStatus(BusinessConstants.File.ENABLED);
-        boolean save1 = fileService.save(fileDto.toEntity());
-        return save&&save1;
+        for (FileDto fileDto : fileDtoList){
+            fileDto.setBankId(bankInfoEntity.getId())
+                    .setStatus(BusinessConstants.File.ENABLED)
+                    .setCreateBy(userName);
+            boolean save1 = fileService.save(fileDto.toEntity());
+            if (!save1) return false;
+        }
+        return save;
+    }
+
+    @Transactional
+    public Boolean updateBankInfo(BankInfoDto bankInfoDto, List<FileDto> fileDtoList, String userName) {
+        boolean result = bankInfoService.updateById(bankInfoDto.toEntity());
+        fileService.delByBankId(bankInfoDto.getId());
+        for (FileDto fileDto : fileDtoList){
+            fileDto.setBankId(bankInfoDto.getId())
+                    .setStatus(BusinessConstants.File.ENABLED)
+                    .setCreateBy(userName);
+            boolean save1 = fileService.save(fileDto.toEntity());
+            if (!save1) return false;
+        }
+        return result;
     }
 }

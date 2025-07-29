@@ -2,9 +2,11 @@ package com.mjoys.workshop.core.service.db.Impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.workshop.core.entity.FileEntity;
+import com.mjoys.workshop.core.mapper.FileMapper;
 import com.mjoys.workshop.core.service.db.IFileService;
-import com.mjoys.workshop.core.mapper.TFileMapper;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
 
 /**
 * @author EDY
@@ -12,9 +14,15 @@ import org.springframework.stereotype.Service;
 * @createDate 2025-07-29 14:19:52
 */
 @Service
-public class FileServiceImpl extends ServiceImpl<TFileMapper, FileEntity>
+public class FileServiceImpl extends ServiceImpl<FileMapper, FileEntity>
     implements IFileService {
 
+    @Resource
+    private FileMapper fileMapper;
+    @Override
+    public void delByBankId(Integer bankId) {
+        fileMapper.delByBankId(bankId);
+    }
 }
 
 
