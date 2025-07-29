@@ -3,6 +3,7 @@ package com.mjoys.workshop.core.service.db.Impl;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.entity.ReleaseVersionEntity;
 import com.mjoys.workshop.core.mapper.VersionInfoMapper;
@@ -64,7 +65,7 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
 
     @Override
     public List<String> getReleaseVersion() {
-        return versionInfoMapper.getReleaseVersion();
+        return versionInfoMapper.getReleaseVersion(BusinessConstants.ReleaseInfo.RELEASED);
     }
 
 }
