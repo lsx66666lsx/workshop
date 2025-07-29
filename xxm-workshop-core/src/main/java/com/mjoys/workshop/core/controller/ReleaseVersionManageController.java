@@ -48,7 +48,7 @@ public class ReleaseVersionManageController {
     public MessageBeanT getReleaseVersionList(@RequestBody ReleaseVersionDto releaseVersionDto,
                                               @AuthenticationPrincipal MjoysUser mjoysUser) {
         List<ReleaseVersionVo> voList = releaseVersionManageService.getReleaseVersionList(releaseVersionDto);
-        return MessageBeanT.success(voList,releaseVersionManageService.releaseVersionCount());
+        return MessageBeanT.successWithCount(voList,releaseVersionManageService.releaseVersionCount());
     }
 
     /**

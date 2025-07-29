@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.workshop.core.vo.RoleVo;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -62,4 +63,14 @@ public class RoleEntity implements Serializable {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime modifiedTime;
+
+    public RoleVo toVo() {
+        return new RoleVo()
+                .setId(id)
+                .setRoleName(roleName)
+                .setCode(code)
+                .setStatus(status)
+                .setCreatedTime(createdTime)
+                .setModifiedTime(modifiedTime);
+    }
 }

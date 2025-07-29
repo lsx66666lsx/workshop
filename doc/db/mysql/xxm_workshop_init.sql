@@ -290,3 +290,87 @@ INSERT INTO `t_version_service` VALUES (41, 18, 'V1.9.7.4.0', 'xxm-manage', 'hzy
 INSERT INTO `t_version_service` VALUES (42, 18, 'V1.9.7.4.0', 'xxm-report', 'hzy', '2025-07-15 10:36:08');
 INSERT INTO `t_version_service` VALUES (43, 18, 'V1.9.7.4.0', 'xxm-vobot', 'hzy', '2025-07-15 10:36:08');
 INSERT INTO `t_version_service` VALUES (44, 18, 'V1.9.7.4.0', 'mercury', 'hzy', '2025-07-15 10:36:08');
+
+
+DROP TABLE IF EXISTS `t_bank_info`;
+create table t_bank_info
+(
+    id                int PRIMARY KEY NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    bank_number       varchar(128)    NOT NULL COMMENT '银行编号',
+    bank_name         varchar(128)    NOT NULL COMMENT '银行名称',
+    area_director     varchar(64)     NOT NULL COMMENT '大区负责人',
+    operation_manager varchar(64)     NOT NULL COMMENT '运营经理',
+    comment           text            NOT NULL COMMENT '备注信息',
+    operation_status  tinyint         NOT NULL COMMENT
+        '0-接入中、1-POC中、2-运营中、3-暂时失败、4-已失败、5-已失败待回款、6-复活中',
+    release_version   varchar(128)    NOT NULL COMMENT '当前系统的发布版本',
+    use_status        tinyint         NOT NULL DEFAULT 1 COMMENT '0-已删除，1-正常使用',
+    created_by        varchar(64)     NOT NULL COMMENT '创建人',
+    created_time      datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by         varchar(64)     NOT NULL COMMENT '更新人',
+    modified_time     datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
+    UNIQUE KEY uk_bank_number (bank_number)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT = '银行信息表';
+
+
+DROP TABLE IF EXISTS `t_contact_info`;
+create TABLE t_contact_info
+(
+    id           int PRIMARY KEY NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    bank_id      int             NOT NULL COMMENT '银行ID',
+    contact      varchar(64)     NOT NULL COMMENT '联系人',
+    phone        varchar(32)     NOT NULL COMMENT '联系电话',
+    address      TEXT            NOT NULL COMMENT '地址',
+    status       tinyint         NOT NULL Default 1 COMMENT '状态 0-停用,1-普通联系人,2-默认联系人',
+    comment      TEXT                     Default NULL COMMENT '联系人说明',
+    created_by   varchar(64)     NOT NULL COMMENT '创建人',
+    created_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT = '联系人管理表';
+
+
+DROP TABLE IF EXISTS `t_contract_info`;
+CREATE TABLE t_contract_info
+(
+    id                   int PRIMARY KEY NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    bank_id              int             NOT NULL COMMENT '银行ID',
+    contract_number      VARCHAR(64)     NOT NULL COMMENT '合同编号',
+    contract_name        VARCHAR(255)    NOT NULL COMMENT '合同名称',
+    contract_party       VARCHAR(255)    NOT NULL COMMENT '合同签约方',
+    contract_sign_date   date            NOT NULL COMMENT '合同签约时间',
+    settlement_mode      VARCHAR(100)    NOT NULL COMMENT '合同约定结算模式',
+    amount_mode          VARCHAR(100)    NOT NULL COMMENT '合同预定金额模式',
+    actual_amount        DECIMAL(18, 2)  NOT NULL COMMENT '实际合同金额',
+    sign_target          DECIMAL(18, 2)  NOT NULL COMMENT '签约目标',
+    is_archived          TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '合同纸质原件是否已归档（0-否，1-是）',
+    settlement_frequency VARCHAR(50)     NOT NULL COMMENT '结算频率',
+    business_terms       TEXT            NOT NULL COMMENT '详细商务条款',
+    warranty_info        TEXT            NOT NULL COMMENT '质保金情况',
+    service_start_date   date            NOT NULL COMMENT '项目服务开始时间',
+    contract_start_date  date            NOT NULL COMMENT '合同开始时间',
+    contract_end_date    date            NOT NULL COMMENT '合同结束时间',
+    robot_count          INT             NOT NULL COMMENT '机器人数量',
+    status               tinyint         NOT NULL Default 1 COMMENT '合同状态 0-停用，1-正常使用',
+    created_by           varchar(64)     NOT NULL COMMENT '创建人',
+    create_time          datetime                 DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    modified_time        datetime                 DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY uk_contract_number (contract_number)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='合同信息表';
+
+
+DROP TABLE IF EXISTS `t_file`;
+create table t_file
+(
+    id          int PRIMARY KEY NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    bank_id     int             NOT NULL COMMENT '银行ID',
+    fileName    varchar(128)    NOT NULL COMMENT '文件名称',
+    filePath    varchar(256)    NOT NULL COMMENT '文件存储路径',
+    file_type   VARCHAR(64)     NOT NULL COMMENT '文件类型',
+    status      tinyint         NOT NULL Default 1 COMMENT '状态 0-未使用，1-使用',
+    create_by   varchar(64)     NOT NULL COMMENT '创建人',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE = InnoDB
+  DEFAULT CHARSET utf8mb4 COMMENT ='文件管理表';

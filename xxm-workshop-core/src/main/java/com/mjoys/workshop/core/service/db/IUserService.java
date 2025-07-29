@@ -17,4 +17,6 @@ public interface IUserService extends IService<UserEntity> {
     UserEntity getUserInfo(UserDto userDto);
 
     void delUserInfo(Integer id);
+
+    List<String> getUserNameByIdList(List<Integer> userIdList);
 }

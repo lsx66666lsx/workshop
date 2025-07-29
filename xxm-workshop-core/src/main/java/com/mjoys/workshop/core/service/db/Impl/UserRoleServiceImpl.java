@@ -9,6 +9,8 @@ import com.mjoys.workshop.core.service.db.IUserRoleService;
 import com.mjoys.workshop.core.entity.UserRoleEntity;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -21,6 +23,8 @@ import java.util.stream.Collectors;
 public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRoleEntity>
     implements IUserRoleService {
 
+    @Resource
+    private UserRoleMapper userRoleMapper;
     /**
      * 添加用户角色关系
      * @param entity
@@ -40,6 +44,13 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRoleEnt
             this.saveBatch(userRoleList);
         }
     }
+
+    @Override
+    public List<Integer> getUserIdListByRoleId(Integer roleId) {
+        List<Integer> userIdList=userRoleMapper.getUserIdListByRoleId(roleId);
+        return userIdList;
+    }
+
     /**
      * 移除用户角色关系
      */
@@ -47,11 +58,6 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRoleEnt
     public void delUserRoleInfo(Integer userId) {
         // 移除原先用户角色关系（直接删除）
         this.remove(new QueryWrapper<UserRoleEntity>().eq("user_id", userId));
-        //获取用户的角色Id,删除原先的用户角色关联关系，进行重新关联
-//        this.update(new LambdaUpdateWrapper<UserRoleEntity>()
-//                .eq(UserRoleEntity::getUserId, entity.getId())
-//                .set(UserRoleEntity::getStatus, 0));
-
     }
 }
 

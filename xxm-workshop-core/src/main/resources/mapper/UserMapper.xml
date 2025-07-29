@@ -72,4 +72,12 @@
             </if>
         </where>
     </select>
+    <select id="getUserNameByIdList" resultType="java.lang.String">
+        SELECT user
+        FROM t_user
+        WHERE id IN
+        <foreach item="item" collection="list" separator="," open="(" close=")" index="">
+            #{item}
+        </foreach>
+    </select>
 </mapper>

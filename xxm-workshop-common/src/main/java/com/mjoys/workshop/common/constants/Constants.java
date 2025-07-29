@@ -8,4 +8,5 @@ public class Constants {
     //用户和token存储的时间
     public static Integer redis_user_token_time = 1440;
 
+    public static Long hundredMB = 200 * 1024 * 1024L;   // 100MB
 }

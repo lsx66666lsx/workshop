@@ -26,7 +26,7 @@ public class ServiceManageController {
     public MessageBeanT getServiceList(@RequestBody ServiceDto serviceDto,
                                        @AuthenticationPrincipal MjoysUser mjoysUser) {
         List<ServiceVo> volist =serviceManageService.getServiceList(serviceDto);
-        return MessageBeanT.success(volist,serviceManageService.serviceCount());
+        return MessageBeanT.successWithCount(volist,serviceManageService.serviceCount());
     }
 
     @PostMapping("/addServiceInfo")

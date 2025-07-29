@@ -15,6 +15,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -49,5 +50,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
         this.update(new LambdaUpdateWrapper<UserEntity>()
                 .eq(UserEntity::getId, id)
                 .set(UserEntity::getStatus, BusinessConstants.UserStatus.DELETED));
+    }
+
+    @Override
+    public List<String> getUserNameByIdList(List<Integer> userIdList) {
+        List<String> userNameList=userMapper.getUserNameByIdList(userIdList);
+        return userNameList;
     }
 }
