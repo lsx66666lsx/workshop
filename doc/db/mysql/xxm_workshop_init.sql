@@ -179,6 +179,11 @@ INSERT INTO `t_page_function` VALUES (24, '更新发布版本的服务类型版�
 INSERT INTO `t_page_function` VALUES (25, '获取发布版本的各服务信息', 1, 22, '16,22,25', 1, 2, NULL, '/api/version/service/getVersionServiceInfo', 1, '获取发布版本的各服务信息', '2025-07-11 18:32:32', '2025-07-11 18:32:32');
 INSERT INTO `t_page_function` VALUES (26, '获取所有页面功能', 1, 2, '1,2,27', 1, 2, NULL, '/api/v1/pageFunction/getPageFunctions', 1, '获取所有页面功能', '2025-07-11 18:38:48', '2025-07-11 18:38:48');
 INSERT INTO `t_page_function` VALUES (27, '获取角色页面功能关系列表', 1, 2, '1,2,27', 1, 2, NULL, '/api/v1/rolePageFunction/getRolePageFunctions', 1, '获取角色页面功能关系列表', '2025-07-11 18:38:48', '2025-07-11 18:38:48');
+INSERT INTO `t_page_function` VALUES (28, '银行管理', 1, 0, '28', 0, 1, '/bank/manage', NULL, 1, '银行管理', NOW(),NOW());
+INSERT INTO `t_page_function` VALUES (29, '银行基本信息', 1, 0, '28,29', 1, 2,  '/bank/manage/info',NULL, 1, '银行基本信息页面', NOW(),NOW());
+INSERT INTO `t_page_function` VALUES (30, '联系人信息', 1, 0, '28,30',1, 2,  '/bank/manage/contact',NULL, 1, '联系人信息页面', NOW(),NOW());
+INSERT INTO `t_page_function` VALUES (31, '合同信息', 1, 0, '28,31', 1, 2,  '/bank/manage/contract',NULL, 1, '合同信息页面', NOW(),NOW());
+
 
 
 

@@ -118,14 +118,6 @@
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
         </encoder>
     </appender>
-<!--    <root level="ERROR">
-        <appender-ref ref="DEBUG"/>
-        <appender-ref ref="INFO"/>
-        <appender-ref ref="WARN"/>
-        <appender-ref ref="ERROR"/>
-        <appender-ref ref="CONSOLE"/>
-    </root>-->
-<!--    控制台的输出-->
     <root level="INFO">
         <appender-ref ref="INFO"/>
         <appender-ref ref="CONSOLE"/>
@@ -147,9 +139,10 @@
             <appender-ref ref="ERROR"/>
             <appender-ref ref="CONSOLE"/>
         </logger>
-        <!-- 指定Druid的StatFilter日志输出到慢SQL文件 -->
-        <logger name="com.alibaba.druid.filter.stat.StatFilter" level="ERROR">
-            <appender-ref ref="SLOW_SQL_FILE" />
-        </logger>
     </springProfile>
+
+    <!-- 指定Druid的StatFilter日志输出到慢SQL文件 -->
+    <logger name="com.alibaba.druid.filter.stat.StatFilter" level="ERROR">
+        <appender-ref ref="SLOW_SQL_FILE" />
+    </logger>
 </configuration>

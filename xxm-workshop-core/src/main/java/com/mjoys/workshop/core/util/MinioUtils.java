@@ -1,0 +1,114 @@
+package com.mjoys.workshop.core.util;
+
+import io.minio.*;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.annotation.Resource;
+import java.io.File;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+@Slf4j
+@Component
+public class MinioUtils {
+    @Resource
+    private MinioClient minioClient;
+
+    @Value("${minio_robot_sound_bucket}")
+    private String bucketName;
+
+    @Value("${minio_url}")
+    private String endpoint;
+
+
+    public Map<String, Object> uploadFile(MultipartFile file){
+        try (InputStream inputStream = file.getInputStream()){
+            String originalFilename =file.getOriginalFilename();
+            String fileName = UUID.randomUUID().toString() + "_" + originalFilename;
+            //加一个/表示创建一个文件夹
+            minioClient.putObject(PutObjectArgs.builder().
+                    bucket(bucketName).
+                    object(fileName).
+                    stream(inputStream, file.getSize(), -1).
+                    //文件上传的类型，如果不指定，那么每次访问时都要先下载文件
+                    contentType(file.getContentType()).
+                    build());
+            Map<String, Object> result = new HashMap<>();
+            result.put("originalFilename", originalFilename);
+            result.put("bucketFileName", fileName);
+            result.put("size", file.getSize());
+            return result;
+        } catch (Exception e) {
+            log.error("文件上传失败", e);
+            throw new RuntimeException("文件上传失败");
+        }
+    }
+
+    public Map<String, Object> uploadLargeFile( MultipartFile file) {
+        try {
+            String originalFilename = file.getOriginalFilename();
+            String extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+            String fileName = UUID.randomUUID().toString() + "_" + originalFilename;
+
+            // 先保存到临时文件
+            File tempFile = File.createTempFile("upload_", extension);
+            file.transferTo(tempFile);
+
+            // 使用 uploadObject 自动分片上传
+            minioClient.uploadObject(
+                    UploadObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(fileName)
+                            .filename(tempFile.getAbsolutePath())
+                            .build()
+            );
+
+            // 删除临时文件
+            tempFile.delete();
+
+            Map<String, Object> result = new HashMap<>();
+            result.put("originalFilename", originalFilename);
+            result.put("bucketFileName", fileName);
+            result.put("size", file.getSize());
+
+            return result;
+
+        } catch (Exception e) {
+            log.error("大文件上传失败", e);
+            throw new RuntimeException("大文件上传失败");
+        }
+    }
+
+    /**
+     * 查看存储bucket是否存在
+     * @return boolean
+     */
+    public Boolean bucketExists(String bucketName) {
+        Boolean bucketExists;
+        try {
+            bucketExists = minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build());
+        } catch (Exception e) {
+            log.error("检查桶是否存在执行失败：{}", e.getMessage());
+            return false;
+        }
+        return bucketExists;
+    }
+
+    /**
+     * 创建存储bucket
+     */
+    public void makeBucket(String bucketName) {
+        try {
+            minioClient.makeBucket(MakeBucketArgs.builder()
+                    .bucket(bucketName)
+                    .build());
+        } catch (Exception e) {
+            log.error("创建桶是否存在执行失败：{}", e.getMessage());
+        }
+    }
+}

@@ -4,7 +4,7 @@
     <parent>
         <groupId>com.mjoys</groupId>
         <artifactId>xxm-workshop</artifactId>
-        <version>1.1.1</version>
+        <version>1.1.2</version>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
@@ -19,15 +19,19 @@
         <dependency>
             <groupId>com.mjoys</groupId>
             <artifactId>xxm-workshop-common</artifactId>
-            <version>1.1.1</version>
+            <version>1.1.2</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>com.mjoys</groupId>
             <artifactId>xxm-workshop-utils</artifactId>
-            <version>1.1.1</version>
+            <version>1.1.2</version>
         </dependency>
-
+        <dependency>
+            <groupId>io.minio</groupId>
+            <artifactId>minio</artifactId>
+            <version>8.3.3</version>
+        </dependency>
     </dependencies>
     <build>
         <plugins>

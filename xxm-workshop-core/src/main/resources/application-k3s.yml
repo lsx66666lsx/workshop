@@ -27,7 +27,7 @@ spring:
     #Redis
   redis:
     mode: standalone
-    host: 192.168.191.60
+    host: 192.168.191.63
     port: 6379
     password: mghF9f7b/CCNHsgKVP+byCjalB4a9GjB/uLJVwAV1ph3YSdotK16mNFL9h3fKgqcWB7U+jPiLdovX2/dpSI+fw==
     decrypt:
@@ -38,6 +38,18 @@ spring:
         max-wait: -1
         max-idle: 5
         min-idle: 1
+
+# minio
+use_minio: true
+minio_url: 'http://192.168.191.63:9000/'
+minio_robot_sound_bucket: workshop
+# minio 账户 密码
+accessKey: 'minioadmin'
+secretKey: 'minioadmin'
+# 存储热加载jar包bucket
+minio_jar_bucket: 'jarstorage'
+# 临时jar包存储路径
+minio_temp_jar_path: '/temJar'
 
 mybatis-plus:
   mapper-locations: classpath*:mapper/*Mapper.xml
