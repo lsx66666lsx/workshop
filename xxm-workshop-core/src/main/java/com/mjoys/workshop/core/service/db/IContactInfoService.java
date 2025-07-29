@@ -1,0 +1,13 @@
+package com.mjoys.workshop.core.service.db;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.mjoys.workshop.core.entity.ContactInfoEntity;
+
+/**
+* @author EDY
+* @description 针对表【t_contact_info(联系人管理表)】的数据库操作Service
+* @createDate 2025-07-29 14:19:34
+*/
+public interface IContactInfoService extends IService<ContactInfoEntity> {
+
+}
