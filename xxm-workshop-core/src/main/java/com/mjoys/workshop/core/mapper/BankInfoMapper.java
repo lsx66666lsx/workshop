@@ -2,6 +2,7 @@ package com.mjoys.workshop.core.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.mjoys.workshop.core.entity.BankInfoEntity;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author EDY
@@ -11,6 +12,7 @@ import com.mjoys.workshop.core.entity.BankInfoEntity;
 */
 public interface BankInfoMapper extends BaseMapper<BankInfoEntity> {
 
+    BankInfoEntity getBankInfo(@Param("entity") BankInfoEntity entity);
 }
 
 

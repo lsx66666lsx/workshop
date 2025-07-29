@@ -106,32 +106,26 @@ public class UserDetailServiceImpl implements UserDetailsService {
         if (attempt == 5 && dateTime.isAfter(LocalDateTime.now().plusMinutes(-1))) {
             log.info("用户：{} 登录失败次数达到5次，请1分钟后重试", user_name);
             throw new UsernameNotFoundException("密码连续错误5次，请1分钟后重试");
-//            throw OAuth2Exception.create(OAuth2Exception.ACCESS_DENIED, "密码连续错误5次，请1分钟后重试");
         }
         if (attempt == 6 && dateTime.isAfter(LocalDateTime.now().plusMinutes(-5))) {
             log.info("用户：{} 登录失败次数达到6次，请5分钟后重试", user_name);
             throw new UsernameNotFoundException("密码连续错误6次，请5分钟后重试");
-//            throw OAuth2Exception.create(OAuth2Exception.ACCESS_DENIED, "密码连续错误6次，请5分钟后重试");
         }
         if (attempt == 7 && dateTime.isAfter(LocalDateTime.now().plusMinutes(-10))) {
             log.info("用户：{} 登录失败次数达到7次，请10分钟后重试", user_name);
             throw new UsernameNotFoundException("密码连续错误7次，请10分钟后重试");
-//            throw OAuth2Exception.create(OAuth2Exception.ACCESS_DENIED, "密码连续错误7次，请10分钟后重试");
         }
         if (attempt == 8 && dateTime.isAfter(LocalDateTime.now().plusMinutes(-30))) {
             log.info("用户：{} 登录失败次数达到8次，请30分钟后重试", user_name);
             throw new UsernameNotFoundException("密码连续错误8次，请30分钟后重试");
-//            throw OAuth2Exception.create(OAuth2Exception.ACCESS_DENIED, "密码连续错误8次，请30分钟后重试");
         }
         if (attempt == 9 && dateTime.isAfter(LocalDateTime.now().plusMinutes(-60))) {
             log.info("用户：{} 登录失败次数达到9次，请1小时后重试", user_name);
             throw new UsernameNotFoundException("密码连续错误9次，请1小时后重试");
-//            throw OAuth2Exception.create(OAuth2Exception.ACCESS_DENIED, "密码连续错误9次，请1小时后重试");
         }
         if (attempt >= 10 && dateTime.isAfter(LocalDateTime.now().plusDays(-1))) {
             log.info("用户：{} 登录失败次数达到10次，请1天后重试", user_name);
             throw new UsernameNotFoundException("密码连续错误10次，请1天后重试");
-//            throw OAuth2Exception.create(OAuth2Exception.ACCESS_DENIED, "密码连续错误" + attempt + "次，请1天后重试");
         }
 
     }

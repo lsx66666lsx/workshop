@@ -32,13 +32,13 @@ public class FileEntity {
     /**
      * 文件名称
      */
-    @TableField(value = "fileName")
+    @TableField(value = "file_name")
     private String fileName;
 
     /**
      * 文件存储路径
      */
-    @TableField(value = "filePath")
+    @TableField(value = "file_path")
     private String filePath;
 
     /**

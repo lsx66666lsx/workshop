@@ -1,7 +1,9 @@
 package com.mjoys.workshop.core.service.db;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.mjoys.workshop.core.dto.BankInfoDto;
 import com.mjoys.workshop.core.entity.BankInfoEntity;
+import com.mjoys.workshop.core.vo.BankInfoVo;
 
 /**
 * @author EDY
@@ -10,4 +12,5 @@ import com.mjoys.workshop.core.entity.BankInfoEntity;
 */
 public interface IBankInfoService extends IService<BankInfoEntity> {
 
+    public BankInfoVo getBankInfo(BankInfoDto bankInfoDto);
 }

@@ -3,4 +3,46 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.mjoys.workshop.core.mapper.BankInfoMapper">
+    <select id="getBankInfo" resultType="com.mjoys.workshop.core.entity.BankInfoEntity">
+        select *
+        from t_bank_info
+        <where>
+            <if test="entity.bankNumber != null and entity.bankNumber!=''">
+                and bank_number = #{entity.bankNumber}
+            </if>
+            <if test="entity.bankName != null and entity.bankName=''">
+                and bank_name = #{entity.bankName}
+            </if>
+            <if test="entity.areaDirector != null and entity.areaDirector=''">
+                and area_director = #{entity.areaDirector}
+            </if>
+            <if test="entity.operationManager != null and entity.operationManager !=''">
+                and operation_manager = #{entity.operationManager}
+            </if>
+            <if test="entity.comment != null and entity.comment !=''">
+                and comment = #{entity.comment}
+            </if>
+            <if test="entity.operationStatus != null">
+                and operation_status = #{entity.operationStatus}
+            </if>
+            <if test="entity.releaseVersion != null and entity.releaseVersion !=''">
+                and release_version = #{entity.releaseVersion}
+            </if>
+            <if test="entity.useStatus != null">
+                and use_status = #{entity.useStatus}
+            </if>
+            <if test="entity.createdBy != null">
+                and created_by = #{entity.createdBy}
+            </if>
+            <if test="entity.updateBy != null">
+                and update_by = #{entity.updateBy}
+            </if>
+            <if test="entity.modifiedTime != null">
+                and modified_time = #{entity.modifiedTime}
+            </if>
+            <if test="entity.createdTime != null">
+                and created_time = #{entity.createdTime}
+            </if>
+        </where>
+    </select>
 </mapper>

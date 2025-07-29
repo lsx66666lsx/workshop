@@ -1,10 +1,14 @@
 package com.mjoys.workshop.core.service.db.Impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mjoys.workshop.core.dto.BankInfoDto;
 import com.mjoys.workshop.core.entity.BankInfoEntity;
 import com.mjoys.workshop.core.mapper.BankInfoMapper;
 import com.mjoys.workshop.core.service.db.IBankInfoService;
+import com.mjoys.workshop.core.vo.BankInfoVo;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
 
 /**
 * @author EDY
@@ -15,6 +19,20 @@ import org.springframework.stereotype.Service;
 public class BankInfoServiceImpl extends ServiceImpl<BankInfoMapper, BankInfoEntity>
     implements IBankInfoService {
 
+    @Resource
+    private BankInfoMapper bankInfoMapper;
+
+    /**
+     * 根据传入的条件信息获取银行信息
+     * @param bankInfoDto
+     * @return
+     */
+    @Override
+    public BankInfoVo getBankInfo(BankInfoDto bankInfoDto) {
+        BankInfoEntity bankInfo=bankInfoMapper.getBankInfo(bankInfoDto.toEntity());
+        if (bankInfo==null) return null;
+        return bankInfo.toVo();
+    }
 }
 
 

@@ -29,6 +29,7 @@ public class MinioUtils {
     public Map<String, Object> uploadFile(MultipartFile file){
         try (InputStream inputStream = file.getInputStream()){
             String originalFilename =file.getOriginalFilename();
+            String extension = originalFilename.substring(originalFilename.lastIndexOf("."));
             String fileName = UUID.randomUUID().toString() + "_" + originalFilename;
             //加一个/表示创建一个文件夹
             minioClient.putObject(PutObjectArgs.builder().
@@ -39,9 +40,9 @@ public class MinioUtils {
                     contentType(file.getContentType()).
                     build());
             Map<String, Object> result = new HashMap<>();
-            result.put("originalFilename", originalFilename);
-            result.put("bucketFileName", fileName);
-            result.put("size", file.getSize());
+            result.put("fileName", originalFilename);
+            result.put("filePath", fileName);
+            result.put("fileType", extension);
             return result;
         } catch (Exception e) {
             log.error("文件上传失败", e);
@@ -72,9 +73,10 @@ public class MinioUtils {
             tempFile.delete();
 
             Map<String, Object> result = new HashMap<>();
-            result.put("originalFilename", originalFilename);
-            result.put("bucketFileName", fileName);
-            result.put("size", file.getSize());
+            result.put("fileName", originalFilename);
+            result.put("filePath", fileName);
+            result.put("fileType", extension);
+
 
             return result;
 

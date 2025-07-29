@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.workshop.core.vo.BankInfoVo;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -102,4 +103,21 @@ public class BankInfoEntity {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime modifiedTime;
+
+    public BankInfoVo toVo() {
+        return new BankInfoVo()
+            .setId(id)
+            .setBankNumber(bankNumber)
+            .setBankName(bankName)
+            .setAreaDirector(areaDirector)
+            .setOperationManager(operationManager)
+            .setComment(comment)
+            .setOperationStatus(operationStatus)
+            .setReleaseVersion(releaseVersion)
+            .setUseStatus(useStatus)
+            .setCreatedBy(createdBy)
+            .setCreatedTime(createdTime)
+            .setUpdateBy(updateBy)
+            .setModifiedTime(modifiedTime);
+    }
 }
