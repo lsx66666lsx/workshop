@@ -25,8 +25,8 @@ public class ContactManageController  {
      * @return
      */
     @PostMapping("/getContactList")
-    public MessageBeanT<List<ContactInfoVo>> getContactList() {
-        List<ContactInfoVo>  voList=contactInfoManageService.getContactList();
+    public MessageBeanT<List<ContactInfoVo>> getContactList(@RequestBody() ContactInfoDto contactInfoDto) {
+        List<ContactInfoVo>  voList=contactInfoManageService.getContactList(contactInfoDto);
         return MessageBeanT.success(voList);
     }
 
@@ -108,6 +108,4 @@ public class ContactManageController  {
         log.info("用户{}设置联系人{}为默认联系人成功",mjoysUser.getUsername(),contactInfoDto.getContact());
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
-
-
 }

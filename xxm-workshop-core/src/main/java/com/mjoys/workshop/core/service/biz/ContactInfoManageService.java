@@ -14,8 +14,8 @@ import java.util.List;
 public class ContactInfoManageService {
     @Resource
     private IContactInfoService contactInfoService;
-    public List<ContactInfoVo> getContactList() {
-        return contactInfoService.getContactList();
+    public List<ContactInfoVo> getContactList(ContactInfoDto contactInfoDto) {
+        return contactInfoService.getContactList(contactInfoDto);
     }
 
     public ContactInfoVo getContactInfo(ContactInfoDto contactInfoDto) {

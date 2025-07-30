@@ -2,6 +2,7 @@ package com.mjoys.workshop.core.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.mjoys.workshop.core.entity.ContractInfoEntity;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author EDY
@@ -11,6 +12,7 @@ import com.mjoys.workshop.core.entity.ContractInfoEntity;
 */
 public interface ContractInfoMapper extends BaseMapper<ContractInfoEntity> {
 
+    ContractInfoEntity getContractInfo(@Param("entity") ContractInfoEntity entity);
 }
 
 

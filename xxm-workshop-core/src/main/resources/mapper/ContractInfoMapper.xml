@@ -4,4 +4,78 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.mjoys.workshop.core.mapper.ContractInfoMapper">
 
+    <select id="getContractInfo" resultType="com.mjoys.workshop.core.entity.ContractInfoEntity">
+        SELECT * FROM t_contract_info
+        <where>
+            <if test="entity.id != null">
+                id = #{entity.id}
+            </if>
+            <if test="entity.bankId != null">
+                AND bank_id = #{entity.bankId}
+            </if>
+            <if test="entity.contractNumber != null">
+                AND contract_number = #{entity.contractNumber}
+            </if>
+            <if test="entity.contractName != null">
+                AND contract_name = #{entity.contractName}
+            </if>
+            <if test="entity.contractParty != null">
+                AND contract_party = #{entity.contractParty}
+            </if>
+            <if test="entity.contractSignDate != null">
+                AND contract_sign_date = #{entity.contractSignDate}
+            </if>
+            <if test="entity.settlementMode != null">
+                AND settlement_mode = #{entity.settlementMode}
+            </if>
+            <if test="entity.amountMode != null">
+                AND amount_mode = #{entity.amountMode}
+            </if>
+            <if test="entity.actualAmount != null">
+                AND actual_amount = #{entity.actualAmount}
+            </if>
+            <if test="entity.signTarget != null">
+                AND sign_target = #{entity.signTarget}
+            </if>
+            <if test="entity.isArchived != null">
+                AND is_archived = #{entity.isArchived}
+            </if>
+            <if test="entity.settlementFrequency != null">
+                AND settlement_frequency = #{entity.settlementFrequency}
+            </if>
+            <if test="entity.businessTerms != null">
+                AND business_terms = #{entity.businessTerms}
+            </if>
+            <if test="entity.warrantyInfo != null">
+                AND warranty_info = #{entity.warrantyInfo}
+            </if>
+            <if test="entity.serviceStartDate != null">
+                AND service_start_date = #{entity.serviceStartDate}
+            </if>
+            <if test="entity.contractStartDate != null">
+                AND contract_start_date = #{entity.contractStartDate}
+            </if>
+            <if test="entity.contractEndDate != null">
+                AND contract_end_date = #{entity.contractEndDate}
+            </if>
+            <if test="entity.robotCount != null">
+                AND robot_count = #{entity.robotCount}
+            </if>
+            <if test="entity.status != null">
+                AND status = #{entity.status}
+            </if>
+            <if test="entity.createdBy != null">
+                AND created_by = #{entity.createdBy}
+            </if>
+            <if test="entity.createdTime != null">
+                AND created_time = #{entity.createdTime}
+            </if>
+            <if test="entity.updateBy != null">
+                AND update_by = #{entity.updateBy}
+            </if>
+            <if test="entity.modifiedTime != null">
+                AND modified_time = #{entity.modifiedTime}
+            </if>
+        </where>
+    </select>
 </mapper>

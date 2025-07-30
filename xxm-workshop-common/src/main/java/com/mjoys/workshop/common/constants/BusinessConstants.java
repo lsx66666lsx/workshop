@@ -91,7 +91,7 @@ public class BusinessConstants {
          */
         public static final Integer DEFAULT = 2;
     }
-    public static class contractInfo {
+    public static class ContractInfo {
         /**
          * 合同状态停用
          */

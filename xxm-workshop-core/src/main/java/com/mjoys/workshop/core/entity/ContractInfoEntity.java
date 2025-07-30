@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.workshop.core.vo.ContractInfoVo;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -144,7 +145,7 @@ public class ContractInfoEntity {
     /**
      * 创建时间
      */
-    @TableField(value = "created_time")
+    @TableField(value = "create_time")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdTime;
@@ -160,5 +161,32 @@ public class ContractInfoEntity {
     @TableField(value = "modified_time")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime modified_time;
+    private LocalDateTime modifiedTime;
+
+    public ContractInfoVo toVo() {
+        return new ContractInfoVo()
+                .setId(id)
+                .setBankId(bankId)
+                .setContractNumber(contractNumber)
+                .setContractName(contractName)
+                .setContractParty(contractParty)
+                .setContractSignDate(contractSignDate)
+                .setSettlementMode(settlementMode)
+                .setAmountMode(amountMode)
+                .setActualAmount(actualAmount)
+                .setSignTarget(signTarget)
+                .setIsArchived(isArchived)
+                .setSettlementFrequency(settlementFrequency)
+                .setBusinessTerms(businessTerms)
+                .setWarrantyInfo(warrantyInfo)
+                .setServiceStartDate(serviceStartDate)
+                .setContractStartDate(contractStartDate)
+                .setContractEndDate(contractEndDate)
+                .setRobotCount(robotCount)
+                .setStatus(status)
+                .setCreatedBy(createdBy)
+                .setCreatedTime(createdTime)
+                .setUpdateBy(updateBy)
+                .setModified_time(modifiedTime);
+    }
 }

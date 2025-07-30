@@ -30,11 +30,12 @@ public class ContactInfoServiceImpl extends ServiceImpl<ContactInfoMapper, Conta
     @Resource
     private ContactInfoMapper contactInfoMapper;
     @Override
-    public List<ContactInfoVo> getContactList() {
+    public List<ContactInfoVo> getContactList(ContactInfoDto contactInfoDto) {
         QueryWrapper<ContactInfoEntity> queryWrapper = new QueryWrapper<>();
         queryWrapper.ne("status", 0);
-        List<ContactInfoEntity> contactInfoEntities = contactInfoMapper.selectList(queryWrapper);
-        List<ContactInfoVo> contactInfoVos = contactInfoEntities.stream().map(ContactInfoEntity::toVo).collect(Collectors.toList());
+        Page<ContactInfoEntity> page = new Page<>(contactInfoDto.getPage(), contactInfoDto.getPageSize());
+        List<ContactInfoEntity> records = contactInfoMapper.selectPage(page, queryWrapper).getRecords();
+        List<ContactInfoVo> contactInfoVos = records.stream().map(ContactInfoEntity::toVo).collect(Collectors.toList());
         return contactInfoVos;
     }
 
