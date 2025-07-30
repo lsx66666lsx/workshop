@@ -76,7 +76,6 @@ public class ReleaseVersionManageService {
 
     public Boolean delReleaseVersion(Integer id) {
         Boolean a = releaseVersionService.delReleaseVersion(id);
-//        Boolean b = versionServiceInfoService.delVersionService(id);
         return a;
     }
     public Long releaseVersionCount() {

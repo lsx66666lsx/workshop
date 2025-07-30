@@ -94,7 +94,7 @@ public class BankManageController {
             log.error("该银行不存在");
             return MessageBeanT.fail("该银行不存在");
         }
-        //删除银行、联系人、合同信息、文件信息以及存储的文件（等功能实现）
+        //删除银行、联系人、合同信息、文件信息以及存储的文件（等功能实现,逻辑删除）
         log.info("用户{}删除银行信息成功{}", mjoysUser.getUsername(), bankInfo.getBankName());
         return MessageBeanT.success();
     }
