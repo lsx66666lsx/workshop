@@ -42,9 +42,10 @@ public class ContactManageController  {
             log.error("参数中存在null值");
             return MessageBeanT.fail("参数中存在null值");
         }
-        ContactInfoVo contactInfo = contactInfoManageService.getContactInfo(new ContactInfoDto().
-                setBankId(contactInfoDto.getBankId()).
-                setContact(contactInfoDto.getContact()));
+        ContactInfoVo contactInfo = contactInfoManageService.getContactInfo(new ContactInfoDto()
+                .setBankId(contactInfoDto.getBankId())
+                .setContact(contactInfoDto.getContact())
+                .setStatus(BusinessConstants.ContactInfo.ENABLED));
         if (contactInfo != null){
             log.error("联系人已存在");
             return MessageBeanT.fail("联系人已存在");
@@ -59,14 +60,14 @@ public class ContactManageController  {
     @PostMapping("/updateContactInfo")
     public MessageBeanT updateContactInfo(@RequestBody ContactInfoDto contactInfoDto,
                                           @AuthenticationPrincipal MjoysUser mjoysUser) {
-        if(contactInfoDto.getBankId()==null||contactInfoDto.getContact()==null||contactInfoDto.getPhone()==null||contactInfoDto.getAddress()==null){
+        if(contactInfoDto.getBankId()==null||contactInfoDto.getContact()==null||contactInfoDto.getPhone()==null||contactInfoDto.getAddress()==null||contactInfoDto.getId()==null){
             log.error("参数中存在null值");
             return MessageBeanT.fail("参数中存在null值");
         }
-        ContactInfoVo contactInfo = contactInfoManageService.getContactInfo(new ContactInfoDto().
-                setBankId(contactInfoDto.getBankId()).
-                setContact(contactInfoDto.getContact()));
-        if (contactInfo == null){
+        ContactInfoVo contactInfo = contactInfoManageService.getContactInfo(new ContactInfoDto()
+                .setId(contactInfoDto.getId())
+                .setBankId(contactInfoDto.getBankId()));
+        if (contactInfo == null||contactInfo.getStatus()==BusinessConstants.ContactInfo.DISABLED){
             log.error("联系人不存在");
             return MessageBeanT.fail("联系人不存在");
         }

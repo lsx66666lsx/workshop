@@ -43,13 +43,57 @@ public class ContractManageController {
             log.info("参数中存在null值");
             return MessageBeanT.fail("参数中存在null值");
         }
-        ContractInfoVo contractInfo = contractInfoManageService.getContractInfo(new ContractInfoDto().setContractNumber(contractInfoDto.getContractNumber()));
+        ContractInfoVo contractInfo = contractInfoManageService.getContractInfo(new ContractInfoDto().setContractNumber(contractInfoDto.getContractNumber()).setStatus(BusinessConstants.ContractInfo.ENABLED));
         if (contractInfo != null){
             log.info("该合同已存在");
             return MessageBeanT.fail("该合同已存在");
         }
         contractInfoDto.setCreatedBy(mjoysUser.getUsername()).setUpdateBy(mjoysUser.getUsername()).setStatus(BusinessConstants.ContractInfo.ENABLED);
         Boolean result = contractInfoManageService.addContractInfo(contractInfoDto);
+        return result?MessageBeanT.success():MessageBeanT.fail();
+    }
+
+    /**
+     * 更新合同信息
+     * @param contractInfoDto
+     * @return
+     */
+    @PostMapping("/updateContractInfo")
+    public MessageBeanT updateContractInfo(@RequestBody ContractInfoDto contractInfoDto,
+                                           @AuthenticationPrincipal MjoysUser mjoysUser) {
+        if (!JudgeParam(contractInfoDto)){
+            log.info("参数中存在null值");
+            return MessageBeanT.fail("参数中存在null值");
+        }
+        ContractInfoVo contractInfo = contractInfoManageService.getContractInfo(new ContractInfoDto().setContractNumber(contractInfoDto.getContractNumber()).setStatus(BusinessConstants.ContractInfo.ENABLED));
+        if (contractInfo == null){
+            log.info("该合同不存在");
+            return MessageBeanT.fail("该合同不存在");
+        }
+        contractInfoDto.setUpdateBy(mjoysUser.getUsername());
+        Boolean result =contractInfoManageService.updateContractInfo(contractInfoDto);
+        return result?MessageBeanT.success():MessageBeanT.fail();
+    }
+    /**
+     * 删除合同信息（逻辑删除）
+     * @param contractInfoDto
+     * @return
+     */
+    @PostMapping("/delContractInfo")
+    public MessageBeanT delContractInfo(@RequestBody ContractInfoDto contractInfoDto,
+                                        @AuthenticationPrincipal MjoysUser mjoysUser) {
+        if (contractInfoDto.getId() == null) {
+            log.error("参数中存在null值");
+            return MessageBeanT.fail("参数中存在null值");
+        }
+        ContractInfoVo contractInfo = contractInfoManageService.getContractInfo(new ContractInfoDto().setId(contractInfoDto.getId()).setStatus(BusinessConstants.ContractInfo.ENABLED));
+        if (contractInfo == null) {
+            log.error("该合同不存在");
+            return MessageBeanT.fail("该合同不存在");
+        }
+        contractInfoDto.setStatus(BusinessConstants.ContractInfo.DISABLED).setUpdateBy(mjoysUser.getUsername());
+        Boolean result=contractInfoManageService.delContractInfo(contractInfoDto);
+        log.info("用户{}删除合同{}成功",mjoysUser.getUsername(),contractInfo.getContractNumber());
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
     public Boolean JudgeParam(ContractInfoDto contractInfoDto){

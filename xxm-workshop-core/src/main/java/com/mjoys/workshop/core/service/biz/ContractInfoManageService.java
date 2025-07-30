@@ -32,4 +32,12 @@ public class ContractInfoManageService {
     public Boolean addContractInfo(ContractInfoDto contractInfoDto) {
         return contractInfoService.save(contractInfoDto.toEntity());
     }
+
+    public Boolean updateContractInfo(ContractInfoDto contractInfoDto) {
+        return contractInfoService.updateById(contractInfoDto.toEntity());
+    }
+
+    public Boolean delContractInfo(ContractInfoDto contractInfoDto) {
+        return contractInfoService.updateById(contractInfoDto.toEntity());
+    }
 }
