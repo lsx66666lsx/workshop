@@ -50,6 +50,7 @@ public class FileController {
             //如果不存在，就创建桶
             minioUtils.makeBucket((bucketName));
         }
+        log.info("用户{}开始上传文件{}", file.getOriginalFilename());
         Map<String, Object> map;
         if(file.getSize()> Constants.hundredMB){
             map=minioUtils.uploadLargeFile(file);

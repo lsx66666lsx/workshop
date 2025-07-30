@@ -31,9 +31,6 @@
             <if test="entity.releaseVersion != null and entity.releaseVersion !=''">
                 and release_version = #{entity.releaseVersion}
             </if>
-            <if test="entity.useStatus != null">
-                and use_status = #{entity.useStatus}
-            </if>
             <if test="entity.createdBy != null">
                 and created_by = #{entity.createdBy}
             </if>
@@ -46,6 +43,7 @@
             <if test="entity.createdTime != null">
                 and created_time = #{entity.createdTime}
             </if>
+                and use_status = 1
         </where>
     </select>
 </mapper>

@@ -11,8 +11,10 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URLEncoder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -94,8 +96,6 @@ public class MinioUtils {
      * 根据url删除文件
      * */
     public void deleteFile(String url) {
-        //将传递的url 进行切割，获取到相对于桶的文件名
-//        String objectUrl = url.split(bucketName+"/")[1];
         try {
             minioClient.removeObject(RemoveObjectArgs.builder()
                     .bucket(bucketName)
@@ -142,16 +142,18 @@ public class MinioUtils {
     public String downloadFile(HttpServletRequest request, HttpServletResponse response, FileVo fileInfo){
         String FileUrl = fileInfo.getFilePath();
         String fileName = fileInfo.getFileName();
-        // 设置响应的内容类型为文件类型
-        response.setContentType("application/octet-stream");
-        // 设置响应头，指定文件名
-        response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
-        // 缓冲区大小
-        byte[] buffer = new byte[1024];
-        int bytesRead;
         InputStream inputStream = null;
         OutputStream outputStream = null;
-        try{
+        log.info("开始下载文件: {}, 路径: {}", fileName, FileUrl);
+        try {
+            // 设置响应的内容类型为文件类型
+            response.setContentType("application/octet-stream");
+            // UTF-8编码对文件名进行编码，避免中文乱码，设置响应头，指定文件名
+            String encodedFileName = URLEncoder.encode(fileName, "UTF-8");
+            response.setHeader("Content-Disposition", "attachment;filename=" + fileName+";filename*=utf-8''"+encodedFileName);
+            // 缓冲区大小
+            byte[] buffer = new byte[32768];
+            int bytesRead;
             inputStream = minioClient.getObject(GetObjectArgs.builder()
                     .bucket(bucketName)
                     .object(FileUrl)
@@ -162,11 +164,17 @@ public class MinioUtils {
             while ((bytesRead = inputStream.read(buffer)) != -1) {
                 outputStream.write(buffer, 0, bytesRead);
             }
-            inputStream.close();
-            outputStream.close();
-
-        }catch (Exception e){
-            e.printStackTrace();
+        } catch (Exception e) {
+            log.error("文件下载失败: {}", e.getMessage(), e);
+            throw new RuntimeException("文件下载失败", e);
+        }finally {
+            // 关闭流
+            try {
+                if (inputStream != null) inputStream.close();
+                if (outputStream != null) outputStream.close();
+            } catch (IOException e) {
+                log.error("关闭流失败", e);
+            }
         }
         return "文件下载失败";
     }

@@ -75,7 +75,7 @@ public class BankManageController {
         }
         Boolean result =bankInfoManageService.updateBankInfo(bankRequest.getBankInfoDto().setUpdateBy(mjoysUser.getUsername())
                 , bankRequest.getFileDtoList(), mjoysUser.getUsername());
-        log.info("用户{}修改银行信息成功{}", mjoysUser.getUsername(), bankInfoDto.getBankName());
+        log.info("用户{}修改银行{}成功", mjoysUser.getUsername(), bankInfoDto.getBankName());
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
 
