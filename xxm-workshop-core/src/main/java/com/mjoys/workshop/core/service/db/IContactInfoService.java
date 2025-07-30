@@ -1,7 +1,11 @@
 package com.mjoys.workshop.core.service.db;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.mjoys.workshop.core.dto.ContactInfoDto;
 import com.mjoys.workshop.core.entity.ContactInfoEntity;
+import com.mjoys.workshop.core.vo.ContactInfoVo;
+
+import java.util.List;
 
 /**
 * @author EDY
@@ -10,4 +14,5 @@ import com.mjoys.workshop.core.entity.ContactInfoEntity;
 */
 public interface IContactInfoService extends IService<ContactInfoEntity> {
 
+    List<ContactInfoVo> getContactList();
 }

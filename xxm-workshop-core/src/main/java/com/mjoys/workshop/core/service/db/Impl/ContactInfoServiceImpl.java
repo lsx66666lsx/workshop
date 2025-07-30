@@ -1,10 +1,22 @@
 package com.mjoys.workshop.core.service.db.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.OrderItem;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mjoys.workshop.core.dto.ContactInfoDto;
 import com.mjoys.workshop.core.entity.ContactInfoEntity;
 import com.mjoys.workshop.core.mapper.ContactInfoMapper;
 import com.mjoys.workshop.core.service.db.IContactInfoService;
+import com.mjoys.workshop.core.vo.ContactInfoVo;
+import com.mjoys.workshop.utils.PageUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
 * @author EDY
@@ -15,6 +27,16 @@ import org.springframework.stereotype.Service;
 public class ContactInfoServiceImpl extends ServiceImpl<ContactInfoMapper, ContactInfoEntity>
     implements IContactInfoService {
 
+    @Resource
+    private ContactInfoMapper contactInfoMapper;
+    @Override
+    public List<ContactInfoVo> getContactList() {
+        QueryWrapper<ContactInfoEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.ne("status", 0);
+        List<ContactInfoEntity> contactInfoEntities = contactInfoMapper.selectList(queryWrapper);
+        List<ContactInfoVo> contactInfoVos = contactInfoEntities.stream().map(ContactInfoEntity::toVo).collect(Collectors.toList());
+        return contactInfoVos;
+    }
 }
 
 

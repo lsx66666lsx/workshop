@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.workshop.core.vo.ContactInfoVo;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -72,8 +73,21 @@ public class ContactInfoEntity {
     /**
      * 创建时间
      */
-    @TableField(value = "modified_time")
+    @TableField(value = "created_time")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdTime;
+
+    public ContactInfoVo toVo() {
+        return new ContactInfoVo()
+            .setId(id)
+            .setBankId(bankId)
+            .setContact(contact)
+            .setPhone(phone)
+            .setAddress(address)
+            .setStatus(status)
+            .setComment(comment)
+            .setCreatedBy(createdBy)
+            .setCreatedTime(createdTime);
+    }
 }

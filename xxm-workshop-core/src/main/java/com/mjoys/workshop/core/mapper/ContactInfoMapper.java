@@ -1,7 +1,13 @@
 package com.mjoys.workshop.core.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.workshop.core.entity.ContactInfoEntity;
+import com.mjoys.workshop.core.vo.ReleaseVersionVo;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
 * @author EDY
