@@ -7,6 +7,7 @@ import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 银行信息表
@@ -49,6 +50,8 @@ public class BankInfoVo {
      * 0-接入中、1-POC中、2-运营中、3-暂时失败、4-已失败、5-已失败待回款、6-复活中
      */
     private Integer operationStatus;
+
+    private List<String> fileNameList;
 
     /**
      * 当前系统的发布版本

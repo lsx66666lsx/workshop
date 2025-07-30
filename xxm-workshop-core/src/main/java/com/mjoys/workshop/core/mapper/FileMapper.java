@@ -1,7 +1,9 @@
 package com.mjoys.workshop.core.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.mjoys.workshop.core.dto.FileDto;
 import com.mjoys.workshop.core.entity.FileEntity;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -16,6 +18,8 @@ public interface FileMapper extends BaseMapper<FileEntity> {
     void delByBankId(Integer bankId);
 
     List<String> getFileNames(Integer bankId);
+
+    FileEntity getFileInfo(@Param("dto") FileDto dto);
 }
 
 

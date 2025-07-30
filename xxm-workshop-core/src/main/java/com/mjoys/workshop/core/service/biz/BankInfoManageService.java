@@ -21,7 +21,17 @@ public class BankInfoManageService {
     @Resource
     private IFileService fileService;
 
+    public BankInfoVo getBankDetailInfo(Integer id) {
+        BankInfoVo bankInfo = bankInfoService.getBankInfo(new BankInfoDto().setId(id));
+        List<String> fileNames = fileService.getFileNames(id);
+        return bankInfo.setFileNameList(fileNames);
+    }
 
+    /**
+     * 获取单条银行信息
+     * @param bankInfoDto
+     * @return
+     */
     public BankInfoVo getBankInfo(BankInfoDto bankInfoDto) {
         return bankInfoService.getBankInfo(bankInfoDto);
     }

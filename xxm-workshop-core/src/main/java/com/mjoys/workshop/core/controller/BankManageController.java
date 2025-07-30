@@ -79,5 +79,36 @@ public class BankManageController {
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
 
+    /**
+     * 删除银行信息
+     */
+    @GetMapping("/delBankInfo")
+    public MessageBeanT delBankInfo(@RequestParam("id") Integer id,
+                                    @AuthenticationPrincipal MjoysUser mjoysUser) {
+        if (id == null) {
+            log.error("存在null值");
+            return MessageBeanT.fail("存在null值");
+        }
+        BankInfoVo bankInfo = bankInfoManageService.getBankInfo(new BankInfoDto().setId(id));
+        if (bankInfo == null){
+            log.error("该银行不存在");
+            return MessageBeanT.fail("该银行不存在");
+        }
+        //删除银行、联系人、合同信息、文件信息以及存储的文件（等功能实现）
+        log.info("用户{}删除银行信息成功{}", mjoysUser.getUsername(), bankInfo.getBankName());
+        return MessageBeanT.success();
+    }
 
+    /**
+     * 获取银行详细信息
+     */
+    @GetMapping("/getBankDetailInfo")
+    public MessageBeanT getBankDetailInfo(@RequestParam("id") Integer id) {
+        if (id == null) {
+            log.error("存在null值");
+            return MessageBeanT.fail("存在null值");
+        }
+        BankInfoVo vo=bankInfoManageService.getBankDetailInfo(id);
+        return MessageBeanT.success(vo);
+    }
 }

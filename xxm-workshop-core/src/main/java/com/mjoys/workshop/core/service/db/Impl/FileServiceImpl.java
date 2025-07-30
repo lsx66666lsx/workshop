@@ -1,6 +1,7 @@
 package com.mjoys.workshop.core.service.db.Impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mjoys.workshop.core.dto.FileDto;
 import com.mjoys.workshop.core.entity.FileEntity;
 import com.mjoys.workshop.core.mapper.FileMapper;
 import com.mjoys.workshop.core.service.db.IFileService;
@@ -29,6 +30,11 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, FileEntity>
     @Override
     public List<String> getFileNames(Integer bankId) {
         return fileMapper.getFileNames(bankId);
+    }
+
+    @Override
+    public FileEntity getFileInfo(FileDto dto) {
+        return fileMapper.getFileInfo(dto);
     }
 }
 

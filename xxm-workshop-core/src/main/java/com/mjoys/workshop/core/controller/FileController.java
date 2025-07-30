@@ -1,10 +1,13 @@
 package com.mjoys.workshop.core.controller;
 
+import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.Constants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
+import com.mjoys.workshop.core.dto.FileDto;
 import com.mjoys.workshop.core.service.biz.FileManageService;
 import com.mjoys.workshop.core.util.MinioUtils;
+import com.mjoys.workshop.core.vo.FileVo;
 import io.minio.MinioClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -13,6 +16,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.util.Map;
 @Slf4j
 @RestController
@@ -77,5 +82,27 @@ public class FileController {
         minioUtils.deleteFile(filePath);
         log.info("用户{}删除文件{}成功",mjoysUser.getUsername(),fileName);
         return MessageBeanT.success("删除成功");
+    }
+
+    @GetMapping("/download")
+    public void downloadFile(@RequestParam("bankId") Integer bankId,
+                                     @RequestParam("fileName") String fileName,
+                                     @AuthenticationPrincipal MjoysUser mjoysUser,
+                                     HttpServletRequest request,
+                                     HttpServletResponse response) {
+        if (bankId == null || StringUtils.isBlank(fileName)){
+            log.error("参数存在空值");
+            throw new RuntimeException("参数存在空值");
+        }
+        FileVo fileInfo = fileManageService.getFileInfo(new FileDto()
+                .setBankId(bankId)
+                .setFileName(fileName)
+                .setStatus(BusinessConstants.File.ENABLED));
+        if (fileInfo==null){
+            log.error("文件不存在");
+            throw new RuntimeException("文件不存在");
+        }
+        minioUtils.downloadFile(request,response,fileInfo);
+        log.info("用户{}下载文件{}成功",mjoysUser.getUsername(),fileName);
     }
 }

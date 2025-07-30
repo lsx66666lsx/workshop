@@ -15,4 +15,30 @@
             </if>
         </where>
     </select>
+    <select id="getFileInfo" resultType="com.mjoys.workshop.core.entity.FileEntity">
+        select * from t_file
+        <where>
+            <if test="dto.bankId!=null">
+                AND bank_id = #{dto.bankId}
+            </if>
+            <if test="dto.fileName!=null and dto.fileName!=''">
+                AND file_name = #{dto.fileName}
+            </if>
+            <if test="dto.filePath!=null and dto.filePath!=''">
+                AND file_path = #{dto.filePath}
+            </if>
+            <if test="dto.fileType!=null and dto.fileType!=''">
+                AND file_type = #{dto.fileType}
+            </if>
+            <if test="dto.status!=null">
+                AND status = #{dto.status}
+            </if>
+            <if test="dto.createBy!=null and dto.createBy!=''">
+                AND create_by = #{dto.createBy}
+            </if>
+            <if test="dto.createTime!=null">
+                AND create_time = #{dto.createTime}
+            </if>
+        </where>
+    </select>
 </mapper>

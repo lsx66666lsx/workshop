@@ -1,6 +1,7 @@
 package com.mjoys.workshop.core.service.db;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.mjoys.workshop.core.dto.FileDto;
 import com.mjoys.workshop.core.entity.FileEntity;
 
 import java.util.List;
@@ -15,4 +16,6 @@ public interface IFileService extends IService<FileEntity> {
     void delByBankId(Integer bankId);
 
     List<String> getFileNames(Integer bankId);
+
+    FileEntity getFileInfo(FileDto dto);
 }
