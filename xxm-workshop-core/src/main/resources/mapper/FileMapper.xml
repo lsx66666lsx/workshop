@@ -7,4 +7,12 @@
     <delete id="delByBankId">
         delete from t_file where bank_id = #{bankId}
     </delete>
+    <select id="getFileNames" resultType="java.lang.String">
+        select file_name from t_file
+        <where>
+            <if test="bankId!=null">
+                bank_id = #{bankId}
+            </if>
+        </where>
+    </select>
 </mapper>

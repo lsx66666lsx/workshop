@@ -50,7 +50,7 @@ public class MinioUtils {
         }
     }
 
-    public Map<String, Object> uploadLargeFile( MultipartFile file) {
+    public Map<String, Object> uploadLargeFile(MultipartFile file) {
         try {
             String originalFilename = file.getOriginalFilename();
             String extension = originalFilename.substring(originalFilename.lastIndexOf("."));
@@ -83,6 +83,24 @@ public class MinioUtils {
         } catch (Exception e) {
             log.error("大文件上传失败", e);
             throw new RuntimeException("大文件上传失败");
+        }
+    }
+
+    /*
+     * 根据url删除文件
+     * */
+    public void deleteFile(String url) {
+        //将传递的url 进行切割，获取到相对于桶的文件名
+//        String objectUrl = url.split(bucketName+"/")[1];
+        try {
+            minioClient.removeObject(RemoveObjectArgs.builder()
+                    .bucket(bucketName)
+                    .object(url)
+                    .build());
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException(url+"文件删除失败");
         }
     }
 

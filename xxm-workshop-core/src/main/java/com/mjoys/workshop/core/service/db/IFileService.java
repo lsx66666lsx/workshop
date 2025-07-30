@@ -3,6 +3,8 @@ package com.mjoys.workshop.core.service.db;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.mjoys.workshop.core.entity.FileEntity;
 
+import java.util.List;
+
 /**
 * @author EDY
 * @description 针对表【t_file(文件管理表)】的数据库操作Service
@@ -11,4 +13,6 @@ import com.mjoys.workshop.core.entity.FileEntity;
 public interface IFileService extends IService<FileEntity> {
 
     void delByBankId(Integer bankId);
+
+    List<String> getFileNames(Integer bankId);
 }

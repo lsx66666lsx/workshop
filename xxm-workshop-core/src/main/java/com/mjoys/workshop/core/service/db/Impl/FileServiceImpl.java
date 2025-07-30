@@ -7,6 +7,8 @@ import com.mjoys.workshop.core.service.db.IFileService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collections;
+import java.util.List;
 
 /**
 * @author EDY
@@ -22,6 +24,11 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, FileEntity>
     @Override
     public void delByBankId(Integer bankId) {
         fileMapper.delByBankId(bankId);
+    }
+
+    @Override
+    public List<String> getFileNames(Integer bankId) {
+        return fileMapper.getFileNames(bankId);
     }
 }
 

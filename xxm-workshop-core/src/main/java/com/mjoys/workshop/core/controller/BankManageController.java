@@ -12,10 +12,7 @@ import com.mjoys.workshop.core.vo.BankInfoVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
@@ -81,4 +78,6 @@ public class BankManageController {
         log.info("用户{}修改银行信息成功{}", mjoysUser.getUsername(), bankInfoDto.getBankName());
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
+
+
 }
