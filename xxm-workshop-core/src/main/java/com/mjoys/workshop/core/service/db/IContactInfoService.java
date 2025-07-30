@@ -15,4 +15,6 @@ import java.util.List;
 public interface IContactInfoService extends IService<ContactInfoEntity> {
 
     List<ContactInfoVo> getContactList();
+
+    ContactInfoEntity getContactInfo(ContactInfoEntity contactInfoEntity);
 }

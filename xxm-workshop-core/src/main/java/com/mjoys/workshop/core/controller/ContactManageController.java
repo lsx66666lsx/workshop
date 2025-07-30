@@ -1,30 +1,113 @@
 package com.mjoys.workshop.core.controller;
 
 
+import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.ContactInfoDto;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.service.biz.ContactInfoManageService;
 import com.mjoys.workshop.core.vo.ContactInfoVo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.List;
-
+@Slf4j
 @RestController
 @RequestMapping("/contact/manage")
 public class ContactManageController  {
     @Resource
     private ContactInfoManageService contactInfoManageService;
+    /**
+     * 获取联系人列表
+     * @return
+     */
     @PostMapping("/getContactList")
     public MessageBeanT<List<ContactInfoVo>> getContactList() {
         List<ContactInfoVo>  voList=contactInfoManageService.getContactList();
-
         return MessageBeanT.success(voList);
     }
+
+    /**
+     * 添加联系人
+     * @param contactInfoDto
+     * @return
+     */
+    @PostMapping("/addContactInfo")
+    public MessageBeanT addContactInfo(@RequestBody ContactInfoDto contactInfoDto,
+                                       @AuthenticationPrincipal MjoysUser mjoysUser) {
+        if(contactInfoDto.getBankId()==null||contactInfoDto.getContact()==null||contactInfoDto.getPhone()==null||contactInfoDto.getAddress()==null){
+            log.error("参数中存在null值");
+            return MessageBeanT.fail("参数中存在null值");
+        }
+        ContactInfoVo contactInfo = contactInfoManageService.getContactInfo(new ContactInfoDto().
+                setBankId(contactInfoDto.getBankId()).
+                setContact(contactInfoDto.getContact()));
+        if (contactInfo != null){
+            log.error("联系人已存在");
+            return MessageBeanT.fail("联系人已存在");
+        }
+        contactInfoDto.setCreatedBy(mjoysUser.getUsername());
+        contactInfoDto.setStatus(BusinessConstants.ContactInfo.ENABLED);
+        Boolean result=contactInfoManageService.addContactInfo(contactInfoDto);
+        log.info("用户{}添加联系人{}成功",mjoysUser.getUsername(),contactInfoDto.getContact());
+        return result?MessageBeanT.success():MessageBeanT.fail();
+    }
+
+    @PostMapping("/updateContactInfo")
+    public MessageBeanT updateContactInfo(@RequestBody ContactInfoDto contactInfoDto,
+                                          @AuthenticationPrincipal MjoysUser mjoysUser) {
+        if(contactInfoDto.getBankId()==null||contactInfoDto.getContact()==null||contactInfoDto.getPhone()==null||contactInfoDto.getAddress()==null){
+            log.error("参数中存在null值");
+            return MessageBeanT.fail("参数中存在null值");
+        }
+        ContactInfoVo contactInfo = contactInfoManageService.getContactInfo(new ContactInfoDto().
+                setBankId(contactInfoDto.getBankId()).
+                setContact(contactInfoDto.getContact()));
+        if (contactInfo == null){
+            log.error("联系人不存在");
+            return MessageBeanT.fail("联系人不存在");
+        }
+        Boolean result=contactInfoManageService.updateContactInfo(contactInfoDto);
+        log.info("用户{}更新联系人{}成功",mjoysUser.getUsername(),contactInfoDto.getContact());
+        return result?MessageBeanT.success():MessageBeanT.fail();
+    }
+    @GetMapping("/delContactInfo")
+    public MessageBeanT deleteContactInfo( Integer id,
+                                         @AuthenticationPrincipal MjoysUser mjoysUser) {
+        if(id==null){
+            log.error("id为null");
+            return MessageBeanT.fail("id为null");
+        }
+        ContactInfoVo contactInfo = contactInfoManageService.getContactInfo(new ContactInfoDto().setId(id));
+        if (contactInfo == null){
+            log.error("联系人不存在");
+            return MessageBeanT.fail("联系人不存在");
+        }
+        Boolean result=contactInfoManageService.delContactInfo(id);
+        log.info("用户{}删除联系人{}成功",mjoysUser.getUsername(),contactInfo.getContact());
+        return result?MessageBeanT.success():MessageBeanT.fail();
+    }
+    @PostMapping("/defaultContact")
+    public MessageBeanT<ContactInfoVo> getContactInfo(@RequestBody ContactInfoDto contactInfoDto,
+                                                      @AuthenticationPrincipal MjoysUser mjoysUser) {
+        if(contactInfoDto.getId()==null||contactInfoDto.getBankId()==null){
+            log.error("参数中存在null值");
+            return MessageBeanT.fail("参数中存在null值");
+        }
+        ContactInfoVo contactInfo = contactInfoManageService.getContactInfo(new ContactInfoDto().setBankId(contactInfoDto.getBankId())
+                .setStatus(BusinessConstants.ContactInfo.DEFAULT));
+        if (contactInfo != null){
+            log.info("该银行已存在默认联系人");
+            return MessageBeanT.fail("该银行已存在默认联系人");
+        }
+        Boolean result = contactInfoManageService.updateContactInfo(new ContactInfoDto().setId(contactInfoDto.getId()).
+                setStatus(BusinessConstants.ContactInfo.DEFAULT));
+        log.info("用户{}设置联系人{}为默认联系人成功",mjoysUser.getUsername(),contactInfoDto.getContact());
+        return result?MessageBeanT.success():MessageBeanT.fail();
+    }
+
+
 }

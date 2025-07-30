@@ -37,6 +37,11 @@ public class ContactInfoServiceImpl extends ServiceImpl<ContactInfoMapper, Conta
         List<ContactInfoVo> contactInfoVos = contactInfoEntities.stream().map(ContactInfoEntity::toVo).collect(Collectors.toList());
         return contactInfoVos;
     }
+
+    @Override
+    public ContactInfoEntity getContactInfo(ContactInfoEntity contactInfoEntity) {
+        return contactInfoMapper.getContactInfo(contactInfoEntity);
+    }
 }
 
 

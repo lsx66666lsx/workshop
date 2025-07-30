@@ -5,4 +5,36 @@
 <mapper namespace="com.mjoys.workshop.core.mapper.ContactInfoMapper">
 
 
+    <select id="getContactInfo" resultType="com.mjoys.workshop.core.entity.ContactInfoEntity">
+        select * from t_contact_info
+        <where>
+            <if test="entity.id!=null">
+                and id = #{entity.id}
+            </if>
+            <if test="entity.bankId!=null">
+                and bank_id = #{entity.bankId}
+            </if>
+            <if test="entity.contact!=null">
+                and contact = #{entity.contact}
+            </if>
+            <if test="entity.phone!=null">
+                and phone = #{entity.phone}
+            </if>
+            <if test="entity.address!=null">
+                and address = #{entity.address}
+            </if>
+            <if test="entity.status!=null">
+                and status = #{entity.status}
+            </if>
+            <if test="entity.comment!=null">
+                and comment = #{entity.comment}
+            </if>
+            <if test="entity.createdBy!=null">
+                and created_by = #{entity.createdBy}
+            </if>
+            <if test="entity.createdTime!=null">
+                and created_time = #{entity.createdTime}
+            </if>
+        </where>
+    </select>
 </mapper>

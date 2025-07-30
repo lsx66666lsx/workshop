@@ -17,6 +17,7 @@ import java.util.List;
 */
 public interface ContactInfoMapper extends BaseMapper<ContactInfoEntity> {
 
+    ContactInfoEntity getContactInfo(@Param("entity") ContactInfoEntity contactInfoEntity);
 }
 
 
