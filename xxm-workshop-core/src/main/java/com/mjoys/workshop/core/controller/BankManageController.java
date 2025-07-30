@@ -5,8 +5,6 @@ import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.BankInfoDto;
 import com.mjoys.workshop.core.dto.BankRequest;
-import com.mjoys.workshop.core.dto.FileDto;
-import com.mjoys.workshop.core.entity.BankInfoEntity;
 import com.mjoys.workshop.core.service.biz.BankInfoManageService;
 import com.mjoys.workshop.core.vo.BankInfoVo;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +13,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -24,6 +23,11 @@ public class BankManageController {
     @Resource
     private BankInfoManageService bankInfoManageService;
 
+    @GetMapping("/getBankList")
+    public MessageBeanT<List<BankInfoVo>> getBankList() {
+        //查询银行列表（三个表进行拼接）status=1
+        return MessageBeanT.success();
+    }
     /**
      * 添加银行信息以及对应的多个文件信息（因为没有确认时，数据库中没有存储对应文件的信息，所以可以有定时任务去扫描清除文件）
      * @param bankRequest
@@ -42,12 +46,12 @@ public class BankManageController {
         }
         BankInfoVo bankInfoVo=bankInfoManageService.getBankInfo(new BankInfoDto().
                 setBankNumber(bankInfoDto.getBankNumber()).
-                setUseStatus(BusinessConstants.BankInfo.ENABLED));
+                setUseStatus(BusinessConstants.ContactInfo.ENABLED));
         if (bankInfoVo!=null){
             log.error("该银行已存在");
             return MessageBeanT.fail("该银行已存在");
         }
-        Boolean result = bankInfoManageService.addBankInfo(bankInfoDto.setUseStatus(BusinessConstants.BankInfo.ENABLED).
+        Boolean result = bankInfoManageService.addBankInfo(bankInfoDto.setUseStatus(BusinessConstants.ContactInfo.ENABLED).
                 setCreatedBy(mjoysUser.getUsername()).
                 setUpdateBy(mjoysUser.getUsername()), bankRequest.getFileDtoList(),mjoysUser.getUsername());
         log.info("用户{}添加银行信息成功{}", mjoysUser.getUsername(), bankInfoDto.getBankName());
