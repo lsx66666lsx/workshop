@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.workshop.common.constants.PageInfo;
 import com.mjoys.workshop.core.entity.BankInfoEntity;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -18,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-public class BankInfoDto {
+public class BankInfoDto extends PageInfo {
     /**
      * 主键ID
      */

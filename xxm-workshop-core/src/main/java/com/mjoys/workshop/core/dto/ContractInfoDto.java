@@ -43,6 +43,7 @@ public class ContractInfoDto extends PageInfo {
     /**
      * 合同签约时间
      */
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private Date contractSignDate;
 
     /**
@@ -88,16 +89,19 @@ public class ContractInfoDto extends PageInfo {
     /**
      * 项目服务开始日期
      */
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private Date serviceStartDate;
 
     /**
      * 合同开始日期
      */
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private Date contractStartDate;
 
     /**
      * 合同结束日期
      */
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private Date contractEndDate;
 
     /**

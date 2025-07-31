@@ -46,4 +46,72 @@
                 and use_status = 1
         </where>
     </select>
+    <select id="getBankDetailList" resultType="com.mjoys.workshop.core.vo.BankDetailVo">
+        SELECT
+        a.id,
+        a.bank_number,
+        a.bank_name,
+        a.area_director,
+        a.operation_manager,
+        a.comment,
+        a.operation_status,
+        a.release_version,
+        a.created_by,
+        a.created_time,
+        a.update_by,
+        a.modified_time,
+        b.contact,
+        b.phone,
+        b.address,
+        c.contract_number,
+        c.contract_name,
+        c.contract_party,
+        c.contract_sign_date,
+        c.settlement_mode,
+        c.amount_mode,
+        c.actual_amount,
+        c.sign_target,
+        c.is_archived,
+        c.settlement_frequency,
+        c.business_terms,
+        c.warranty_info,
+        c.service_start_date,
+        c.contract_start_date,
+        c.contract_end_date,
+        c.robot_count
+        FROM t_bank_info a
+        LEFT JOIN t_contact_info b
+            ON a.id = b.bank_id AND b.status = 2
+        LEFT JOIN (
+            SELECT cc.*
+            FROM t_contract_info cc
+            INNER JOIN (
+                SELECT bank_id, MAX(create_time) AS max_time
+                FROM t_contract_info
+                WHERE status = 1
+                GROUP BY bank_id
+            ) t ON cc.bank_id = t.bank_id AND cc.create_time = t.max_time
+            WHERE cc.status = 1
+        ) c ON a.id = c.bank_id
+        WHERE a.use_status = 1
+        <include refid="dynamicConditions"/>
+    </select>
+
+    <sql id="dynamicConditions">
+        <!-- 动态条件处理 -->
+        <if test="entity.bankName != null and entity.bankName != ''">
+            AND a.bank_name LIKE CONCAT('%', #{entity.bankName}, '%')
+        </if>
+        <if test="entity.operationStatus != null">
+            AND a.operation_status = #{entity.operationStatus}
+        </if>
+        <if test="entity.areaDirector != null and entity.areaDirector != ''">
+            AND a.area_director = #{entity.areaDirector}
+        </if>
+        <if test="entity.operationManager != null and entity.operationManager != ''">
+            AND a.operation_manager = #{entity.operationManager}
+        </if>
+    </sql>
+
+
 </mapper>

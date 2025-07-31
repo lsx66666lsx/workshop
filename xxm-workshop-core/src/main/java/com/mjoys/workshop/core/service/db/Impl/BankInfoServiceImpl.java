@@ -1,14 +1,18 @@
 package com.mjoys.workshop.core.service.db.Impl;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.workshop.core.dto.BankInfoDto;
 import com.mjoys.workshop.core.entity.BankInfoEntity;
 import com.mjoys.workshop.core.mapper.BankInfoMapper;
 import com.mjoys.workshop.core.service.db.IBankInfoService;
+import com.mjoys.workshop.core.vo.BankDetailVo;
 import com.mjoys.workshop.core.vo.BankInfoVo;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collections;
+import java.util.List;
 
 /**
 * @author EDY
@@ -32,6 +36,12 @@ public class BankInfoServiceImpl extends ServiceImpl<BankInfoMapper, BankInfoEnt
         BankInfoEntity bankInfo=bankInfoMapper.getBankInfo(bankInfoDto.toEntity());
         if (bankInfo==null) return null;
         return bankInfo.toVo();
+    }
+
+    @Override
+    public List<BankDetailVo> getBankDetailList(BankInfoDto bankInfoDto) {
+        Page<BankDetailVo> page = new Page<>(bankInfoDto.getPage(), bankInfoDto.getPageSize());
+        return bankInfoMapper.getBankDetailList(page,bankInfoDto.toEntity());
     }
 }
 

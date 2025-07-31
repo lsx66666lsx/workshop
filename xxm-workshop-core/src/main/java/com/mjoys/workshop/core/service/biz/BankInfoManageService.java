@@ -1,12 +1,17 @@
 package com.mjoys.workshop.core.service.biz;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.core.dto.BankInfoDto;
 import com.mjoys.workshop.core.dto.FileDto;
 import com.mjoys.workshop.core.entity.BankInfoEntity;
+import com.mjoys.workshop.core.entity.ContactInfoEntity;
 import com.mjoys.workshop.core.service.db.IBankInfoService;
+import com.mjoys.workshop.core.service.db.IContactInfoService;
 import com.mjoys.workshop.core.service.db.IFileService;
+import com.mjoys.workshop.core.vo.BankDetailVo;
 import com.mjoys.workshop.core.vo.BankInfoVo;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +26,10 @@ public class BankInfoManageService {
     @Resource
     private IFileService fileService;
 
-    public BankInfoVo getBankDetailInfo(Integer id) {
+    @Resource
+    private IContactInfoService contactInfoService;
+
+    public BankInfoVo getBankBasicInfo(Integer id) {
         BankInfoVo bankInfo = bankInfoService.getBankInfo(new BankInfoDto().setId(id));
         List<String> fileNames = fileService.getFileNames(id);
         return bankInfo.setFileNameList(fileNames);
@@ -62,5 +70,20 @@ public class BankInfoManageService {
             if (!save1) return false;
         }
         return result;
+    }
+
+    public List<BankDetailVo> getBankDetailList(BankInfoDto bankInfoDto) {
+        List<BankDetailVo> voList =bankInfoService.getBankDetailList(bankInfoDto);
+        for (BankDetailVo vo : voList){
+            if (StringUtils.isBlank(vo.getContact())){
+                ContactInfoEntity contactInfoEntity = contactInfoService.getOne(new QueryWrapper<ContactInfoEntity>()
+                        .eq("bank_id",vo.getId())
+                        .orderByDesc("created_time"));
+                vo.setContact(contactInfoEntity.getContact())
+                        .setPhone(contactInfoEntity.getPhone())
+                        .setAddress(contactInfoEntity.getAddress());
+            }
+        }
+        return voList;
     }
 }

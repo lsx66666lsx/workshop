@@ -110,18 +110,21 @@ public class ContractInfoEntity {
      * 项目服务开始日期
      */
     @TableField(value = "service_start_date")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private Date serviceStartDate;
 
     /**
      * 合同开始日期
      */
     @TableField(value = "contract_start_date")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private Date contractStartDate;
 
     /**
      * 合同结束日期
      */
     @TableField(value = "contract_end_date")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private Date contractEndDate;
 
     /**

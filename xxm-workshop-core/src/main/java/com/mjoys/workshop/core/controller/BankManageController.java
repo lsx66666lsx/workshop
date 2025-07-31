@@ -6,6 +6,7 @@ import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.BankInfoDto;
 import com.mjoys.workshop.core.dto.BankRequest;
 import com.mjoys.workshop.core.service.biz.BankInfoManageService;
+import com.mjoys.workshop.core.vo.BankDetailVo;
 import com.mjoys.workshop.core.vo.BankInfoVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -23,10 +24,11 @@ public class BankManageController {
     @Resource
     private BankInfoManageService bankInfoManageService;
 
-    @GetMapping("/getBankList")
-    public MessageBeanT<List<BankInfoVo>> getBankList() {
+    @GetMapping("/getBankDetailList")
+    public MessageBeanT<List<BankDetailVo>> getBankDetailList(@RequestBody BankInfoDto bankInfoDto) {
+        List<BankDetailVo> vos = bankInfoManageService.getBankDetailList(bankInfoDto);
         //查询银行列表（三个表进行拼接）status=1
-        return MessageBeanT.success();
+        return MessageBeanT.success(vos);
     }
     /**
      * 添加银行信息以及对应的多个文件信息（因为没有确认时，数据库中没有存储对应文件的信息，所以可以有定时任务去扫描清除文件）
@@ -106,13 +108,13 @@ public class BankManageController {
     /**
      * 获取银行详细信息
      */
-    @GetMapping("/getBankDetailInfo")
-    public MessageBeanT getBankDetailInfo(@RequestParam("id") Integer id) {
+    @GetMapping("/getBankBasicInfo")
+    public MessageBeanT getBankBasicInfo(@RequestParam("id") Integer id) {
         if (id == null) {
             log.error("存在null值");
             return MessageBeanT.fail("存在null值");
         }
-        BankInfoVo vo=bankInfoManageService.getBankDetailInfo(id);
+        BankInfoVo vo=bankInfoManageService.getBankBasicInfo(id);
         return MessageBeanT.success(vo);
     }
 }

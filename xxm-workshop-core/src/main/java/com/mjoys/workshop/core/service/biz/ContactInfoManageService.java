@@ -4,6 +4,7 @@ import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.core.dto.ContactInfoDto;
 import com.mjoys.workshop.core.entity.ContactInfoEntity;
 import com.mjoys.workshop.core.service.db.IContactInfoService;
+import com.mjoys.workshop.core.vo.BankDetailVo;
 import com.mjoys.workshop.core.vo.ContactInfoVo;
 import org.springframework.stereotype.Service;
 
