@@ -50,6 +50,7 @@ public class ContractManageController {
         }
         contractInfoDto.setCreatedBy(mjoysUser.getUsername()).setUpdateBy(mjoysUser.getUsername()).setStatus(BusinessConstants.ContractInfo.ENABLED);
         Boolean result = contractInfoManageService.addContractInfo(contractInfoDto);
+        log.info("用户{}添加合同{}成功", mjoysUser.getUsername(), contractInfoDto.getContractNumber());
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
 
@@ -72,6 +73,7 @@ public class ContractManageController {
         }
         contractInfoDto.setUpdateBy(mjoysUser.getUsername());
         Boolean result =contractInfoManageService.updateContractInfo(contractInfoDto);
+        log.info("用户{}修改合同{}成功", mjoysUser.getUsername(), contractInfo.getContractNumber());
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
     /**
@@ -97,6 +99,7 @@ public class ContractManageController {
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
     public Boolean JudgeParam(ContractInfoDto contractInfoDto){
+        //对合同的参数进行校验
         if (contractInfoDto.getBankId()==null|| StringUtils.isAnyBlank(contractInfoDto.getContractNumber(),contractInfoDto.getContractName(),contractInfoDto.getContractParty())||
         contractInfoDto.getContractSignDate()==null||StringUtils.isAnyBlank(contractInfoDto.getSettlementMode(),contractInfoDto.getAmountMode(),contractInfoDto.getSettlementFrequency(),contractInfoDto.getBusinessTerms(),contractInfoDto.getWarrantyInfo())||
         contractInfoDto.getActualAmount()==null||contractInfoDto.getSignTarget()==null||contractInfoDto.getServiceStartDate()==null||contractInfoDto.getContractStartDate()==null||contractInfoDto.getContractEndDate()==null||contractInfoDto.getRobotCount()==null||contractInfoDto.getIsArchived()==null)

@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -58,8 +59,11 @@ public class MinioUtils {
 
     public Map<String, Object> uploadLargeFile(MultipartFile file) {
         try {
+            //原始名称
             String originalFilename = file.getOriginalFilename();
+            //扩展名
             String extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+            //文件名称
             String fileName = UUID.randomUUID().toString() + "_" + originalFilename;
 
             // 先保存到临时文件
@@ -77,13 +81,10 @@ public class MinioUtils {
 
             // 删除临时文件
             tempFile.delete();
-
             Map<String, Object> result = new HashMap<>();
             result.put("fileName", originalFilename);
             result.put("filePath", fileName);
             result.put("fileType", extension);
-
-
             return result;
 
         } catch (Exception e) {
@@ -148,9 +149,19 @@ public class MinioUtils {
         try {
             // 设置响应的内容类型为文件类型
             response.setContentType("application/octet-stream");
-            // UTF-8编码对文件名进行编码，避免中文乱码，设置响应头，指定文件名
+
+            /*// UTF-8编码对文件名进行编码，避免中文乱码，设置响应头，指定文件名
             String encodedFileName = URLEncoder.encode(fileName, "UTF-8");
-            response.setHeader("Content-Disposition", "attachment;filename=" + fileName+";filename*=utf-8''"+encodedFileName);
+            response.setHeader("Content-Disposition", "attachment;filename=" + fileName+";filename*=utf-8''"+encodedFileName);*/
+
+            // 对文件名进行RFC 5987编码
+            String encodedFileName = URLEncoder.encode(fileName, String.valueOf(StandardCharsets.UTF_8))
+                    .replaceAll("\\+", "%20");  // 将+替换为%20
+
+
+            // 设置响应头（仅使用filename*）
+            response.setHeader("Content-Disposition",
+                    "attachment; filename*=utf-8''" + encodedFileName);
             // 缓冲区大小
             byte[] buffer = new byte[32768];
             int bytesRead;
