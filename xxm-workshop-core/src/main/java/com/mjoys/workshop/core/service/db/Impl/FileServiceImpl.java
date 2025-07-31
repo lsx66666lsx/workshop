@@ -5,6 +5,7 @@ import com.mjoys.workshop.core.dto.FileDto;
 import com.mjoys.workshop.core.entity.FileEntity;
 import com.mjoys.workshop.core.mapper.FileMapper;
 import com.mjoys.workshop.core.service.db.IFileService;
+import com.mjoys.workshop.core.vo.FileVo;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -28,8 +29,8 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, FileEntity>
     }
 
     @Override
-    public List<String> getFileNames(Integer bankId) {
-        return fileMapper.getFileNames(bankId);
+    public List<FileEntity> getFileList(Integer bankId) {
+        return fileMapper.getFileList(bankId);
     }
 
     @Override

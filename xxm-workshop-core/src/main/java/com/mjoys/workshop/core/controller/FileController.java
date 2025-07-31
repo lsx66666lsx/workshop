@@ -62,15 +62,15 @@ public class FileController {
     }
 
     /**
-     * 查询某银行中所有的文件名称
+     * 查询某银行中所有的文件信息列表
      */
-    @GetMapping("/getFileNames")
-    public MessageBeanT getFileNames(@RequestParam("bankId") Integer bankId) {
+    @GetMapping("/getFileList")
+    public MessageBeanT getFileList(@RequestParam("bankId") Integer bankId) {
         if (bankId == null){
             log.error("id不能为空");
             return MessageBeanT.fail("id不能为空");
         }
-        return MessageBeanT.success(fileManageService.getFileNames(bankId));
+        return MessageBeanT.success(fileManageService.getFileList(bankId));
     }
     @GetMapping("/del")
     public MessageBeanT delete(@RequestParam("fileName") String fileName,
@@ -87,15 +87,17 @@ public class FileController {
 
     @GetMapping("/download")
     public void downloadFile(@RequestParam("bankId") Integer bankId,
+                                     @RequestParam("id") Integer id,
                                      @RequestParam("fileName") String fileName,
                                      @AuthenticationPrincipal MjoysUser mjoysUser,
                                      HttpServletRequest request,
                                      HttpServletResponse response) {
-        if (bankId == null || StringUtils.isBlank(fileName)){
+        if (id==null||bankId == null || StringUtils.isBlank(fileName)){
             log.error("参数存在空值");
             throw new RuntimeException("参数存在空值");
         }
         FileVo fileInfo = fileManageService.getFileInfo(new FileDto()
+                        .setId(id)
                 .setBankId(bankId)
                 .setFileName(fileName)
                 .setStatus(BusinessConstants.File.ENABLED));

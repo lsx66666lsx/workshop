@@ -15,7 +15,7 @@ public interface IFileService extends IService<FileEntity> {
 
     void delByBankId(Integer bankId);
 
-    List<String> getFileNames(Integer bankId);
+    List<FileEntity> getFileList(Integer bankId);
 
     FileEntity getFileInfo(FileDto dto);
 }

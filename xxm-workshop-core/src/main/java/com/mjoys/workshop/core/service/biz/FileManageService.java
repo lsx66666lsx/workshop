@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class FileManageService {
@@ -18,8 +19,10 @@ public class FileManageService {
      * @param bankId
      * @return
      */
-    public List<String> getFileNames(Integer bankId) {
-        return fileService.getFileNames(bankId);
+    public List<FileVo> getFileList(Integer bankId) {
+        List<FileEntity> fileList = fileService.getFileList(bankId);
+        List<FileVo> collect = fileList.stream().map(FileEntity::toVo).collect(Collectors.toList());
+        return collect;
     }
 
     /**
@@ -29,6 +32,7 @@ public class FileManageService {
      */
     public FileVo getFileInfo(FileDto dto) {
         FileEntity fileEntity = fileService.getFileInfo(dto);
+        if (fileEntity==null) return null;
         return fileEntity.toVo();
     }
 }

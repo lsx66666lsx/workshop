@@ -7,17 +7,13 @@
     <delete id="delByBankId">
         delete from t_file where bank_id = #{bankId}
     </delete>
-    <select id="getFileNames" resultType="java.lang.String">
-        select file_name from t_file
-        <where>
-            <if test="bankId!=null">
-                bank_id = #{bankId}
-            </if>
-        </where>
-    </select>
+
     <select id="getFileInfo" resultType="com.mjoys.workshop.core.entity.FileEntity">
         select * from t_file
         <where>
+            <if test="dto.id!=null">
+                AND id = #{dto.id}
+            </if>
             <if test="dto.bankId!=null">
                 AND bank_id = #{dto.bankId}
             </if>
@@ -41,4 +37,13 @@
             </if>
         </where>
     </select>
+    <select id="getFileList" resultType="com.mjoys.workshop.core.entity.FileEntity">
+        select * from t_file
+        <where>
+            <if test="bankId!=null">
+                bank_id = #{bankId}
+            </if>
+        </where>
+    </select>
+
 </mapper>

@@ -6,8 +6,11 @@ import com.mjoys.workshop.core.dto.BankInfoDto;
 import com.mjoys.workshop.core.dto.FileDto;
 import com.mjoys.workshop.core.entity.BankInfoEntity;
 import com.mjoys.workshop.core.entity.ContactInfoEntity;
+import com.mjoys.workshop.core.entity.ContractInfoEntity;
+import com.mjoys.workshop.core.entity.FileEntity;
 import com.mjoys.workshop.core.service.db.IBankInfoService;
 import com.mjoys.workshop.core.service.db.IContactInfoService;
+import com.mjoys.workshop.core.service.db.IContractInfoService;
 import com.mjoys.workshop.core.service.db.IFileService;
 import com.mjoys.workshop.core.vo.BankDetailVo;
 import com.mjoys.workshop.core.vo.BankInfoVo;
@@ -17,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class BankInfoManageService {
@@ -28,10 +32,13 @@ public class BankInfoManageService {
 
     @Resource
     private IContactInfoService contactInfoService;
+    @Resource
+    private IContractInfoService contractInfoService;
 
     public BankInfoVo getBankBasicInfo(Integer id) {
         BankInfoVo bankInfo = bankInfoService.getBankInfo(new BankInfoDto().setId(id));
-        List<String> fileNames = fileService.getFileNames(id);
+        List<FileEntity> fileList = fileService.getFileList(id);
+        List<String> fileNames = fileList.stream().map(FileEntity::getFileName).collect(Collectors.toList());
         return bankInfo.setFileNameList(fileNames);
     }
 
@@ -78,12 +85,27 @@ public class BankInfoManageService {
             if (StringUtils.isBlank(vo.getContact())){
                 ContactInfoEntity contactInfoEntity = contactInfoService.getOne(new QueryWrapper<ContactInfoEntity>()
                         .eq("bank_id",vo.getId())
-                        .orderByDesc("created_time"));
-                vo.setContact(contactInfoEntity.getContact())
-                        .setPhone(contactInfoEntity.getPhone())
-                        .setAddress(contactInfoEntity.getAddress());
+                        .orderByDesc("created_time")
+                        .last("LIMIT 1"));
+                if (contactInfoEntity != null) {
+                    vo.setContact(contactInfoEntity.getContact())
+                            .setPhone(contactInfoEntity.getPhone())
+                            .setAddress(contactInfoEntity.getAddress());
+                }
             }
         }
         return voList;
+    }
+
+    @Transactional
+    public void delBankInfo(Integer id) {
+        bankInfoService.updateById(new BankInfoEntity().setId(id).setUseStatus(BusinessConstants.BankInfo.DISABLED));
+        contactInfoService.update(new ContactInfoEntity().setStatus(BusinessConstants.ContactInfo.DISABLED),new QueryWrapper<ContactInfoEntity>().eq("bank_id",id));
+        contractInfoService.update(new ContractInfoEntity().setStatus(BusinessConstants.ContractInfo.DISABLED),new QueryWrapper<ContractInfoEntity>().eq("bank_id",id));
+        fileService.update(new FileEntity().setStatus(BusinessConstants.File.DISABLED),new QueryWrapper<FileEntity>().eq("bank_id",id));
+    }
+
+    public Long getBankCount() {
+        return bankInfoService.count();
     }
 }

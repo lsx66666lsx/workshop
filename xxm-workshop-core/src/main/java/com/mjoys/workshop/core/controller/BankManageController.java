@@ -27,8 +27,8 @@ public class BankManageController {
     @GetMapping("/getBankDetailList")
     public MessageBeanT<List<BankDetailVo>> getBankDetailList(@RequestBody BankInfoDto bankInfoDto) {
         List<BankDetailVo> vos = bankInfoManageService.getBankDetailList(bankInfoDto);
-        //查询银行列表（三个表进行拼接）status=1
-        return MessageBeanT.success(vos);
+        Long count=bankInfoManageService.getBankCount();
+        return MessageBeanT.successWithCount(vos,count);
     }
     /**
      * 添加银行信息以及对应的多个文件信息（因为没有确认时，数据库中没有存储对应文件的信息，所以可以有定时任务去扫描清除文件）
@@ -101,12 +101,13 @@ public class BankManageController {
             return MessageBeanT.fail("该银行不存在");
         }
         //删除银行、联系人、合同信息、文件信息以及存储的文件（等功能实现,逻辑删除）
+        bankInfoManageService.delBankInfo(id);
         log.info("用户{}删除银行信息成功{}", mjoysUser.getUsername(), bankInfo.getBankName());
         return MessageBeanT.success();
     }
 
     /**
-     * 获取银行详细信息
+     * 获取银行基本信息
      */
     @GetMapping("/getBankBasicInfo")
     public MessageBeanT getBankBasicInfo(@RequestParam("id") Integer id) {
