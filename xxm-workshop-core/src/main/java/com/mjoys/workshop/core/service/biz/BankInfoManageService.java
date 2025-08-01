@@ -14,6 +14,8 @@ import com.mjoys.workshop.core.service.db.IContractInfoService;
 import com.mjoys.workshop.core.service.db.IFileService;
 import com.mjoys.workshop.core.vo.BankDetailVo;
 import com.mjoys.workshop.core.vo.BankInfoVo;
+import com.mjoys.workshop.core.vo.BankResponse;
+import com.mjoys.workshop.core.vo.FileVo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,11 +37,13 @@ public class BankInfoManageService {
     @Resource
     private IContractInfoService contractInfoService;
 
-    public BankInfoVo getBankBasicInfo(Integer id) {
+    public BankResponse getBankBasicInfo(Integer id) {
         BankInfoVo bankInfo = bankInfoService.getBankInfo(new BankInfoDto().setId(id));
         List<FileEntity> fileList = fileService.getFileList(id);
-        List<String> fileNames = fileList.stream().map(FileEntity::getFileName).collect(Collectors.toList());
-        return bankInfo.setFileNameList(fileNames);
+        if (fileList == null) return new BankResponse().setBankInfoVo(bankInfo);
+        List<FileVo> fileVoList = fileList.stream().map(FileEntity::toVo).collect(Collectors.toList());
+        BankResponse bankResponse = new BankResponse().setBankInfoVo(bankInfo).setFileVoList(fileVoList);
+        return bankResponse;
     }
 
     /**

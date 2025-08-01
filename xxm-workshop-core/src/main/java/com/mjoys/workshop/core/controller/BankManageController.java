@@ -8,6 +8,7 @@ import com.mjoys.workshop.core.dto.BankRequest;
 import com.mjoys.workshop.core.service.biz.BankInfoManageService;
 import com.mjoys.workshop.core.vo.BankDetailVo;
 import com.mjoys.workshop.core.vo.BankInfoVo;
+import com.mjoys.workshop.core.vo.BankResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -115,7 +116,7 @@ public class BankManageController {
             log.error("存在null值");
             return MessageBeanT.fail("存在null值");
         }
-        BankInfoVo vo=bankInfoManageService.getBankBasicInfo(id);
-        return MessageBeanT.success(vo);
+        BankResponse bankBasicInfoResponse = bankInfoManageService.getBankBasicInfo(id);
+        return MessageBeanT.success(bankBasicInfoResponse);
     }
 }
