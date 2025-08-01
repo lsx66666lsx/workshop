@@ -32,6 +32,7 @@ public class ContactInfoServiceImpl extends ServiceImpl<ContactInfoMapper, Conta
     @Override
     public List<ContactInfoVo> getContactList(ContactInfoDto contactInfoDto) {
         QueryWrapper<ContactInfoEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("bank_id", contactInfoDto.getBankId());
         queryWrapper.ne("status", 0);
         Page<ContactInfoEntity> page = new Page<>(contactInfoDto.getPage(), contactInfoDto.getPageSize());
         List<ContactInfoEntity> records = contactInfoMapper.selectPage(page, queryWrapper).getRecords();

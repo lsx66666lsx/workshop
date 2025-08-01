@@ -56,7 +56,9 @@ public class BankInfoManageService {
         BankInfoEntity bankInfoEntity = bankInfoDto.toEntity();
         boolean save = bankInfoService.save(bankInfoEntity);
         for (FileDto fileDto : fileDtoList){
+            String extension = fileDto.getFileName().substring(fileDto.getFileName().lastIndexOf("."));
             fileDto.setBankId(bankInfoEntity.getId())
+                    .setFileType( extension)
                     .setStatus(BusinessConstants.File.ENABLED)
                     .setCreateBy(userName);
             boolean save1 = fileService.save(fileDto.toEntity());
@@ -70,7 +72,9 @@ public class BankInfoManageService {
         boolean result = bankInfoService.updateById(bankInfoDto.toEntity());
         fileService.delByBankId(bankInfoDto.getId());
         for (FileDto fileDto : fileDtoList){
+            String extension = fileDto.getFileName().substring(fileDto.getFileName().lastIndexOf("."));
             fileDto.setBankId(bankInfoDto.getId())
+                    .setFileType( extension)
                     .setStatus(BusinessConstants.File.ENABLED)
                     .setCreateBy(userName);
             boolean save1 = fileService.save(fileDto.toEntity());

@@ -72,8 +72,8 @@
             </if>
         </where>
     </select>
-    <select id="getUserNameByIdList" resultType="java.lang.String">
-        SELECT user
+    <select id="getUserInfoByIdList" resultType="com.mjoys.workshop.core.entity.UserEntity">
+        SELECT *
         FROM t_user
         WHERE id IN
         <foreach item="item" collection="list" separator="," open="(" close=")" index="">

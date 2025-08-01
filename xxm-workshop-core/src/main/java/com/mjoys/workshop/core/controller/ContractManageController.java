@@ -26,7 +26,7 @@ public class ContractManageController {
      * 获取合同列表
      * @return
      */
-    @GetMapping("/getContractList")
+    @PostMapping("/getContractList")
     public MessageBeanT<List<ContractInfoVo>> getContractList(@RequestBody ContractInfoDto contractInfoDto) {
         List<ContractInfoVo>  voList= contractInfoManageService.getContractList(contractInfoDto);
         return MessageBeanT.success(voList);

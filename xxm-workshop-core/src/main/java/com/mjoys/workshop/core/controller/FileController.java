@@ -50,14 +50,14 @@ public class FileController {
             //如果不存在，就创建桶
             minioUtils.makeBucket((bucketName));
         }
-        log.info("用户{}开始上传文件{}", file.getOriginalFilename());
+        log.info("用户:{}开始上传文件:{}", mjoysUser.getUsername(),file.getOriginalFilename());
         Map<String, Object> map;
         if(file.getSize()> Constants.hundredMB){
             map=minioUtils.uploadLargeFile(file);
         }else{
             map=minioUtils.uploadFile(file);
         }
-        log.info("用户{}上传文件{}成功",mjoysUser.getUsername(),file.getOriginalFilename());
+        log.info("用户:{}上传文件:{}成功",mjoysUser.getUsername(),file.getOriginalFilename());
         return MessageBeanT.success(map);
     }
 
@@ -73,39 +73,36 @@ public class FileController {
         return MessageBeanT.success(fileManageService.getFileList(bankId));
     }
     @GetMapping("/del")
-    public MessageBeanT delete(@RequestParam("fileName") String fileName,
-                               @RequestParam("filePath") String filePath,
+    public MessageBeanT delete(@RequestParam("filePath") String filePath,
                                @AuthenticationPrincipal MjoysUser mjoysUser) {
-        if (StringUtils.isBlank(fileName) || StringUtils.isBlank(filePath)){
+        if (StringUtils.isBlank(filePath)){
             log.error("参数存在空值");
             return MessageBeanT.fail("参数存在空值");
         }
         minioUtils.deleteFile(filePath);
-        log.info("用户{}删除文件{}成功",mjoysUser.getUsername(),fileName);
+        log.info("用户:{}删除文件:{}成功",mjoysUser.getUsername(),filePath);
         return MessageBeanT.success("删除成功");
     }
 
     @GetMapping("/download")
     public void downloadFile(@RequestParam("bankId") Integer bankId,
                                      @RequestParam("id") Integer id,
-                                     @RequestParam("fileName") String fileName,
                                      @AuthenticationPrincipal MjoysUser mjoysUser,
                                      HttpServletRequest request,
                                      HttpServletResponse response) {
-        if (id==null||bankId == null || StringUtils.isBlank(fileName)){
+        if (id==null||bankId == null){
             log.error("参数存在空值");
             throw new RuntimeException("参数存在空值");
         }
         FileVo fileInfo = fileManageService.getFileInfo(new FileDto()
                         .setId(id)
                 .setBankId(bankId)
-                .setFileName(fileName)
                 .setStatus(BusinessConstants.File.ENABLED));
         if (fileInfo==null){
             log.error("文件不存在");
             throw new RuntimeException("文件不存在");
         }
         minioUtils.downloadFile(request,response,fileInfo);
-        log.info("用户{}下载文件{}成功",mjoysUser.getUsername(),fileName);
+        log.info("用户{}下载文件{}成功",mjoysUser.getUsername(),fileInfo.getFileName());
     }
 }

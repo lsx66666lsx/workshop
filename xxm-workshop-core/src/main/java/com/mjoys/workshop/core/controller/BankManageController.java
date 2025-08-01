@@ -24,7 +24,7 @@ public class BankManageController {
     @Resource
     private BankInfoManageService bankInfoManageService;
 
-    @GetMapping("/getBankDetailList")
+    @PostMapping("/getBankDetailList")
     public MessageBeanT<List<BankDetailVo>> getBankDetailList(@RequestBody BankInfoDto bankInfoDto) {
         List<BankDetailVo> vos = bankInfoManageService.getBankDetailList(bankInfoDto);
         Long count=bankInfoManageService.getBankCount();

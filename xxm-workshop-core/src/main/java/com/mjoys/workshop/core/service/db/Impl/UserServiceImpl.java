@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.core.dto.UserDto;
+import com.mjoys.workshop.core.entity.RoleEntity;
 import com.mjoys.workshop.core.entity.UserEntity;
 import com.mjoys.workshop.core.mapper.UserMapper;
 import com.mjoys.workshop.core.service.db.IUserService;
@@ -53,8 +54,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
     }
 
     @Override
-    public List<String> getUserNameByIdList(List<Integer> userIdList) {
-        List<String> userNameList=userMapper.getUserNameByIdList(userIdList);
-        return userNameList;
+    public List<UserEntity> getUserInfoByIdList(List<Integer> userIdList) {
+        List<UserEntity> userInfoList = userMapper.getUserInfoByIdList(userIdList);
+        return userInfoList;
     }
 }

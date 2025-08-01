@@ -3,6 +3,7 @@ package com.mjoys.workshop.core.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.workshop.core.dto.UserDto;
+import com.mjoys.workshop.core.entity.RoleEntity;
 import com.mjoys.workshop.core.entity.UserEntity;
 import com.mjoys.workshop.core.vo.UserVo;
 import org.apache.ibatis.annotations.Param;
@@ -16,5 +17,5 @@ public interface UserMapper extends BaseMapper<UserEntity> {
 
     UserVo getUserRoleInfo(@Param("userEntity")UserEntity userEntity);
 
-    List<String> getUserNameByIdList(@Param("list")List<Integer> userIdList);
+    List<UserEntity> getUserInfoByIdList(@Param("list")List<Integer> userIdList);
 }

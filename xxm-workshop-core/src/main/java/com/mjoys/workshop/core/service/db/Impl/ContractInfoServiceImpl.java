@@ -28,6 +28,7 @@ public class ContractInfoServiceImpl extends ServiceImpl<ContractInfoMapper, Con
     @Override
     public List<ContractInfoEntity> getContractList(ContractInfoDto contractInfoDto) {
         QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("bank_id", contractInfoDto.getBankId());
         queryWrapper.eq("status", 1);
         Page<ContractInfoEntity> page = new Page<>(contractInfoDto.getPage(), contractInfoDto.getPageSize());
         return contractInfoMapper.selectPage(page, queryWrapper).getRecords();

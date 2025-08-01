@@ -25,7 +25,7 @@ public class ContactManageController  {
      * @return
      */
     @PostMapping("/getContactList")
-    public MessageBeanT<List<ContactInfoVo>> getContactList(@RequestBody() ContactInfoDto contactInfoDto) {
+    public MessageBeanT<List<ContactInfoVo>> getContactList(@RequestBody ContactInfoDto contactInfoDto) {
         List<ContactInfoVo>  voList=contactInfoManageService.getContactList(contactInfoDto);
         return MessageBeanT.success(voList);
     }

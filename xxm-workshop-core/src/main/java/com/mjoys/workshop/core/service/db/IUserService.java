@@ -3,6 +3,7 @@ package com.mjoys.workshop.core.service.db;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.mjoys.workshop.core.dto.UserDto;
+import com.mjoys.workshop.core.entity.RoleEntity;
 import com.mjoys.workshop.core.entity.UserEntity;
 import com.mjoys.workshop.core.vo.UserVo;
 
@@ -18,5 +19,5 @@ public interface IUserService extends IService<UserEntity> {
 
     void delUserInfo(Integer id);
 
-    List<String> getUserNameByIdList(List<Integer> userIdList);
+    List<UserEntity> getUserInfoByIdList(List<Integer> userIdList);
 }
