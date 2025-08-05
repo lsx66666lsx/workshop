@@ -34,12 +34,13 @@ public class BankInfoVo {
     /**
      * 大区负责人
      */
-    private String areaDirectorId;
+    private String areaDirector;
 
     /**
      * 运营经理
      */
-    private String operationManagerId;
+    private String operationManager;
+
 
     /**
      * 备注信息

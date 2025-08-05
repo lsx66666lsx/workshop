@@ -21,6 +21,8 @@ public interface BankInfoMapper extends BaseMapper<BankInfoEntity> {
     BankInfoEntity getBankInfo(@Param("entity") BankInfoEntity entity);
 
     List<BankDetailVo> getBankDetailList(@Param("page") Page page, @Param("entity") BankInfoEntity entity);
+
+    Long getBankCount(@Param("entity")BankInfoEntity entity);
 }
 
 

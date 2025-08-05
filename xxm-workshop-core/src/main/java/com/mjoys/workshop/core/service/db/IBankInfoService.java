@@ -18,4 +18,6 @@ public interface IBankInfoService extends IService<BankInfoEntity> {
     public BankInfoVo getBankInfo(BankInfoDto bankInfoDto);
 
     List<BankDetailVo> getBankDetailList(BankInfoDto bankInfoDto);
+
+    Long getBankCount(BankInfoDto bankInfoDto);
 }

@@ -109,8 +109,6 @@ public class BankInfoEntity {
             .setId(id)
             .setBankNumber(bankNumber)
             .setBankName(bankName)
-            .setAreaDirectorId(areaDirectorId)
-            .setOperationManagerId(operationManagerId)
             .setComment(comment)
             .setOperationStatus(operationStatus)
             .setReleaseVersion(releaseVersion)

@@ -4,14 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.core.dto.BankInfoDto;
 import com.mjoys.workshop.core.dto.FileDto;
-import com.mjoys.workshop.core.entity.BankInfoEntity;
-import com.mjoys.workshop.core.entity.ContactInfoEntity;
-import com.mjoys.workshop.core.entity.ContractInfoEntity;
-import com.mjoys.workshop.core.entity.FileEntity;
-import com.mjoys.workshop.core.service.db.IBankInfoService;
-import com.mjoys.workshop.core.service.db.IContactInfoService;
-import com.mjoys.workshop.core.service.db.IContractInfoService;
-import com.mjoys.workshop.core.service.db.IFileService;
+import com.mjoys.workshop.core.entity.*;
+import com.mjoys.workshop.core.service.db.*;
 import com.mjoys.workshop.core.vo.BankDetailVo;
 import com.mjoys.workshop.core.vo.BankInfoVo;
 import com.mjoys.workshop.core.vo.BankResponse;
@@ -29,6 +23,8 @@ public class BankInfoManageService {
     @Resource
     private IBankInfoService bankInfoService;
 
+    @Resource
+    private IUserService userService;
     @Resource
     private IFileService fileService;
 
@@ -114,7 +110,8 @@ public class BankInfoManageService {
         fileService.update(new FileEntity().setStatus(BusinessConstants.File.DISABLED),new QueryWrapper<FileEntity>().eq("bank_id",id));
     }
 
-    public Long getBankCount() {
-        return bankInfoService.count(new QueryWrapper<BankInfoEntity>().eq("use_status",BusinessConstants.BankInfo.ENABLED));
+    public Long getBankCount(BankInfoDto bankInfoDto) {
+
+        return bankInfoService.getBankCount(bankInfoDto);
     }
 }
