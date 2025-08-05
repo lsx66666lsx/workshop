@@ -46,8 +46,7 @@ public class ContactManageController  {
         }
         ContactInfoVo contactInfo = contactInfoManageService.getContactInfo(new ContactInfoDto()
                 .setBankId(contactInfoDto.getBankId())
-                .setContact(contactInfoDto.getContact())
-                .setStatus(BusinessConstants.ContactInfo.ENABLED));
+                .setContact(contactInfoDto.getContact()));
         if (contactInfo != null){
             log.error("联系人已存在");
             return MessageBeanT.fail("联系人已存在");

@@ -23,9 +23,6 @@
             <if test="entity.address!=null">
                 and address = #{entity.address}
             </if>
-            <if test="entity.status!=null">
-                and status = #{entity.status}
-            </if>
             <if test="entity.comment!=null">
                 and comment = #{entity.comment}
             </if>
@@ -35,6 +32,14 @@
             <if test="entity.createdTime!=null">
                 and created_time = #{entity.createdTime}
             </if>
+            <choose>
+                <when test="entity.status == null">
+                    and status != 0
+                </when>
+                <otherwise>
+                    and status = #{entity.status}
+                </otherwise>
+            </choose>
         </where>
     </select>
 </mapper>
