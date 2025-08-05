@@ -103,8 +103,8 @@ public class ContactManageController  {
         ContactInfoVo contactInfo = contactInfoManageService.getContactInfo(new ContactInfoDto().setBankId(contactInfoDto.getBankId())
                 .setStatus(BusinessConstants.ContactInfo.DEFAULT));
         if (contactInfo != null){
-            log.info("该银行已存在默认联系人");
-            return MessageBeanT.fail("该银行已存在默认联系人");
+            contactInfoManageService.updateContactInfo(new ContactInfoDto().setId(contactInfo.getId()).
+                    setStatus(BusinessConstants.ContactInfo.ENABLED));
         }
         Boolean result = contactInfoManageService.updateContactInfo(new ContactInfoDto().setId(contactInfoDto.getId()).
                 setStatus(BusinessConstants.ContactInfo.DEFAULT));
