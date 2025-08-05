@@ -53,6 +53,12 @@ public class ContactInfoEntity {
     private String address;
 
     /**
+     * 地址信息
+     */
+    @TableField(value = "address_info")
+    private String addressInfo;
+
+    /**
      * 状态 0-停用,1-普通联系人,2-默认联系人
      */
     @TableField(value = "status")
@@ -85,6 +91,7 @@ public class ContactInfoEntity {
             .setContact(contact)
             .setPhone(phone)
             .setAddress(address)
+            .setAddressInfo(addressInfo)
             .setStatus(status)
             .setComment(comment)
             .setCreatedBy(createdBy)

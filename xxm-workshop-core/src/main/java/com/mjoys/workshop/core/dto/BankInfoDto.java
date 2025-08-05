@@ -35,15 +35,17 @@ public class BankInfoDto extends PageInfo {
      */
     private String bankName;
 
-    /**
-     * 大区负责人
-     */
-    private String areaDirector;
 
     /**
-     * 运营经理
+     * 大区负责人id
      */
-    private String operationManager;
+    private String areaDirectorId;
+
+
+    /**
+     * 运营经理id
+     */
+    private String operationManagerId;
 
     /**
      * 备注信息
@@ -94,8 +96,8 @@ public class BankInfoDto extends PageInfo {
                 .setId(id)
                 .setBankNumber(bankNumber)
                 .setBankName(bankName)
-                .setAreaDirector(areaDirector)
-                .setOperationManager(operationManager)
+                .setAreaDirectorId(areaDirectorId)
+                .setOperationManagerId(operationManagerId)
                 .setComment(comment)
                 .setOperationStatus(operationStatus)
                 .setReleaseVersion(releaseVersion)

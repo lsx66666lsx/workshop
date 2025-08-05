@@ -8,7 +8,7 @@ import lombok.experimental.Accessors;
 import java.util.List;
 
 /**
- * 银行和文件信息响应
+ * 银行和文件信息响应（用于银行基本信息）
  */
 @Data
 @Accessors(chain = true)

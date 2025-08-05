@@ -37,6 +37,11 @@ public class ContactInfoVo {
     private String address;
 
     /**
+     * 地址信息
+     */
+    private String addressInfo;
+
+    /**
      * 状态 0-停用,1-普通联系人,2-默认联系人
      */
     private Integer status;

@@ -9,6 +9,7 @@ import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.service.biz.ContactInfoManageService;
 import com.mjoys.workshop.core.vo.ContactInfoVo;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,7 +39,8 @@ public class ContactManageController  {
     @PostMapping("/addContactInfo")
     public MessageBeanT addContactInfo(@RequestBody ContactInfoDto contactInfoDto,
                                        @AuthenticationPrincipal MjoysUser mjoysUser) {
-        if(contactInfoDto.getBankId()==null||contactInfoDto.getContact()==null||contactInfoDto.getPhone()==null||contactInfoDto.getAddress()==null){
+        if(contactInfoDto.getBankId()==null|| StringUtils.isBlank(contactInfoDto.getContact()) ||StringUtils.isBlank(contactInfoDto.getPhone())||
+                StringUtils.isBlank(contactInfoDto.getAddress())||StringUtils.isBlank(contactInfoDto.getAddressInfo())){
             log.error("参数中存在null值");
             return MessageBeanT.fail("参数中存在null值");
         }
@@ -60,7 +62,8 @@ public class ContactManageController  {
     @PostMapping("/updateContactInfo")
     public MessageBeanT updateContactInfo(@RequestBody ContactInfoDto contactInfoDto,
                                           @AuthenticationPrincipal MjoysUser mjoysUser) {
-        if(contactInfoDto.getBankId()==null||contactInfoDto.getContact()==null||contactInfoDto.getPhone()==null||contactInfoDto.getAddress()==null||contactInfoDto.getId()==null){
+        if(contactInfoDto.getBankId()==null|| StringUtils.isBlank(contactInfoDto.getContact()) ||StringUtils.isBlank(contactInfoDto.getPhone())||
+                StringUtils.isBlank(contactInfoDto.getAddress())||StringUtils.isBlank(contactInfoDto.getAddressInfo())){
             log.error("参数中存在null值");
             return MessageBeanT.fail("参数中存在null值");
         }
@@ -76,7 +79,7 @@ public class ContactManageController  {
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
     @GetMapping("/delContactInfo")
-    public MessageBeanT deleteContactInfo( Integer id,
+    public MessageBeanT deleteContactInfo(@RequestParam("id") Integer id,
                                          @AuthenticationPrincipal MjoysUser mjoysUser) {
         if(id==null){
             log.error("id为null");

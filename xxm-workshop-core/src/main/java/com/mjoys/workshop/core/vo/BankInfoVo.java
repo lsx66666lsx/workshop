@@ -34,12 +34,12 @@ public class BankInfoVo {
     /**
      * 大区负责人
      */
-    private String areaDirector;
+    private String areaDirectorId;
 
     /**
      * 运营经理
      */
-    private String operationManager;
+    private String operationManagerId;
 
     /**
      * 备注信息
@@ -87,19 +87,4 @@ public class BankInfoVo {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime modifiedTime;
 
-    public BankInfoEntity toEntity() {
-        return new BankInfoEntity()
-                .setId(id)
-                .setBankNumber(bankNumber)
-                .setBankName(bankName)
-                .setAreaDirector(areaDirector)
-                .setOperationManager(operationManager)
-                .setComment(comment)
-                .setOperationStatus(operationStatus)
-                .setReleaseVersion(releaseVersion)
-                .setUseStatus(useStatus)
-                .setCreatedBy(createdBy)
-                .setCreatedTime(createdTime)
-                .setUpdateBy(updateBy);
-    }
 }

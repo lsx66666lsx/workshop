@@ -43,14 +43,14 @@ public class BankInfoEntity {
     /**
      * 大区负责人
      */
-    @TableField(value = "area_director")
-    private String areaDirector;
+    @TableField(value = "area_director_id")
+    private String areaDirectorId;
 
     /**
      * 运营经理
      */
-    @TableField(value = "operation_manager")
-    private String operationManager;
+    @TableField(value = "operation_manager_id")
+    private String operationManagerId;
 
     /**
      * 备注信息
@@ -109,8 +109,8 @@ public class BankInfoEntity {
             .setId(id)
             .setBankNumber(bankNumber)
             .setBankName(bankName)
-            .setAreaDirector(areaDirector)
-            .setOperationManager(operationManager)
+            .setAreaDirectorId(areaDirectorId)
+            .setOperationManagerId(operationManagerId)
             .setComment(comment)
             .setOperationStatus(operationStatus)
             .setReleaseVersion(releaseVersion)

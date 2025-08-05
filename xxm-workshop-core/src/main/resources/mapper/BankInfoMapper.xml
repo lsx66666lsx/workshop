@@ -16,11 +16,11 @@
             <if test="entity.bankName != null and entity.bankName!=''">
                 and bank_name = #{entity.bankName}
             </if>
-            <if test="entity.areaDirector != null and entity.areaDirector!=''">
-                and area_director = #{entity.areaDirector}
+            <if test="entity.areaDirectorId != null ">
+                and area_director_id = #{entity.areaDirectorId}
             </if>
-            <if test="entity.operationManager != null and entity.operationManager !=''">
-                and operation_manager = #{entity.operationManager}
+            <if test="entity.operationManagerId != null">
+                and operation_manager_id = #{entity.operationManagerId}
             </if>
             <if test="entity.comment != null and entity.comment !=''">
                 and comment = #{entity.comment}
@@ -51,8 +51,8 @@
         a.id,
         a.bank_number,
         a.bank_name,
-        a.area_director,
-        a.operation_manager,
+        d.name as area_director,
+        e.name as operation_manager,
         a.comment,
         a.operation_status,
         a.release_version,
@@ -81,18 +81,22 @@
         c.robot_count
         FROM t_bank_info a
         LEFT JOIN t_contact_info b
-            ON a.id = b.bank_id AND b.status = 2
+        ON a.id = b.bank_id AND b.status = 2
         LEFT JOIN (
-            SELECT cc.*
-            FROM t_contract_info cc
-            INNER JOIN (
-                SELECT bank_id, MAX(create_time) AS max_time
-                FROM t_contract_info
-                WHERE status = 1
-                GROUP BY bank_id
-            ) t ON cc.bank_id = t.bank_id AND cc.create_time = t.max_time
-            WHERE cc.status = 1
+        SELECT cc.*
+        FROM t_contract_info cc
+        INNER JOIN (
+        SELECT bank_id, MAX(create_time) AS max_time
+        FROM t_contract_info
+        WHERE status = 1
+        GROUP BY bank_id
+        ) t ON cc.bank_id = t.bank_id AND cc.create_time = t.max_time
+        WHERE cc.status = 1
         ) c ON a.id = c.bank_id
+        LEFT JOIN t_user d
+        ON d.id=a.area_director_id
+        LEFT JOIN t_user e
+        ON e.id=a.operation_manager_id
         WHERE a.use_status = 1
         <include refid="dynamicConditions"/>
     </select>
@@ -105,11 +109,11 @@
         <if test="entity.operationStatus != null">
             AND a.operation_status = #{entity.operationStatus}
         </if>
-        <if test="entity.areaDirector != null and entity.areaDirector != ''">
-            AND a.area_director = #{entity.areaDirector}
+        <if test="entity.areaDirectorId != null">
+            AND a.area_director_id = #{entity.areaDirectorId}
         </if>
-        <if test="entity.operationManager != null and entity.operationManager != ''">
-            AND a.operation_manager = #{entity.operationManager}
+        <if test="entity.operationManagerId != null">
+            AND a.operation_manager_id = #{entity.operationManagerId}
         </if>
     </sql>
 

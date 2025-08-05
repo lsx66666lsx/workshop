@@ -42,7 +42,7 @@ public class BankManageController {
                                     @AuthenticationPrincipal MjoysUser mjoysUser) {
         BankInfoDto bankInfoDto = bankRequest.getBankInfoDto();
         if(StringUtils.isBlank(bankInfoDto.getBankNumber())||StringUtils.isBlank(bankInfoDto.getBankName())||
-                StringUtils.isBlank(bankInfoDto.getAreaDirector())||StringUtils.isBlank(bankInfoDto.getOperationManager())||
+                bankInfoDto.getAreaDirectorId()==null||bankInfoDto.getOperationManagerId()==null||
                 bankInfoDto.getOperationStatus()== null || StringUtils.isBlank(bankInfoDto.getReleaseVersion())){
             log.error("参数中存在null值");
             return MessageBeanT.fail("参数中存在null值");
@@ -69,7 +69,7 @@ public class BankManageController {
                                     @AuthenticationPrincipal MjoysUser mjoysUser) {
         BankInfoDto bankInfoDto = bankRequest.getBankInfoDto();
         if(StringUtils.isBlank(bankInfoDto.getBankNumber())||StringUtils.isBlank(bankInfoDto.getBankName())||
-                StringUtils.isBlank(bankInfoDto.getAreaDirector())||StringUtils.isBlank(bankInfoDto.getOperationManager())||
+                bankInfoDto.getAreaDirectorId()==null||bankInfoDto.getOperationManagerId()==null||
                 bankInfoDto.getOperationStatus()== null || StringUtils.isBlank(bankInfoDto.getReleaseVersion())||
                 bankInfoDto.getId()==null){
             log.error("参数中存在null值");

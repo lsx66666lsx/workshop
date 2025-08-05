@@ -39,6 +39,11 @@ public class ContactInfoDto extends PageInfo {
     private String address;
 
     /**
+     * 地址信息
+     */
+    private String addressInfo;
+
+    /**
      * 状态 0-停用,1-普通联系人,2-默认联系人
      */
     private Integer status;
@@ -66,6 +71,7 @@ public class ContactInfoDto extends PageInfo {
                 .setContact(this.contact)
                 .setPhone(this.phone)
                 .setAddress(this.address)
+                .setAddressInfo(this.addressInfo)
                 .setStatus(this.status)
                 .setComment(this.comment)
                 .setCreatedBy(this.createdBy)

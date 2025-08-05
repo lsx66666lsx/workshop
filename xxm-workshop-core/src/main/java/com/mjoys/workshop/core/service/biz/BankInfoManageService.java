@@ -59,6 +59,7 @@ public class BankInfoManageService {
     public Boolean addBankInfo(BankInfoDto bankInfoDto, List<FileDto> fileDtoList, String userName) {
         BankInfoEntity bankInfoEntity = bankInfoDto.toEntity();
         boolean save = bankInfoService.save(bankInfoEntity);
+        //查询
         for (FileDto fileDto : fileDtoList){
             String extension = fileDto.getFileName().substring(fileDto.getFileName().lastIndexOf("."));
             fileDto.setBankId(bankInfoEntity.getId())
@@ -114,6 +115,6 @@ public class BankInfoManageService {
     }
 
     public Long getBankCount() {
-        return bankInfoService.count();
+        return bankInfoService.count(new QueryWrapper<BankInfoEntity>().eq("use_status",BusinessConstants.BankInfo.ENABLED));
     }
 }
