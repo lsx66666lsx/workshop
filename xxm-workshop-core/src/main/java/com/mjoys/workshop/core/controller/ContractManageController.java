@@ -43,6 +43,10 @@ public class ContractManageController {
             log.info("参数中存在null值");
             return MessageBeanT.fail("参数中存在null值");
         }
+        if (contractInfoDto.getContractStartDate().after(contractInfoDto.getContractEndDate())){
+            log.info("合同开始和结束时间不规范");
+            return MessageBeanT.fail("合同开始和结束时间不规范");
+        }
         ContractInfoVo contractInfo = contractInfoManageService.getContractInfo(new ContractInfoDto().setContractNumber(contractInfoDto.getContractNumber()).setStatus(BusinessConstants.ContractInfo.ENABLED));
         if (contractInfo != null){
             log.info("该合同已存在");
