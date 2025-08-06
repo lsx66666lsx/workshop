@@ -56,6 +56,7 @@ public class BankInfoManageService {
         BankInfoEntity bankInfoEntity = bankInfoDto.toEntity();
         boolean save = bankInfoService.save(bankInfoEntity);
         //查询
+        if (fileDtoList.size()==0) return save;
         for (FileDto fileDto : fileDtoList){
             String extension = fileDto.getFileName().substring(fileDto.getFileName().lastIndexOf("."));
             fileDto.setBankId(bankInfoEntity.getId())
