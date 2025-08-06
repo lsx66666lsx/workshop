@@ -51,6 +51,8 @@
         a.id,
         a.bank_number,
         a.bank_name,
+        a.area_director_id,
+        a.operation_manager_id,
         d.name as area_director,
         e.name as operation_manager,
         a.comment,

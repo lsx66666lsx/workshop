@@ -43,6 +43,16 @@ public class BankDetailVo {
     private String operationManager;
 
     /**
+     * 大区负责人Id
+     */
+    private String areaDirectorId;
+
+    /**
+     * 运营经理Id
+     */
+    private String operationManagerId;
+
+    /**
      * 备注信息
      */
     private String comment;
