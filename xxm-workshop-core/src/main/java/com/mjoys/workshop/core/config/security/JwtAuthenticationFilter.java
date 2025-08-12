@@ -54,6 +54,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 //3、防止重复登录和token过期
                 if(redisToken==null||!redisToken.equals(token)||!jwtUtil.validateToken(token, username)){
                     filterChain.doFilter(request, response);
+                    return;
                 }
                 //4、从redis中获取用户信息
                 String userJson = (String) redissonClient.getBucket(Constants.redis_user_info_pre +username).get();

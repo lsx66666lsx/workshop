@@ -141,6 +141,23 @@
         </logger>
     </springProfile>
 
+    <springProfile name="k3s">
+        <logger name="com.mjoys" level="DEBUG" additivity="false">
+            <appender-ref ref="DEBUG"/>
+            <appender-ref ref="INFO"/>
+            <appender-ref ref="WARN"/>
+            <appender-ref ref="ERROR"/>
+            <appender-ref ref="CONSOLE"/>
+        </logger>
+        <logger name="com.mjoys" level="INFO" additivity="false">
+            <appender-ref ref="DEBUG"/>
+            <appender-ref ref="INFO"/>
+            <appender-ref ref="WARN"/>
+            <appender-ref ref="ERROR"/>
+            <appender-ref ref="CONSOLE"/>
+        </logger>
+    </springProfile>
+
     <!-- 指定Druid的StatFilter日志输出到慢SQL文件 -->
     <logger name="com.alibaba.druid.filter.stat.StatFilter" level="ERROR">
         <appender-ref ref="SLOW_SQL_FILE" />
