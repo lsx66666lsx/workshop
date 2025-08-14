@@ -1,0 +1,105 @@
+stages:
+    - maven-build
+    - docker-build
+    - deploy
+    
+variables:
+    CI_REGISTRY: registry.mjoys.com
+    CI_REGISTRY_USER: admin
+    CI_REGISTRY_PASSWORD: Xxm@135246
+    IMAGE_DEV_LIBRARY: dev
+    IMAGE_LIBRARY: release
+    IMAGE_NAME: xxm-workshop
+    JAR_NAME: xxm-workshop-core.jar
+    DOCKERFILE: xxm-workshop-Dockerfile
+    DOCKERFILE_URL: https://gitlab.mjoys.com/api/v4/projects/407/repository/files/xxm%2F$DOCKERFILE/raw
+
+
+maven-build:
+  stage: maven-build
+  image: registry.mjoys.com/library/apache-maven:3.6.3
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  script:
+    - cd xxm-workshop-core
+    - mvn clean package -DskipTests=true
+    - cp -r config target/config
+    - cd target/ 
+    - java -Djarmode=layertools -jar ${JAR_NAME} extract
+    - du -sh ./*
+    - mkdir application-max-layer/BOOT-INF/lib -p
+    - find dependencies -type f -name "*xjl*" && find dependencies -type f -name "*xxm*"
+    - find dependencies -type f -name "*xjl-nlu*" | xargs -I {} mv {} application-max-layer/BOOT-INF/lib/
+    - find dependencies -type f -name "*xjl*" | xargs -I {} mv {} application/BOOT-INF/lib/
+    - find dependencies -type f -name "*xxm*" | xargs -I {} mv {} application/BOOT-INF/lib/
+    - find application -type f -name "*xjl*" && find application -type f -name "*xxm*" && find application-max-layer -type f
+
+  artifacts:
+      paths: 
+        - $CI_PROJECT_DIR/xxm-workshop-core/target
+      expire_in: 1 day
+
+docker_build:
+  stage: docker-build
+  image: registry.mjoys.com/library/docker:20.10.23
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  before_script:
+    - docker login -u$CI_REGISTRY_USER -p$CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - ls -al xxm-workshop-core/target/
+    - wget --header "PRIVATE-TOKEN:$GIT_TOKEN" -q -O $DOCKERFILE $DOCKERFILE_URL
+    - cat $DOCKERFILE
+    - DOCKER_BUILDKIT=1 docker build --build-arg SOURCE_DATE_EPOCH=1730000000 -t $CI_REGISTRY/$IMAGE_LIBRARY/$IMAGE_NAME:$CI_COMMIT_TAG -f $DOCKERFILE target
+    - docker push $CI_REGISTRY/$IMAGE_LIBRARY/$IMAGE_NAME:$CI_COMMIT_TAG
+
+# 测试环境
+maven-build-manual:
+  stage: maven-build
+  when: manual
+  image: registry.mjoys.com/library/apache-maven:3.6.3
+  script:
+    - cd xxm-workshop-core
+    - mvn clean package -DskipTests=true
+    - cp -r config target/config
+    - cd target/ 
+    - java -Djarmode=layertools -jar ${JAR_NAME} extract
+    - du -sh ./*
+    - mkdir application-max-layer/BOOT-INF/lib -p
+    - find dependencies -type f -name "*xjl*" && find dependencies -type f -name "*xxm*"
+    - find dependencies -type f -name "*xjl-nlu*" | xargs -I {} mv {} application-max-layer/BOOT-INF/lib/
+    - find dependencies -type f -name "*xjl*" | xargs -I {} mv {} application/BOOT-INF/lib/
+    - find dependencies -type f -name "*xxm*" | xargs -I {} mv {} application/BOOT-INF/lib/
+    - find application -type f -name "*xjl*" && find application -type f -name "*xxm*" && find application-max-layer -type f
+
+  artifacts:
+      paths:
+        - $CI_PROJECT_DIR/xxm-workshop-core/target
+      expire_in: 1 day
+
+docker-build-manual:
+  stage: docker-build
+  image: registry.mjoys.com/library/docker:20.10.23
+  needs: ["maven-build-manual"]
+  before_script:
+    - docker login -u$CI_REGISTRY_USER -p$CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - ls -al xxm-workshop-core/target
+    - wget --header "PRIVATE-TOKEN:$GIT_TOKEN" -q -O $DOCKERFILE $DOCKERFILE_URL
+    - cat $DOCKERFILE
+    - DOCKER_BUILDKIT=1 docker build --build-arg SOURCE_DATE_EPOCH=1730000000 -t $CI_REGISTRY/$IMAGE_DEV_LIBRARY/$IMAGE_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHORT_SHA -f $DOCKERFILE target
+    - docker push $CI_REGISTRY/$IMAGE_DEV_LIBRARY/$IMAGE_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHORT_SHA
+
+
+deploy-manual-187-113:
+  stage: deploy
+  image: 
+    name: registry.mjoys.com/library/kubectl:1.26.1
+    entrypoint: [""]
+  when: manual
+  needs: ["docker-build-manual"]
+  script:
+    - echo $KUBE_CONFIG_191113 |base64 -d > kube_config
+    - kubectl --kubeconfig=./kube_config set image deployment/${IMAGE_NAME} ${IMAGE_NAME}=$CI_REGISTRY/$IMAGE_DEV_LIBRARY/$IMAGE_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHORT_SHA -n mjoys
+    - sleep 30 && kubectl --kubeconfig=./kube_config get pods -n mjoys | grep ${IMAGE_NAME}
+
