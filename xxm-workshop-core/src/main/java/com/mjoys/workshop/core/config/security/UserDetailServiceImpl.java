@@ -59,7 +59,7 @@ public class UserDetailServiceImpl implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String userName) throws UsernameNotFoundException {
         //1、通过mybatis-plus使用用户名查询用户信息
-        UserEntity userEntity = userService.getUserInfo(new UserDto().setName(userName));
+        UserEntity userEntity = userService.getUserInfo(new UserDto().setUser(userName));
 //        check_login_file_limit(userName);
         if (userEntity != null) {
             //2、通过user中的userId在user_role表中用户角色信息

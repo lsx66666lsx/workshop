@@ -12,16 +12,16 @@ CREATE TABLE `t_user`
     PRIMARY KEY (`id`) USING BTREE,
     UNIQUE INDEX `uniq_user` (`user` ASC) USING BTREE
 ) ENGINE = InnoDB
-  AUTO_INCREMENT = 4
+  AUTO_INCREMENT = 5
   CHARACTER SET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户表'
   ROW_FORMAT = Dynamic;
 
--- ----------------------------
--- Records of t_user
--- ----------------------------
 INSERT INTO `t_user` VALUES (1, 'admin', 'abcad7ce9377e7c631f202b1ea67f7a80559b323daa5351ab91c041636e5dad6', 'admin', '1234546', 1, '2025-07-11 18:20:27', '2025-07-11 18:20:27');
-INSERT INTO `t_user` VALUES (3, 'hzy', 'abcad7ce9377e7c631f202b1ea67f7a80559b323daa5351ab91c041636e5dad6', 'hzy', '123456', 1, '2025-07-11 18:20:47', '2025-07-11 18:20:47');
+INSERT INTO `t_user` VALUES (2, 'hzy', 'abcad7ce9377e7c631f202b1ea67f7a80559b323daa5351ab91c041636e5dad6', 'hzy', '123456', 1, '2025-07-11 18:20:47', '2025-07-11 18:20:47');
+INSERT INTO `t_user` VALUES (3, 'lsx', 'abcad7ce9377e7c631f202b1ea67f7a80559b323daa5351ab91c041636e5dad6', 'lsx', '123456', 1, '2025-07-11 18:20:47', '2025-07-11 18:20:47');
+INSERT INTO `t_user` VALUES (4, 'yjh', 'abcad7ce9377e7c631f202b1ea67f7a80559b323daa5351ab91c041636e5dad6', 'yjh', '123456', 1, '2025-07-11 18:20:47', '2025-07-11 18:20:47');
+
 
 
 DROP TABLE IF EXISTS `t_user_role`;
@@ -36,7 +36,7 @@ CREATE TABLE `t_user_role`
     PRIMARY KEY (`id`) USING BTREE,
     INDEX `t_user_role_userid_index` (`user_id` ASC) USING BTREE
 ) ENGINE = InnoDB
-  AUTO_INCREMENT = 3
+  AUTO_INCREMENT = 5
   CHARACTER SET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户角色关系表'
   ROW_FORMAT = Dynamic;
@@ -45,8 +45,9 @@ CREATE TABLE `t_user_role`
 -- Records of t_user_role
 -- ----------------------------
 INSERT INTO `t_user_role` VALUES (1, 1, 1, 1, '2025-07-13 21:53:43', '2025-07-13 21:53:43');
-INSERT INTO `t_user_role` VALUES (2, 3, 1, 1, '2025-07-13 21:53:43', '2025-07-13 21:53:43');
-
+INSERT INTO `t_user_role` VALUES (2, 2, 1, 1, '2025-07-13 21:53:43', '2025-07-13 21:53:43');
+INSERT INTO `t_user_role` VALUES (3, 3, 1, 1, '2025-07-13 21:53:43', '2025-07-13 21:53:43');
+INSERT INTO `t_user_role` VALUES (4, 4, 1, 1, '2025-07-13 21:53:43', '2025-07-13 21:53:43');
 
 
 DROP TABLE IF EXISTS `t_role`;
@@ -76,6 +77,8 @@ INSERT INTO `t_role` VALUES (4, '测试工程师', 'default_role_type', 1, '2025
 INSERT INTO `t_role` VALUES (5, '产品经理', 'default_role_type', 1, '2025-07-11 18:22:46', '2025-07-11 18:22:46');
 INSERT INTO `t_role` VALUES (6, '运营经理', 'default_role_type', 1, '2025-07-11 18:22:46', '2025-07-11 18:22:46');
 INSERT INTO `t_role` VALUES (7, 'AI优化师', 'default_role_type', 1, '2025-07-11 18:22:46', '2025-07-11 18:22:46');
+INSERT INTO `t_role` VALUES (8, '大区负责人', 'default_role_type', 1, '2025-07-11 18:22:46', '2025-07-11 18:22:46');
+
 
 DROP TABLE IF EXISTS `t_role_page_function`;
 CREATE TABLE `t_role_page_function`
@@ -124,7 +127,31 @@ VALUES
     (1, 24, 1),
     (1, 25, 1),
     (1, 26, 1),
-    (1, 27, 1);
+    (1, 27, 1),
+    (1,28,1),
+    (1,29,1),
+    (1,30,1),
+    (1,31,1),
+    (1,32,1),
+    (1,33,1),
+    (1,34,1),
+    (1,35,1),
+    (1,36,1),
+    (1,37,1),
+    (1,38,1),
+    (1,39,1),
+    (1,40,1),
+    (1,41,1),
+    (1,42,1),
+    (1,43,1),
+    (1,44,1),
+    (1,45,1),
+    (1,46,1),
+    (1,47,1),
+    (1,48,1),
+    (1,49,1),
+    (1,50,1);
+
 
 DROP TABLE IF EXISTS `t_page_function`;
 CREATE TABLE `t_page_function`
@@ -144,7 +171,7 @@ CREATE TABLE `t_page_function`
     `modified_time` datetime                                                       NULL DEFAULT CURRENT_TIMESTAMP COMMENT '修改时间',
     PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB
-  AUTO_INCREMENT = 28
+  AUTO_INCREMENT = 51
   CHARACTER SET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci COMMENT = '页面功能表'
   ROW_FORMAT = Dynamic;
@@ -179,11 +206,29 @@ INSERT INTO `t_page_function` VALUES (24, '更新发布版本的服务类型版�
 INSERT INTO `t_page_function` VALUES (25, '获取发布版本的各服务信息', 1, 22, '16,22,25', 1, 2, NULL, '/api/version/service/getVersionServiceInfo', 1, '获取发布版本的各服务信息', '2025-07-11 18:32:32', '2025-07-11 18:32:32');
 INSERT INTO `t_page_function` VALUES (26, '获取所有页面功能', 1, 2, '1,2,27', 1, 2, NULL, '/api/v1/pageFunction/getPageFunctions', 1, '获取所有页面功能', '2025-07-11 18:38:48', '2025-07-11 18:38:48');
 INSERT INTO `t_page_function` VALUES (27, '获取角色页面功能关系列表', 1, 2, '1,2,27', 1, 2, NULL, '/api/v1/rolePageFunction/getRolePageFunctions', 1, '获取角色页面功能关系列表', '2025-07-11 18:38:48', '2025-07-11 18:38:48');
-INSERT INTO `t_page_function` VALUES (28, '银行管理', 1, 0, '28', 0, 1, '/bank/manage', NULL, 1, '银行管理', NOW(),NOW());
-INSERT INTO `t_page_function` VALUES (29, '银行基本信息', 1, 0, '28,29', 1, 2,  '/bank/manage/info',NULL, 1, '银行基本信息页面', NOW(),NOW());
-INSERT INTO `t_page_function` VALUES (30, '联系人信息', 1, 0, '28,30',1, 2,  '/bank/manage/contact',NULL, 1, '联系人信息页面', NOW(),NOW());
-INSERT INTO `t_page_function` VALUES (31, '合同信息', 1, 0, '28,31', 1, 2,  '/bank/manage/contract',NULL, 1, '合同信息页面', NOW(),NOW());
-
+INSERT INTO `t_page_function` VALUES (28, '银行管理', 1, 0, '28', 0, 1, '/bank/manage', NULL, 1, '银行管理', '2025-07-28 19:20:42', '2025-07-28 19:20:42');
+INSERT INTO `t_page_function` VALUES (29, '银行基本信息', 1, 28, '28,29', 0, 1, '/bank/manage/info', '', 1, '银行基本信息页面', '2025-07-28 19:20:59', '2025-07-28 19:20:59');
+INSERT INTO `t_page_function` VALUES (30, '联系人信息', 1, 28, '28,30', 0, 1, '/bank/manage/contact', '', 1, '联系人信息页面', '2025-07-28 19:21:14', '2025-07-28 19:21:14');
+INSERT INTO `t_page_function` VALUES (31, '合同信息', 1, 28, '28,31', 0, 1, '/bank/manage/contract', '', 1, '合同信息页面', '2025-07-28 19:21:23', '2025-07-28 19:21:23');
+INSERT INTO `t_page_function` VALUES (32, '上传文件', 1, 29, '28,29,32', 1, 2, '', '/api/file/upload', 1, '上传文件', '2025-07-28 19:32:39', '2025-07-28 19:32:39');
+INSERT INTO `t_page_function` VALUES (33, '查询指定角色下的用户名称', 1, 2, '1,2,33', 1, 2, NULL, '/api/v1/role/getRoleUserList', 1, '查询指定角色下的用户名称', '2025-07-29 13:39:03', '2025-07-29 13:39:03');
+INSERT INTO `t_page_function` VALUES (34, '添加银行信息', 1, 29, '28,29,34', 1, 2, NULL, '/api/bank/manage/addBankInfo', 1, '添加银行信息', '2025-07-29 15:16:01', '2025-07-29 15:16:01');
+INSERT INTO `t_page_function` VALUES (35, '更新银行信息', 1, 29, '28,29,35', 1, 2, NULL, '/api/bank/manage/updateBankInfo', 1, '更新银行信息', '2025-07-29 18:42:19', '2025-07-29 18:42:19');
+INSERT INTO `t_page_function` VALUES (36, '查询某银行所有的文件', 1, 29, '28,29,36', 1, 2, NULL, '/api/file/getFileList', 1, '查询某银行所有的文件', '2025-07-29 19:17:25', '2025-07-29 19:17:25');
+INSERT INTO `t_page_function` VALUES (37, '删除文件信息', 1, 29, '28,29,37', 1, 2, NULL, '/api/file/del', 1, '删除文件信息', '2025-07-30 09:38:47', '2025-07-30 09:38:47');
+INSERT INTO `t_page_function` VALUES (38, '获取银行基本信息', 1, 29, '28,29,38', 1, 2, NULL, '/api/bank/manage/getBankBasicInfo', 1, '获取银行详情', '2025-07-30 10:24:26', '2025-07-30 10:24:26');
+INSERT INTO `t_page_function` VALUES (39, '下载文件', 1, 29, '28,29,39', 1, 2, NULL, '/api/file/download', 1, '下载文件', '2025-07-30 11:10:43', '2025-07-30 11:10:43');
+INSERT INTO `t_page_function` VALUES (40, '查询联系人列表', 1, 30, '28,30,40', 1, 2, NULL, '/api/contact/manage/getContactList', 1, '查询联系人列表', '2025-07-30 14:59:14', '2025-07-30 14:59:14');
+INSERT INTO `t_page_function` VALUES (41, '增加联系人信息', 1, 30, '28,30,41', 1, 2, NULL, '/api/contact/manage/addContactInfo', 1, '增加联系人信息', '2025-07-30 15:36:11', '2025-07-30 15:36:11');
+INSERT INTO `t_page_function` VALUES (42, '更新联系人信息', 1, 30, '28,30,42', 1, 2, NULL, '/api/contact/manage/updateContactInfo', 1, '更新联系人信息', '2025-07-30 15:53:28', '2025-07-30 15:53:28');
+INSERT INTO `t_page_function` VALUES (43, '删除联系人信息', 1, 30, '28,30,43', 1, 2, NULL, '/api/contact/manage/delContactInfo', 1, '删除联系人信息', '2025-07-30 15:54:02', '2025-07-30 15:54:02');
+INSERT INTO `t_page_function` VALUES (44, '设置默认联系人', 1, 30, '28,30,44', 1, 2, NULL, '/api/contact/manage/defaultContact', 1, '设置默认联系人', '2025-07-30 16:30:51', '2025-07-30 16:30:51');
+INSERT INTO `t_page_function` VALUES (45, '查询合同列表', 1, 31, '28,31,45', 1, 2, NULL, '/api/contract/manage/getContractList', 1, '查询合同列表', '2025-07-30 18:35:32', '2025-07-30 18:35:32');
+INSERT INTO `t_page_function` VALUES (46, '添加合同信息', 1, 31, '28,31,46', 1, 2, NULL, '/api/contract/manage/addContractInfo', 1, '添加合同信息', '2025-07-30 18:35:32', '2025-07-30 18:35:32');
+INSERT INTO `t_page_function` VALUES (47, '更新合同列表', 1, 31, '28,31,47', 1, 2, NULL, '/api/contract/manage/updateContractInfo', 1, '更新合同列表', '2025-07-30 19:13:50', '2025-07-30 19:13:50');
+INSERT INTO `t_page_function` VALUES (48, '删除合同信息', 1, 31, '28,31,48', 1, 2, NULL, '/api/contract/manage/delContractInfo', 1, '删除合同信息', '2025-07-30 19:49:11', '2025-07-30 19:49:11');
+INSERT INTO `t_page_function` VALUES (49, '查询银行详情列表', 1, 29, '28,29,49', 1, 2, NULL, '/api/bank/manage/getBankDetailList', 1, '查询银行信息', '2025-07-31 15:56:16', '2025-07-31 15:56:16');
+INSERT INTO `t_page_function` VALUES (50, '删除银行信息', 1, 29, '28,29,50', 1, 2, NULL, '/api/bank/manage/delBankInfo', 1, '删除银行信息', '2025-07-31 16:24:05', '2025-07-31 16:24:05');
 
 
 
@@ -208,15 +253,16 @@ CREATE TABLE `t_service_info`
 -- ----------------------------
 -- Records of t_service_info
 -- ----------------------------
-INSERT INTO `t_service_info` VALUES (1, 'V1.9.7.4.0', 'xxm-manage', 'manage的74版本', 'V1.9.7.4.0,V1.9.7.3.0,V1.9.7.6.0,V1.9.7.2.0,V1.9.7.4.1', 'hzy', '2025-07-08 19:31:39');
-INSERT INTO `t_service_info` VALUES (2, 'V1.9.7.4.0', 'xxm-report', '74版本的report', 'V1.9.7.4.0,V1.9.7.3.0,V1.9.7.6.0,V1.9.7.2.0,V1.9.7.4.1', 'hzy', '2025-07-09 10:41:03');
-INSERT INTO `t_service_info` VALUES (5, 'V1.9.7.4.0', 'xxm-vobot', '74版本的vobot4', 'V1.9.7.4.0,V1.9.7.3.0,V1.9.7.6.0,V1.9.7.2.0,V1.9.7.4.1', 'hzy', '2025-07-09 10:51:54');
-INSERT INTO `t_service_info` VALUES (6, 'V1.9.7.3.0', 'xxm-manage', 'manage73版本', NULL, 'hzy', '2025-07-11 09:37:51');
-INSERT INTO `t_service_info` VALUES (7, 'V1.9.7.5.0.shenzhen', 'xxm-manage', 'manage的shenzhen75版本', NULL, 'hzy', '2025-07-11 09:47:59');
-INSERT INTO `t_service_info` VALUES (8, 'V1.9.7.10.0', 'xxm-manage', 'manage的7.10版本', NULL, 'hzy', '2025-07-11 09:59:31');
-INSERT INTO `t_service_info` VALUES (9, 'V1.9.7.4.0', 'mercury', '74版本的mercury', 'V1.9.7.6.0,V1.9.7.2.0,V1.9.7.4.1', 'hzy', '2025-07-11 14:30:53');
-INSERT INTO `t_service_info` VALUES (10, 'V1.9.7.3.0', 'mercury', '74版本的mercury1', NULL, 'admin', '2025-07-14 09:36:09');
-INSERT INTO `t_service_info` VALUES (11, 'V1.9.7.2.0', 'mercury', '74版本的mercury2', NULL, 'admin', '2025-07-14 13:45:42');
+INSERT INTO `t_service_info` VALUES (1, 'V1.9.7.4.0', 'xjl-manage-f2e_v2', 'xjl-manage-f2e_v2的74版本', null, 'hzy', '2025-07-08 19:31:39');
+INSERT INTO `t_service_info` VALUES (2, 'V1.9.7.4.0', 'callout-mobile-fe', 'callout-mobile-fe的74版本', null, 'hzy', '2025-07-09 10:41:03');
+INSERT INTO `t_service_info` VALUES (3, 'V1.9.7.4.0', 'xxm-manage', 'xxm-manage的74版本', null, 'hzy', '2025-07-09 10:51:54');
+INSERT INTO `t_service_info` VALUES (4, 'V1.9.7.4.0', 'xxm-robot', 'xxm-robot的74版本', null, 'hzy', '2025-07-11 09:37:51');
+INSERT INTO `t_service_info` VALUES (5, 'V1.9.7.4.0', 'xxm-data-web', 'xxm-data-web的74版本', null, 'hzy', '2025-07-11 09:47:59');
+INSERT INTO `t_service_info` VALUES (6, 'V1.9.7.4.0', 'xxm-mercury', 'xxm-mercury的74版本', null, 'hzy', '2025-07-11 09:59:31');
+INSERT INTO `t_service_info` VALUES (7, 'V1.9.7.4.0', 'xxm-report', 'xxm-report的74版本', null, 'hzy', '2025-07-11 14:30:53');
+INSERT INTO `t_service_info` VALUES (8, 'V1.9.7.4.0', 'xxm-base-im', 'xxm-base-im的74版本', null, 'admin', '2025-07-14 09:36:09');
+INSERT INTO `t_service_info` VALUES (9, 'V1.9.7.4.0', 'xxm-sms', 'xxm-sms的74版本', null, 'admin', '2025-07-14 13:45:42');
+INSERT INTO `t_service_info` VALUES (9, 'V1.9.7.4.0', 'xxm-record-adapter', 'xxm-record-adapter的74版本', null, 'admin', '2025-07-14 13:45:42');
 
 
 DROP TABLE IF EXISTS `t_version_info`;
@@ -239,18 +285,7 @@ CREATE TABLE `t_version_info`
   COLLATE = utf8mb4_0900_ai_ci COMMENT = '版本管理表'
   ROW_FORMAT = DYNAMIC;
 
--- ----------------------------
--- Records of t_version_info
--- ----------------------------
-INSERT INTO `t_version_info` VALUES (4, 'V1.9.7.4.0', '74版本', 1, 'hzy', '2025-07-09 17:32:12', 'hzy', '2025-07-11 13:52:29', NULL);
-INSERT INTO `t_version_info` VALUES (5, 'V1.9.7.3.0', '73版本', 1, 'hzy', '2025-07-09 17:39:51', 'hzy', '2025-07-11 14:22:12', NULL);
-INSERT INTO `t_version_info` VALUES (6, 'V1.9.7.2.0', '72版本3', 1, 'hzy', '2025-07-09 18:03:10', 'hzy', '2025-07-11 16:34:44', '备注');
-INSERT INTO `t_version_info` VALUES (14, 'V1.9.7.1.0', '71版本3', 0, 'hzy', '2025-07-11 14:24:49', 'hzy', '2025-07-11 14:26:02', NULL);
-INSERT INTO `t_version_info` VALUES (15, 'V1.9.7.0.0', '70版本', 0, 'hzy', '2025-07-11 15:15:58', 'hzy', '2025-07-11 15:15:58', NULL);
-INSERT INTO `t_version_info` VALUES (16, 'V1.9.7.6.0', '76版本', 1, 'hzy', '2025-07-11 16:01:15', 'hzy', '2025-07-11 16:06:14', NULL);
-INSERT INTO `t_version_info` VALUES (17, 'V1.9.7.5.0', '75版本', 1, 'hzy', '2025-07-13 22:37:12', 'hzy', '2025-07-13 22:37:12', NULL);
-INSERT INTO `t_version_info` VALUES (18, 'V1.9.7.4.1', '74.1版本3', 1, 'admin', '2025-07-14 13:49:07', 'admin', '2025-07-15 10:36:08', '备注');
-INSERT INTO `t_version_info` VALUES (19, 'v1.9.7.4.1.sz.release', '深圳中行版本\n特殊定制版本', 0, 'admin', '2025-07-15 09:52:42', 'admin', '2025-07-15 09:53:18', NULL);
+
 
 DROP TABLE IF EXISTS `t_version_service`;
 CREATE TABLE `t_version_service`
@@ -269,27 +304,6 @@ CREATE TABLE `t_version_service`
   COLLATE = utf8mb4_0900_ai_ci COMMENT = '版本服务表'
   ROW_FORMAT = Dynamic;
 
--- ----------------------------
--- Records of t_version_service
--- ----------------------------
-INSERT INTO `t_version_service` VALUES (1, 4, 'V1.9.7.4.0', 'xxm-manage', 'hzy', '2025-07-09 17:32:13');
-INSERT INTO `t_version_service` VALUES (2, 4, 'V1.9.7.4.0', 'xxm-report', 'hzy', '2025-07-09 17:32:13');
-INSERT INTO `t_version_service` VALUES (3, 4, 'V1.9.7.4.0', 'xxm-vobot', 'hzy', '2025-07-09 17:32:13');
-INSERT INTO `t_version_service` VALUES (4, 5, 'V1.9.7.4.0', 'xxm-manage', 'hzy', '2025-07-09 17:39:52');
-INSERT INTO `t_version_service` VALUES (5, 5, 'V1.9.7.4.0', 'xxm-report', 'hzy', '2025-07-09 17:39:52');
-INSERT INTO `t_version_service` VALUES (6, 5, 'V1.9.7.4.0', 'xxm-vobot', 'hzy', '2025-07-09 17:39:52');
-INSERT INTO `t_version_service` VALUES (29, 16, 'V1.9.7.4.0', 'xxm-manage', 'hzy', '2025-07-11 16:06:14');
-INSERT INTO `t_version_service` VALUES (30, 16, 'V1.9.7.4.0', 'xxm-report', 'hzy', '2025-07-11 16:06:14');
-INSERT INTO `t_version_service` VALUES (31, 16, 'V1.9.7.4.0', 'xxm-vobot', 'hzy', '2025-07-11 16:06:14');
-INSERT INTO `t_version_service` VALUES (32, 16, 'V1.9.7.4.0', 'mercury', 'hzy', '2025-07-11 16:06:14');
-INSERT INTO `t_version_service` VALUES (37, 6, 'V1.9.7.4.0', 'xxm-manage', 'hzy', '2025-07-11 16:34:44');
-INSERT INTO `t_version_service` VALUES (38, 6, 'V1.9.7.4.0', 'xxm-report', 'hzy', '2025-07-11 16:34:44');
-INSERT INTO `t_version_service` VALUES (39, 6, 'V1.9.7.4.0', 'xxm-vobot', 'hzy', '2025-07-11 16:34:44');
-INSERT INTO `t_version_service` VALUES (40, 6, 'V1.9.7.4.0', 'mercury', 'hzy', '2025-07-11 16:34:44');
-INSERT INTO `t_version_service` VALUES (41, 18, 'V1.9.7.4.0', 'xxm-manage', 'hzy', '2025-07-15 10:36:08');
-INSERT INTO `t_version_service` VALUES (42, 18, 'V1.9.7.4.0', 'xxm-report', 'hzy', '2025-07-15 10:36:08');
-INSERT INTO `t_version_service` VALUES (43, 18, 'V1.9.7.4.0', 'xxm-vobot', 'hzy', '2025-07-15 10:36:08');
-INSERT INTO `t_version_service` VALUES (44, 18, 'V1.9.7.4.0', 'mercury', 'hzy', '2025-07-15 10:36:08');
 
 
 DROP TABLE IF EXISTS `t_bank_info`;
@@ -298,9 +312,9 @@ create table t_bank_info
     id                int PRIMARY KEY NOT NULL AUTO_INCREMENT COMMENT '主键ID',
     bank_number       varchar(128)    NOT NULL COMMENT '银行编号',
     bank_name         varchar(128)    NOT NULL COMMENT '银行名称',
-    area_director     varchar(64)     NOT NULL COMMENT '大区负责人',
-    operation_manager varchar(64)     NOT NULL COMMENT '运营经理',
-    comment           text            NOT NULL COMMENT '备注信息',
+    area_director_id  int NOT NULL COMMENT '大区负责人ID',
+    operation_manager_id int NOT NULL COMMENT '运营经理ID',
+    comment           text            COMMENT '备注信息',
     operation_status  tinyint         NOT NULL COMMENT
         '0-接入中、1-POC中、2-运营中、3-暂时失败、4-已失败、5-已失败待回款、6-复活中',
     release_version   varchar(128)    NOT NULL COMMENT '当前系统的发布版本',
@@ -322,8 +336,9 @@ create TABLE t_contact_info
     contact      varchar(64)     NOT NULL COMMENT '联系人',
     phone        varchar(32)     NOT NULL COMMENT '联系电话',
     address      TEXT            NOT NULL COMMENT '地址',
+    address_info TEXT            NOT NULL COMMENT '详细地址补充信息',
     status       tinyint         NOT NULL Default 1 COMMENT '状态 0-停用,1-普通联系人,2-默认联系人',
-    comment      TEXT                     Default NULL COMMENT '联系人说明',
+    comment      TEXT            Default NULL COMMENT '联系人说明',
     created_by   varchar(64)     NOT NULL COMMENT '创建人',
     created_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
 
@@ -366,10 +381,10 @@ create table t_file
 (
     id          int PRIMARY KEY NOT NULL AUTO_INCREMENT COMMENT '主键ID',
     bank_id     int             NOT NULL COMMENT '银行ID',
-    fileName    varchar(128)    NOT NULL COMMENT '文件名称',
-    filePath    varchar(256)    NOT NULL COMMENT '文件存储路径',
-    file_type   VARCHAR(64)     NOT NULL COMMENT '文件类型',
-    status      tinyint         NOT NULL Default 1 COMMENT '状态 0-未使用，1-使用',
+    file_name   varchar(128)    NOT NULL COMMENT '文件名称',
+    file_path   varchar(256)    NOT NULL COMMENT '文件存储路径',
+    file_type   varchar(64)     NOT NULL COMMENT '文件类型',
+    status      tinyint         NOT NULL DEFAULT '1' COMMENT '状态 0-未使用，1-使用',
     create_by   varchar(64)     NOT NULL COMMENT '创建人',
     create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
 ) ENGINE = InnoDB
