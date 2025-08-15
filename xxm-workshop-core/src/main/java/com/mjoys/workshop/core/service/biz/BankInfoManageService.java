@@ -73,6 +73,7 @@ public class BankInfoManageService {
     public Boolean updateBankInfo(BankInfoDto bankInfoDto, List<FileDto> fileDtoList, String userName) {
         boolean result = bankInfoService.updateById(bankInfoDto.toEntity());
         fileService.delByBankId(bankInfoDto.getId());
+        if (fileDtoList==null|| fileDtoList.isEmpty()) return result;
         for (FileDto fileDto : fileDtoList){
             String extension = fileDto.getFileName().substring(fileDto.getFileName().lastIndexOf("."));
             fileDto.setBankId(bankInfoDto.getId())
