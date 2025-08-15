@@ -27,23 +27,23 @@ DROP TABLE IF EXISTS `t_bank_info`;
 CREATE TABLE `t_bank_info`
 (
     `id`                   int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    `bank_number`          varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '银行编号',
-    `bank_name`            varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '银行名称',
+    `bank_number`          varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '银行编号',
+    `bank_name`            varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '银行名称',
     `area_director_id`     int                                                           NOT NULL COMMENT '大区负责人ID',
     `operation_manager_id` int                                                           NOT NULL COMMENT '运营经理ID',
-    `comment`              text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci         NULL COMMENT '备注信息',
+    `comment`              text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci         NULL COMMENT '备注信息',
     `operation_status`     tinyint                                                       NOT NULL COMMENT '0-接入中、1-POC中、2-运营中、3-暂时失败、4-已失败、5-已失败待回款、6-复活中',
-    `release_version`      varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '当前系统的发布版本',
+    `release_version`      varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '当前系统的发布版本',
     `use_status`           tinyint                                                       NOT NULL DEFAULT 1 COMMENT '0-已删除，1-正常使用',
-    `created_by`           varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '创建人',
+    `created_by`           varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '创建人',
     `created_time`         datetime                                                      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by`            varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '更新人',
+    `update_by`            varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '更新人',
     `modified_time`        datetime                                                      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
     PRIMARY KEY (`id`) USING BTREE,
     UNIQUE INDEX `uk_bank_number` (`bank_number` ASC) USING BTREE
 ) ENGINE = InnoDB
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '银行信息表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '银行信息表'
   ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -58,18 +58,18 @@ CREATE TABLE `t_contact_info`
 (
     `id`           int                                                          NOT NULL AUTO_INCREMENT COMMENT '主键ID',
     `bank_id`      int                                                          NOT NULL COMMENT '银行ID',
-    `contact`      varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '联系人',
-    `phone`        varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '联系电话',
-    `address`      text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci        NOT NULL COMMENT '地址',
-    `address_info` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci        NOT NULL COMMENT '详细地址补充信息',
+    `contact`      varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '联系人',
+    `phone`        varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '联系电话',
+    `address`      text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci        NOT NULL COMMENT '地址',
+    `address_info` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci        NOT NULL COMMENT '详细地址补充信息',
     `status`       tinyint                                                      NOT NULL DEFAULT 1 COMMENT '状态 0-停用,1-普通联系人,2-默认联系人',
-    `comment`      text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci        NULL COMMENT '联系人说明',
-    `created_by`   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '创建人',
+    `comment`      text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci        NULL COMMENT '联系人说明',
+    `created_by`   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '创建人',
     `created_time` datetime                                                     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '联系人管理表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '联系人管理表'
   ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -84,31 +84,31 @@ CREATE TABLE `t_contract_info`
 (
     `id`                   int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
     `bank_id`              int                                                           NOT NULL COMMENT '银行ID',
-    `contract_number`      varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '合同编号',
-    `contract_name`        varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '合同名称',
-    `contract_party`       varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '合同签约方',
+    `contract_number`      varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '合同编号',
+    `contract_name`        varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '合同名称',
+    `contract_party`       varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '合同签约方',
     `contract_sign_date`   date                                                          NOT NULL COMMENT '合同签约时间',
-    `settlement_mode`      varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '合同约定结算模式',
-    `amount_mode`          varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '合同预定金额模式',
+    `settlement_mode`      varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '合同约定结算模式',
+    `amount_mode`          varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '合同预定金额模式',
     `actual_amount`        decimal(18, 2)                                                NOT NULL COMMENT '实际合同金额',
     `sign_target`          decimal(18, 2)                                                NOT NULL COMMENT '签约目标',
     `is_archived`          tinyint(1)                                                    NOT NULL DEFAULT 0 COMMENT '合同纸质原件是否已归档（0-否，1-是）',
-    `settlement_frequency` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '结算频率',
-    `business_terms`       text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci         NOT NULL COMMENT '详细商务条款',
-    `warranty_info`        text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci         NOT NULL COMMENT '质保金情况',
+    `settlement_frequency` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '结算频率',
+    `business_terms`       text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci         NOT NULL COMMENT '详细商务条款',
+    `warranty_info`        text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci         NOT NULL COMMENT '质保金情况',
     `service_start_date`   date                                                          NOT NULL COMMENT '项目服务开始时间',
     `contract_start_date`  date                                                          NOT NULL COMMENT '合同开始时间',
     `contract_end_date`    date                                                          NOT NULL COMMENT '合同结束时间',
     `robot_count`          int                                                           NOT NULL COMMENT '机器人数量',
     `status`               tinyint                                                       NOT NULL DEFAULT 1 COMMENT '合同状态 0-停用，1-正常使用',
-    `created_by`           varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '创建人',
+    `created_by`           varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '创建人',
     `create_time`          datetime                                                      NULL     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `modified_time`        datetime                                                      NULL     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`id`) USING BTREE,
     UNIQUE INDEX `uk_contract_number` (`contract_number` ASC) USING BTREE
 ) ENGINE = InnoDB
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '合同信息表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '合同信息表'
   ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -123,16 +123,16 @@ CREATE TABLE `t_file`
 (
     `id`          int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
     `bank_id`     int                                                           NOT NULL COMMENT '银行ID',
-    `file_name`   varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '文件名称',
-    `file_path`   varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '文件存储路径',
-    `file_type`   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '文件类型',
+    `file_name`   varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件名称',
+    `file_path`   varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件存储路径',
+    `file_type`   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '文件类型',
     `status`      tinyint                                                       NOT NULL DEFAULT 1 COMMENT '状态 0-未使用，1-使用',
-    `create_by`   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '创建人',
+    `create_by`   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '创建人',
     `create_time` datetime                                                      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '文件管理表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '文件管理表'
   ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -146,23 +146,23 @@ DROP TABLE IF EXISTS `t_page_function`;
 CREATE TABLE `t_page_function`
 (
     `id`            int                                                            NOT NULL AUTO_INCREMENT COMMENT '主键',
-    `name`          varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci   NOT NULL COMMENT '名称',
+    `name`          varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci   NOT NULL COMMENT '名称',
     `app_id`        int                                                            NULL DEFAULT 1 COMMENT '应用id',
     `parent_id`     int                                                            NOT NULL COMMENT '父级ID',
-    `id_path`       varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'ID路径（父节点-子节点id）',
+    `id_path`       varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'ID路径（父节点-子节点id）',
     `is_leaf`       tinyint                                                        NOT NULL COMMENT '是否叶子节点(0否 1 是)',
     `type`          tinyint                                                        NOT NULL COMMENT '类型(1页面 2 功能)',
-    `url`           varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '地址位置(页面：访问路径，功能：存放的位置)',
-    `api_pattern`   text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci          NULL COMMENT '接口过滤pattern，多个回车分割-点击页面时，发送的请求',
+    `url`           varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '地址位置(页面：访问路径，功能：存放的位置)',
+    `api_pattern`   text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci          NULL COMMENT '接口过滤pattern，多个回车分割-点击页面时，发送的请求',
     `status`        tinyint                                                        NOT NULL COMMENT '状态（-1 已删除 0 停用 1启用）',
-    `comments`      varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '说明',
+    `comments`      varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '说明',
     `created_time`  datetime                                                       NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `modified_time` datetime                                                       NULL DEFAULT CURRENT_TIMESTAMP COMMENT '修改时间',
     PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB
   AUTO_INCREMENT = 51
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '页面功能表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '页面功能表'
   ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -327,8 +327,8 @@ DROP TABLE IF EXISTS `t_role`;
 CREATE TABLE `t_role`
 (
     `id`            int                                                          NOT NULL AUTO_INCREMENT COMMENT '主键',
-    `role_name`     varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '名称',
-    `code`          varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '编码',
+    `role_name`     varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '名称',
+    `code`          varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '编码',
     `status`        tinyint                                                      NOT NULL COMMENT '状态（-1 已删除 0 停用 1启用）',
     `created_time`  datetime                                                     NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `modified_time` datetime                                                     NULL DEFAULT CURRENT_TIMESTAMP COMMENT '修改时间',
@@ -337,7 +337,7 @@ CREATE TABLE `t_role`
 ) ENGINE = InnoDB
   AUTO_INCREMENT = 9
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '角色表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '角色表'
   ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -376,7 +376,7 @@ CREATE TABLE `t_role_page_function`
 ) ENGINE = InnoDB
   AUTO_INCREMENT = 78
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '角色页面功能关系表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '角色页面功能关系表'
   ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -490,18 +490,18 @@ DROP TABLE IF EXISTS `t_service_info`;
 CREATE TABLE `t_service_info`
 (
     `id`                  int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    `service_version`     varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '服务版本',
-    `service_type`        varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '服务类型',
-    `service_description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci         NOT NULL COMMENT '服务说明',
-    `reference_version`   text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci         NULL COMMENT '引用版本',
-    `created_by`          varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '创建人',
+    `service_version`     varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '服务版本',
+    `service_type`        varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '服务类型',
+    `service_description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci         NOT NULL COMMENT '服务说明',
+    `reference_version`   text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci         NULL COMMENT '引用版本',
+    `created_by`          varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '创建人',
     `created_time`        datetime                                                      NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (`id`) USING BTREE,
     UNIQUE INDEX `uniq_service_version_type` (`service_version` ASC, `service_type` ASC) USING BTREE
 ) ENGINE = InnoDB
   AUTO_INCREMENT = 12
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '服务信息表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '服务信息表'
   ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -535,10 +535,10 @@ DROP TABLE IF EXISTS `t_user`;
 CREATE TABLE `t_user`
 (
     `id`            int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    `user`          varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '登录账号',
-    `password`      varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '密码',
-    `name`          varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '用户名称',
-    `phone`         varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '电话号码',
+    `user`          varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '登录账号',
+    `password`      varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '密码',
+    `name`          varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户名称',
+    `phone`         varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '电话号码',
     `status`        tinyint                                                       NOT NULL COMMENT '状态 -1 已删除 0 停用 1  正常',
     `created_time`  datetime                                                      NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `modified_time` datetime                                                      NULL DEFAULT CURRENT_TIMESTAMP COMMENT '修改时间',
@@ -547,7 +547,7 @@ CREATE TABLE `t_user`
 ) ENGINE = InnoDB
   AUTO_INCREMENT = 5
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '用户表'
   ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -583,7 +583,7 @@ CREATE TABLE `t_user_role`
 ) ENGINE = InnoDB
   AUTO_INCREMENT = 5
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户角色关系表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '用户角色关系表'
   ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -605,20 +605,20 @@ DROP TABLE IF EXISTS `t_version_info`;
 CREATE TABLE `t_version_info`
 (
     `id`              int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    `release_version` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '发布版本',
-    `version_info`    text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci         NOT NULL COMMENT '版本信息',
+    `release_version` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '发布版本',
+    `version_info`    text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci         NOT NULL COMMENT '版本信息',
     `status`          tinyint                                                       NOT NULL DEFAULT 0 COMMENT '0:开发服务打包，1：已发版',
-    `created_by`      varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '创建人',
+    `created_by`      varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '创建人',
     `created_time`    datetime                                                      NULL     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by`       varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '更新人',
+    `update_by`       varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '更新人',
     `modified_time`   datetime                                                      NULL     DEFAULT CURRENT_TIMESTAMP COMMENT '修改时间',
-    `comment`         text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci         NULL COMMENT '备注',
+    `comment`         text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci         NULL COMMENT '备注',
     PRIMARY KEY (`id`) USING BTREE,
     UNIQUE INDEX `uniq_release_version` (`release_version` ASC) USING BTREE
 ) ENGINE = InnoDB
   AUTO_INCREMENT = 20
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '版本管理表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '版本管理表'
   ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -633,16 +633,16 @@ CREATE TABLE `t_version_service`
 (
     `id`                 int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
     `release_version_id` int                                                           NOT NULL COMMENT '发布版本ID',
-    `service_version`    varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '服务版本',
-    `service_type`       varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '服务类型',
-    `created_by`         varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci  NOT NULL COMMENT '创建人',
+    `service_version`    varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '服务版本',
+    `service_type`       varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '服务类型',
+    `created_by`         varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '创建人',
     `created_time`       datetime                                                      NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (`id`) USING BTREE,
     INDEX `idx_release_version` (`release_version_id` ASC) USING BTREE
 ) ENGINE = InnoDB
   AUTO_INCREMENT = 45
   CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '版本服务表'
+  COLLATE = utf8mb4_unicode_ci COMMENT = '版本服务表'
   ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
