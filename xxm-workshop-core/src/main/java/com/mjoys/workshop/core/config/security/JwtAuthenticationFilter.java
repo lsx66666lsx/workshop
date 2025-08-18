@@ -46,7 +46,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         //1、从请求头获取token信息和用户名称
         String token = request.getHeader("Authorization");
-        if (!StringUtils.isBlank( token)&&StringUtils.equals(requestURI, "/api/v1/auth/token")){
+        if (!StringUtils.isBlank( token)&&!StringUtils.equals(requestURI, "/api/v1/auth/login")){
             //防止服务重启登录
             String username = jwtUtil.getUsernameFromToken(token);
             if(!StringUtils.isBlank(username)){
