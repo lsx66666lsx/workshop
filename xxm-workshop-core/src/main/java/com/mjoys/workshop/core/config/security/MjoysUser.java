@@ -71,37 +71,4 @@ public class MjoysUser extends User {
         // 空值处理
         this.functionIdList = functionIdList;
     }
-
-
-    /*public List<Integer> getRoles() {
-        return roles;
-    }
-
-    public void setRoles(List<Integer> roles) {
-        this.roles = roles;
-    }
-
-
-    public Integer getRoleCode() {
-        return roleCode;
-    }
-
-    public void setRoleCode(Integer roleCode) {
-        this.roleCode = roleCode;
-    }
-
-    public Set<String> getApiPattern() {
-        return apiPattern;
-    }
-
-    public void setApiPattern(Set<String> apiPattern) {
-        this.apiPattern = apiPattern;
-    }
-    public void setFunctionIdList(List<Integer> functionIdList) {
-        this.functionIdList = functionIdList;
-    }
-
-    public List<Integer> getFunctionIdList() {
-        return functionIdList;
-    }*/
 }
