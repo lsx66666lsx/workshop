@@ -1,2 +1,2 @@
-org.springframework.boot.env.EnvironmentPostProcessor=\
-com.mjoys.workshop.core.config.mysql.DataSourceOverrideEnvProcessor
+#org.springframework.boot.env.EnvironmentPostProcessor=\
+#com.mjoys.workshop.core.config.mysql.DataSourceOverrideEnvProcessor

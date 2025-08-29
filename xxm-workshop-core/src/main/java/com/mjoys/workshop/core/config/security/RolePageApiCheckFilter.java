@@ -1,16 +1,10 @@
 package com.mjoys.workshop.core.config.security;
 
-import com.alibaba.fastjson.JSON;
-import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
-import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.service.db.IPageFunctionService;
-import com.mjoys.workshop.core.service.db.Impl.PageFunctionServiceImpl;
 import com.mjoys.workshop.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 
