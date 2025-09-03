@@ -49,6 +49,12 @@ minio_jar_bucket: 'jarstorage'
 # 临时jar包存储路径
 minio_temp_jar_path: '/temJar'
 
+Harbor:
+  url: https://registry.mjoys.com
+  username: admin
+  password: Xxm@135246
+  projectName: dev
+  repositoryName: xxm-workshop
 mybatis-plus:
   mapper-locations: classpath*:mapper/*Mapper.xml
   global-config:
