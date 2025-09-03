@@ -33,9 +33,9 @@ public class ServiceManageController {
     public MessageBeanT addServiceInfo(@RequestBody ServiceDto serviceDto,
                                        @AuthenticationPrincipal MjoysUser mjoysUser) {
         //1、判断参数是否为空
-        if(StringUtils.isAnyBlank(serviceDto.getServiceVersion(),serviceDto.getServiceType(),serviceDto.getServiceDescription())){
-            log.error("服务版本、服务类型、服务描述不能为空");
-            return MessageBeanT.fail("服务版本、服务类型、服务描述不能为空");
+        if(StringUtils.isAnyBlank(serviceDto.getServiceVersion(),serviceDto.getServiceType(),serviceDto.getServiceDescription())||serviceDto.getIsDbChanged()==null){
+            log.error("参数不能为空");
+            return MessageBeanT.fail("参数不能为空");
         }
         //2、判断服务版本、服务类型是否存在，保证数据的唯一性
         ServiceVo serviceInfo = serviceManageService.getServiceInfo(serviceDto);

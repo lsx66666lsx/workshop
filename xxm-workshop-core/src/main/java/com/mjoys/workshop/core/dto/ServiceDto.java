@@ -41,6 +41,8 @@ public class ServiceDto extends  PageInfo {
      */
     private String referenceVersion;
 
+    private Integer isDbChanged;
+
     /**
      * 创建人
      */

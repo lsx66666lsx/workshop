@@ -48,6 +48,9 @@ public class ServiceEntity {
     @TableField(value = "reference_version")
     private String referenceVersion;
 
+    @TableField(value = "is_dbchanged")
+    private Integer isDbChanged;
+
     /**
      * 创建人
      */

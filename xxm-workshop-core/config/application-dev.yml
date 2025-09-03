@@ -3,8 +3,7 @@ spring:
   datasource:
     url: jdbc:mysql://192.168.187.113:3306/xxm_workshop?allowMultiQueries=true&useLocalSessionState=true&useOldAliasMetadataBehavior=true&useSSL=false&useTimezone=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
     username: root
-    password: mghF9f7b/CCNHsgKVP+byCjalB4a9GjB/uLJVwAV1ph3YSdotK16mNFL9h3fKgqcWB7U+jPiLdovX2/dpSI+fw==
-    decryptKey: MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAJqcWa2UoM4SGaZR4Nhqf2Ni2H67JAxMM0fGehHwLpoPVnNjokvakACoXeIvcsXiZhSkJUEvRBoIdZEA3AZMNm8CAwEAAQ==
+    password: Mjoys@123
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
     initialSize: 5

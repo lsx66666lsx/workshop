@@ -39,6 +39,9 @@ public class ServiceVo {
      */
     private String referenceVersion;
 
+
+    private Integer isDbChanged;
+
     /**
      * 创建人
      */
