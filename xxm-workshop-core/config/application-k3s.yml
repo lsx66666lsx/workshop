@@ -52,7 +52,7 @@ minio_jar_bucket: 'jarstorage'
 minio_temp_jar_path: '/temJar'
 
 Harbor:
-  url: https://registry.mjoys.com/account/sign-in
+  url: https://registry.mjoys.com
   username: admin
   password: Xxm@135246
   projectName: dev
