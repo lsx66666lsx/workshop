@@ -66,7 +66,9 @@ public class ServiceManageController {
     public MessageBeanT updateServiceInfo(@RequestBody ServiceDto serviceDto,
                                           @AuthenticationPrincipal MjoysUser mjoysUser) {
         //1、判断参数是否为空
-        if(StringUtils.isAnyBlank(serviceDto.getServiceVersion(),serviceDto.getServiceType(),serviceDto.getServiceDescription())||serviceDto.getId()==null){
+        if(StringUtils.isAnyBlank(serviceDto.getServiceVersion(),serviceDto.getServiceType(),serviceDto.getServiceDescription())
+                ||serviceDto.getId()==null
+                ||serviceDto.getIsDbChanged()==null){
             log.error("服务版本、服务类型、服务描述、Id不能为空");
             return MessageBeanT.fail("服务版本、服务类型、服务描述、Id不能为空");
         }
