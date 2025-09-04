@@ -21,9 +21,11 @@ CREATE TABLE IF NOT EXISTS xxm_workshop.t_path_variable
 INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
 VALUES ( '保存环境变量', 1, 22, '16,22,51', 1, 2, NULL, '/api/variable/manage/updateVariable', 1, '保存环境变量',NOW(), NOW()),
        ( '获取某发布版本的环境变量', 1, 22, '16,22,52', 1, 2, NULL, '/api/variable/manage/getVariableList', 1, '获取某发布版本的环境变量',NOW(), NOW()),
-       ( '获取已发版的版本信息', 1, 16, '10,16,53', 1, 2, NULL, '/api/release/manage/getReleaseVersionInfo', 1, '获取已发版的版本信息',NOW(), NOW());
+       ( '获取已发版的版本信息', 1, 16, '10,16,53', 1, 2, NULL, '/api/release/manage/getReleaseVersionInfo', 1, '获取已发版的版本信息',NOW(), NOW()),
+       ( '动态从harbor仓库获取tags名称', 1, 22, '10,11,54', 1, 2, NULL, '/api/Harbor/getTags', 1, '动态从harbor仓库获取tags名称',NOW(), NOW());
 
 INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
 VALUES(1,51,1,NOW(),NOW()),
       (1,52,1,NOW(),NOW()),
-      (1,52,1,NOW(),NOW());
+      (1,53,1,NOW(),NOW()),
+      (1,54,1,NOW(),NOW());

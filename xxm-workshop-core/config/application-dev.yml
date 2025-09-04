@@ -59,3 +59,8 @@ mybatis-plus:
   mapper-locations: classpath*:mapper/*Mapper.xml
   global-config:
     banner: false
+
+harbor:
+  baseUrl: https://registry.mjoys.com
+  username: admin
+  password: Xxm@135246
