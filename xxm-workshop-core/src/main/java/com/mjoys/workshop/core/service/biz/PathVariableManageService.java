@@ -20,10 +20,8 @@ public class PathVariableManageService {
     @Transactional
     public Boolean updateVariable(PathVariableRequest request) {
         Integer releaseVersionId = request.getReleaseVersionId();
-        List<PathVariableEntity> pathVariableEntityList = request.getPathVariableList().stream()
+        List<PathVariableEntity> listSave = request.getPathVariableList().stream()
                 .map(pathVariableDto -> pathVariableDto.toEntity())
-                .collect(Collectors.toList());
-        List<PathVariableEntity> listSave = pathVariableEntityList.stream()
                 .map(pathVariableEntity -> pathVariableEntity.setReleaseVersionId(releaseVersionId))
                 .collect(Collectors.toList());
         List<PathVariableEntity> list = pathVariableService.getVariableListByReleaseVersionId(releaseVersionId);

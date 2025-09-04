@@ -71,7 +71,5 @@ public class RolePageApiCheckFilter implements Filter {
         api_patterns.add("/api/v1/auth/logout");
         api_patterns.add("/api/v1/auth/token");
         api_patterns.add("/v1/auth/login");
-        api_patterns.add("/api/file/getFileInfo");
-        api_patterns.add("/api/harbor/getHarborImageTags");
     }
 }

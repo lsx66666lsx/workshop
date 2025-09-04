@@ -22,15 +22,18 @@ public class PathVariableServiceImpl extends ServiceImpl<PathVariableMapper, Pat
     @Override
     public List<PathVariableEntity> getVariableListByReleaseVersionId(Integer releaseVersionId) {
         QueryWrapper<PathVariableEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("releaseVersionId", releaseVersionId);
+        queryWrapper.eq("release_version_id", releaseVersionId);
         List<PathVariableEntity> list = list(queryWrapper);
+        if (list == null){
+            return Collections.emptyList();
+        }
         return list;
     }
 
     @Override
     public void removeByReleaseVersionId(Integer releaseVersionId) {
         QueryWrapper<PathVariableEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("releaseVersionId", releaseVersionId);
+        queryWrapper.eq("release_version_id", releaseVersionId);
         remove(queryWrapper);
     }
 
