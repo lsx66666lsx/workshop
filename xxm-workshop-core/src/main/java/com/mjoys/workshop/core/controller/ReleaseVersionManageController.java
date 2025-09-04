@@ -32,8 +32,14 @@ public class ReleaseVersionManageController {
         List<String> versionList = releaseVersionManageService.getReleaseVersion();
         return MessageBeanT.success(versionList);
     }
+
+    @GetMapping("/getReleaseVersionInfo")
+    public MessageBeanT getReleaseVersionInfo() {
+        List<ReleaseVersionVo> vo = releaseVersionManageService.getReleaseVersionInfo();
+        return MessageBeanT.success(vo);
+    }
     /**
-     * 获取版本信息
+     * 获取单个版本信息
      */
     @GetMapping("/getReleaseInfo")
     public MessageBeanT getReleaseInfo(@RequestParam("id") Integer id) {

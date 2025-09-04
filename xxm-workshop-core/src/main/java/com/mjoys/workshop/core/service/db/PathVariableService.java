@@ -15,4 +15,5 @@ public interface PathVariableService extends IService<PathVariableEntity> {
     List<PathVariableEntity> getVariableListByReleaseVersionId(Integer releaseVersionId);
 
     void removeByReleaseVersionId(Integer releaseVersionId);
+
 }

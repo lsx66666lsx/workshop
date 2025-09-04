@@ -26,4 +26,6 @@ public interface IReleaseVersionService extends IService<ReleaseVersionEntity> {
 
     List<String> getReleaseVersion();
 
+    List<ReleaseVersionEntity> getReleaseVersionInfo();
+
 }

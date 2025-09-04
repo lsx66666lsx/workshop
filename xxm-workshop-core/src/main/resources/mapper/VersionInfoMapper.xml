@@ -15,6 +15,9 @@
             <if test="entity.versionInfo != null and entity.versionInfo != ''">
                 AND version_info LIKE CONCAT('%', #{entity.versionInfo}, '%')
             </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
         </where>
     </select>
     <select id="getReleaseInfoByVersion" resultType="com.mjoys.workshop.core.entity.ReleaseVersionEntity">

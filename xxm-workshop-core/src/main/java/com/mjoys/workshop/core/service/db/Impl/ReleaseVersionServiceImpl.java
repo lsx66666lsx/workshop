@@ -1,5 +1,6 @@
 package com.mjoys.workshop.core.service.db.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -14,6 +15,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -66,6 +68,13 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
     @Override
     public List<String> getReleaseVersion() {
         return versionInfoMapper.getReleaseVersion(BusinessConstants.ReleaseInfo.RELEASED);
+    }
+
+    @Override
+    public List<ReleaseVersionEntity> getReleaseVersionInfo() {
+        QueryWrapper<ReleaseVersionEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("status", BusinessConstants.ReleaseInfo.RELEASED);
+        return list(queryWrapper);
     }
 
 }

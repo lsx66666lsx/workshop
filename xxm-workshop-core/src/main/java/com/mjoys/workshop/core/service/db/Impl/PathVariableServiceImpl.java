@@ -33,6 +33,7 @@ public class PathVariableServiceImpl extends ServiceImpl<PathVariableMapper, Pat
         queryWrapper.eq("releaseVersionId", releaseVersionId);
         remove(queryWrapper);
     }
+
 }
 
 

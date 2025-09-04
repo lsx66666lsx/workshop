@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.workshop.core.vo.PathVariableVo;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -60,4 +61,15 @@ public class PathVariableEntity {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
+
+    public PathVariableVo toVo() {
+        PathVariableVo vo = new PathVariableVo();
+        vo.setId(this.id);
+        vo.setReleaseVersionId(this.releaseVersionId);
+        vo.setField(this.field);
+        vo.setValue(this.value);
+        vo.setCreateTime(this.createTime);
+        vo.setUpdateTime(this.updateTime);
+        return vo;
+    }
 }
