@@ -6,7 +6,7 @@ import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.dto.ServiceDto;
 import com.mjoys.workshop.core.dto.VersionServiceDto;
-import com.mjoys.workshop.core.dto.VersionServiceRequest;
+import com.mjoys.workshop.core.dto.request.VersionServiceRequest;
 import com.mjoys.workshop.core.entity.ReleaseVersionEntity;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.mjoys.workshop.core.mapper.VersionInfoMapper;

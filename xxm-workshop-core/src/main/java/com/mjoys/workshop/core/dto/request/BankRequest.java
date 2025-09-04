@@ -1,5 +1,7 @@
-package com.mjoys.workshop.core.dto;
+package com.mjoys.workshop.core.dto.request;
 
+import com.mjoys.workshop.core.dto.BankInfoDto;
+import com.mjoys.workshop.core.dto.FileDto;
 import lombok.Data;
 
 import java.util.List;

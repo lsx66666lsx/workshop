@@ -4,7 +4,7 @@ import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.BankInfoDto;
-import com.mjoys.workshop.core.dto.BankRequest;
+import com.mjoys.workshop.core.dto.request.BankRequest;
 import com.mjoys.workshop.core.service.biz.BankInfoManageService;
 import com.mjoys.workshop.core.vo.BankDetailVo;
 import com.mjoys.workshop.core.vo.BankInfoVo;
