@@ -15,8 +15,8 @@
             <if test="entity.versionInfo != null and entity.versionInfo != ''">
                 AND version_info LIKE CONCAT('%', #{entity.versionInfo}, '%')
             </if>
-            <if test="status != null">
-                AND status = #{status}
+            <if test="entity.status != null">
+                AND status = #{entity.status}
             </if>
         </where>
     </select>
