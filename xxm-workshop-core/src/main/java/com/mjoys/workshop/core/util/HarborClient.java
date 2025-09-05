@@ -19,11 +19,11 @@ public class HarborClient {
     private  RestTemplate restTemplate;
     @Autowired
     private  ObjectMapper objectMapper;
-    @Value("${harbor.baseUrl}")
+    @Value("${Harbor.url}")
     private String baseUrl;
-    @Value("${harbor.username}")
+    @Value("${Harbor.username}")
     private String username;
-    @Value("${harbor.password}")
+    @Value("${Harbor.password}")
     private String password;
     private  String authHeader;
 
