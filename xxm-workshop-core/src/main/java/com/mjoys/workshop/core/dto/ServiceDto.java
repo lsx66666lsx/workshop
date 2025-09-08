@@ -62,6 +62,7 @@ public class ServiceDto extends  PageInfo {
                 .setServiceType(this.serviceType)
                 .setServiceDescription(this.serviceDescription)
                 .setReferenceVersion(this.referenceVersion)
+                .setIsDbChanged(this.isDbChanged)
                 .setCreatedBy(this.createdBy)
                 .setCreatedTime(this.createdTime);
     }
