@@ -4,6 +4,7 @@ import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.ServiceDto;
 import com.mjoys.workshop.core.service.biz.ServiceManageService;
+import com.mjoys.workshop.core.util.HarborClient;
 import com.mjoys.workshop.core.vo.ServiceVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -12,7 +13,9 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
@@ -21,6 +24,8 @@ public class ServiceManageController {
     @Resource
     private ServiceManageService serviceManageService;
 
+    @Resource
+    private HarborClient harborClient;
 
     @PostMapping("/getServiceList")
     public MessageBeanT getServiceList(@RequestBody ServiceDto serviceDto,
@@ -54,9 +59,18 @@ public class ServiceManageController {
      * @return
      */
     @GetMapping("/getServiceType")
-    public MessageBeanT getServiceType() {
-        List<String> serviceTypeList =serviceManageService.getServiceType();
-        return MessageBeanT.success(serviceTypeList);
+    public MessageBeanT getServiceType(@RequestParam(value = "projectName",defaultValue = "release") String projectName,
+                                       @RequestParam(value = "pageSize",defaultValue = "100")   Integer pageSize,
+                                       @RequestParam(value = "page",defaultValue = "1")        Integer page) {
+        List<Map<String, String>> serviceType =
+                harborClient.getServiceType(projectName, pageSize, page);
+        List<String> name = serviceType.stream().map(service -> service.get("name"))
+                .filter(Objects::nonNull)  // 过滤掉null值
+                .map(ServiceName -> {
+                    String[] parts = ServiceName.split("/");
+                    return parts.length >= 2 ? parts[1] : parts[0];
+                }).collect(Collectors.toList());
+        return MessageBeanT.success(name);
     }
 
     /**

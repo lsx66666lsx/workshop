@@ -39,9 +39,7 @@ public class ServiceManageService {
                 .setServiceType(serviceDto.getServiceType()));
     }
 
-    public List<String> getServiceType() {
-        return serviceInfoService.getServiceType();
-    }
+
 
     public ServiceVo getServiceById(Integer id) {
         ServiceEntity serviceEntity=serviceInfoService.getById(id);

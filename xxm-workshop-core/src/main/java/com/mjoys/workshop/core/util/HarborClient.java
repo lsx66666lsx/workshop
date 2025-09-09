@@ -60,4 +60,18 @@ public class HarborClient {
             throw new RuntimeException("解析响应失败", e);
         }
     }
+    //获取所有的服务类型
+    public List<Map<String, String>> getServiceType(String projectName,Integer page_size,Integer page) {
+        String url = String.format("%s/api/v2.0/projects/%s/repositories?with_tag=true&with_scan_overview=true&with_label=false&page_size=%s&page=%s",
+                baseUrl, projectName,page_size, page);
+        HttpEntity<String> entity = new HttpEntity<>(createHeaders());
+        ResponseEntity<String> response = restTemplate.exchange(
+                url, HttpMethod.GET, entity, String.class);
+        try {
+            return objectMapper.readValue(response.getBody(),
+                    new TypeReference<List<Map<String, String>>>(){});
+        } catch (Exception e) {
+            throw new RuntimeException("解析响应失败", e);
+        }
+    }
 }

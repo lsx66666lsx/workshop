@@ -68,15 +68,7 @@ public class ServiceInfoServiceImpl extends ServiceImpl<ServiceInfoMapper, Servi
         this.save(entity);
         return entity.toVo();
     }
-    /**
-     * 获取所有的服务类型
-     * @return
-     */
-    @Override
-    public List<String> getServiceType() {
-        List<String> list = serviceInfoMapper.getServiceType();
-        return list;
-    }
+
 
     @Override
     public ServiceVo ServiceVo(ServiceEntity entity) {

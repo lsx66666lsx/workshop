@@ -22,7 +22,6 @@ public interface IServiceInfoService extends IService<ServiceEntity> {
 
     ServiceVo addServiceInfo(ServiceEntity entity);
 
-    List<String> getServiceType();
 
     ServiceVo ServiceVo(ServiceEntity entity);
 

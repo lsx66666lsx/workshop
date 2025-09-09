@@ -17,7 +17,6 @@ public interface ServiceInfoMapper extends BaseMapper<ServiceEntity> {
 
     ServiceEntity getServiceInfo(@Param("serviceEntity")ServiceEntity entity);
 
-    List<String> getServiceType();
 
     Boolean batchUpdateServiceInfo(@Param("releaseVersion") String releaseVersion,
                                    @Param("list") List<VersionServiceEntity> versionServiceEntityList);

@@ -35,10 +35,7 @@
             </if>
         </where>
     </select>
-    <select id="getServiceType" resultType="java.lang.String">
-        select distinct service_type
-        from t_service_info
-    </select>
+
     <update id="batchUpdateServiceInfo">
         <foreach collection="list" item="item" separator=";">
         update t_service_info
