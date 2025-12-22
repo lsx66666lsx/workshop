@@ -59,3 +59,10 @@ VALUES(1,55,1,NOW(),NOW()),
       (1,65,1,NOW(),NOW()),
       (1,66,1,NOW(),NOW()),
       (1,67,1,NOW(),NOW());
+
+
+INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+VALUES ( '获取银行id和名称列表', 1, 28, '28,68', 1, 2, NULL, '/api/bank/manage/getBankIdAndNameList', 1, '获取银行id和名称列表',NOW(), NOW());
+
+INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
+VALUES(1,68,1,NOW(),NOW());
