@@ -232,17 +232,17 @@ INSERT INTO `t_page_function`
 VALUES (21, '获取版本信息', 1, 16, '10,16,21', 1, 2, NULL, '/api/release/manage/getReleaseInfo', 1, '获取版本信息',
         '2025-07-11 18:24:40', '2025-07-11 18:24:40');
 INSERT INTO `t_page_function`
-VALUES (22, '发布版本详情', 1, 22, '16,22', 0, 1, '/api/release/manage/getServiceList', NULL, 1, '发布版本详情',
+VALUES (22, '发布版本详情', 1, 22, '10,16,22', 0, 1, '/api/release/manage/getServiceList', NULL, 1, '发布版本详情',
         '2025-07-11 18:24:40', '2025-07-11 18:24:40');
 INSERT INTO `t_page_function`
-VALUES (23, '查询每个服务类型的所有版本', 1, 22, '16,22,23', 1, 2, NULL, '/api/version/service/getServiceList', 1,
+VALUES (23, '查询每个服务类型的所有版本', 1, 22, '10,16,22,23', 1, 2, NULL, '/api/version/service/getServiceList', 1,
         '查询每个服务类型的所有版本', '2025-07-11 18:32:32', '2025-07-11 18:32:32');
 INSERT INTO `t_page_function`
-VALUES (24, '更新发布版本的服务类型版本', 1, 22, '16,22,24', 1, 2, NULL,
+VALUES (24, '更新发布版本的服务类型版本', 1, 22, '10,16,22,24', 1, 2, NULL,
         '/api/version/service/updateServiceTypeVersion', 1, '更新发布版本的服务类型版本', '2025-07-11 18:32:32',
         '2025-07-11 18:32:32');
 INSERT INTO `t_page_function`
-VALUES (25, '获取发布版本的各服务信息', 1, 22, '16,22,25', 1, 2, NULL, '/api/version/service/getVersionServiceInfo', 1,
+VALUES (25, '获取发布版本的各服务信息', 1, 22, '10,16,22,25', 1, 2, NULL, '/api/version/service/getVersionServiceInfo', 1,
         '获取发布版本的各服务信息', '2025-07-11 18:32:32', '2025-07-11 18:32:32');
 INSERT INTO `t_page_function`
 VALUES (26, '获取所有页面功能', 1, 2, '1,2,27', 1, 2, NULL, '/api/v1/pageFunction/getPageFunctions', 1,
