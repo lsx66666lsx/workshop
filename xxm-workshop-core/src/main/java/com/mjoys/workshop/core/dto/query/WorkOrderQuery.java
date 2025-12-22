@@ -5,6 +5,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
+import java.util.List;
+
 @EqualsAndHashCode(callSuper = true)
 @Data
 @Accessors(chain = true)
@@ -16,7 +18,7 @@ public class WorkOrderQuery extends PageQuery {
     //工单类型：1-首次部署, 2-版本升级, 3-场景制作
     private Integer type;
     //工单状态
-    private Integer status;
+    private List<Integer> status;
     //负责人名称
     private String director;
 }

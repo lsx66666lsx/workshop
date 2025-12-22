@@ -476,7 +476,7 @@ public class WorkOrderManageService {
                 )
                 .eq(pageQuery.getBankId() != null, WorkOrder::getBankId, pageQuery.getBankId())
                 .eq(pageQuery.getType() != null, WorkOrder::getType, pageQuery.getType())
-                .eq(pageQuery.getStatus() != null,WorkOrder::getStatus, pageQuery.getStatus())
+                .in(pageQuery.getStatus() != null,WorkOrder::getStatus, pageQuery.getStatus())
                 .eq(StringUtil.isNotBlank(pageQuery.getDirector()), WorkOrder::getDirector, pageQuery.getDirector())
                 .page(pageQuery.toMpPage("update_time", false));
         List<WorkOrder> records = page.getRecords();
