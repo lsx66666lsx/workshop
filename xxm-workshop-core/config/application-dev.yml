@@ -23,20 +23,36 @@ spring:
     poolPreparedStatements: true
     maxPoolPreparedStatementPerConnectionSize: 40
     connectionProperties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=1500
-    #Redis
+
+  #Redis
   redis:
-    mode: standalone
     host: 192.168.187.113
     port: 6379
-    password: mghF9f7b/CCNHsgKVP+byCjalB4a9GjB/uLJVwAV1ph3YSdotK16mNFL9h3fKgqcWB7U+jPiLdovX2/dpSI+fw==
-    decrypt:
-      key: MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAJqcWa2UoM4SGaZR4Nhqf2Ni2H67JAxMM0fGehHwLpoPVnNjokvakACoXeIvcsXiZhSkJUEvRBoIdZEA3AZMNm8CAwEAAQ==
+    password: Mjoys@123
+    redisson:
+      mode: standalone
     lettuce:
       pool:
         max-active: 10
         max-wait: -1
         max-idle: 5
         min-idle: 1
+
+#    #Redis
+#  redis:
+#    mode: standalone
+#    host: 192.168.187.113
+#    port: 6379
+#    password: mghF9f7b/CCNHsgKVP+byCjalB4a9GjB/uLJVwAV1ph3YSdotK16mNFL9h3fKgqcWB7U+jPiLdovX2/dpSI+fw==
+#    decrypt:
+#      key: MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAJqcWa2UoM4SGaZR4Nhqf2Ni2H67JAxMM0fGehHwLpoPVnNjokvakACoXeIvcsXiZhSkJUEvRBoIdZEA3AZMNm8CAwEAAQ==
+#    lettuce:
+#      pool:
+#        max-active: 10
+#        max-wait: -1
+#        max-idle: 5
+#        min-idle: 1
+
 # minio
 use_minio: true
 minio_url: 'http://192.168.191.63:9000/'
@@ -60,3 +76,6 @@ mybatis-plus:
   mapper-locations: classpath*:mapper/*Mapper.xml
   global-config:
     banner: false
+logging:
+  level:
+    com.mjoys: debug

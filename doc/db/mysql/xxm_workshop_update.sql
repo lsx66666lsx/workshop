@@ -29,3 +29,33 @@ VALUES(1,51,1,NOW(),NOW()),
       (1,52,1,NOW(),NOW()),
       (1,53,1,NOW(),NOW()),
       (1,54,1,NOW(),NOW());
+
+INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+VALUES( '工单管理', 1, 28, '28,55', 0, 1, '/workOrderManage', NULL, 1, '工单管理',NOW(), NOW()),
+      ( '创建工单', 1, 55, '28,55,56', 1, 2, NULL, '/api/workOrderManage/addWorkOrder', 1, '创建工单',NOW(), NOW()),
+      ( '编辑工单', 1, 55, '28,55,57', 1, 2, NULL, '/api/workOrderManage/updateWorkOrder', 1, '编辑工单',NOW(), NOW()),
+      ( '分页查询工单信息', 1, 55, '28,55,58', 1, 2, NULL, '/api/workOrderManage/getWorkOrderList', 1, '分页查询工单信息',NOW(), NOW()),
+      ( '查询工单详情信息', 1, 55, '28,55,59', 1, 2, NULL, 'getWorkOrderDetail/{id}', 1, '查询工单详情信息',NOW(), NOW()),
+      ( '查询工单其他信息（语音资源、线路资源、设备资源）', 1, 55, '28,55,60', 1, 2, NULL, '/api/workOrderManage/getWorkOrderOtherInfo/{workOrderid}', 1, '查询工单其他信息（语音资源、线路资源、设备资源）',NOW(), NOW()),
+      ( '上传附件（普通附件、沙箱环境部署安装包、生产环境部署安装包、清单文件）', 1, 55, '28,55,61', 1, 2, NULL, '/api/workOrderManage/uploadAttachment', 1, '上传附件（普通附件、沙箱环境部署安装包、生产环境部署安装包、清单文件）',NOW(), NOW()),
+      ( '填写工单备注', 1, 55, '28,55,62', 1, 2, NULL, '/api/workOrderManage/addRemark', 1, '填写工单备注',NOW(), NOW()),
+      ( '分页查询工单动态', 1, 55, '28,55,63', 1, 2, NULL, '/api/workOrderManage/getWorkOrderDynamic', 1, '分页查询工单动态',NOW(), NOW()),
+      ( '下载附件', 1, 55, '28,55,64', 1, 2, NULL, '/api/workOrderManage/downloadAttachment', 1, '下载附件',NOW(), NOW()),
+      ( '沙箱环境/生产环境验收', 1, 55, '28,55,65', 1, 2, NULL, '/api/workOrderManage/accept', 1, '沙箱环境/生产环境验收',NOW(), NOW()),
+      ( '审批/提交审批/沙箱环境部署完成/生产环境部署完成', 1, 55, '28,55,66', 1, 2, NULL, '/api/workOrderManage/updateStatus', 1, '审批/提交审批/沙箱环境部署完成/生产环境部署完成',NOW(), NOW()),
+      ( '取消工单', 1, 55, '28,55,67', 1, 2, NULL, '/api/workOrderManage/cancel', 1, '取消工单',NOW(), NOW());
+
+INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
+VALUES(1,55,1,NOW(),NOW()),
+      (1,56,1,NOW(),NOW()),
+      (1,57,1,NOW(),NOW()),
+      (1,58,1,NOW(),NOW()),
+      (1,59,1,NOW(),NOW()),
+      (1,60,1,NOW(),NOW()),
+      (1,61,1,NOW(),NOW()),
+      (1,62,1,NOW(),NOW()),
+      (1,63,1,NOW(),NOW()),
+      (1,64,1,NOW(),NOW()),
+      (1,65,1,NOW(),NOW()),
+      (1,66,1,NOW(),NOW()),
+      (1,67,1,NOW(),NOW());

@@ -1,10 +1,13 @@
 package com.mjoys.workshop.core.service.biz;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.core.dto.UserDto;
 import com.mjoys.workshop.core.entity.UserEntity;
 import com.mjoys.workshop.core.service.db.IRoleService;
 import com.mjoys.workshop.core.service.db.IUserRoleService;
 import com.mjoys.workshop.core.service.db.IUserService;
+import com.mjoys.workshop.core.vo.OrderUserVO;
 import com.mjoys.workshop.core.vo.UserVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -13,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -34,6 +38,14 @@ public class UserManageService {
             return Collections.emptyList();
         }
         return userList;
+    }
+
+    public List<OrderUserVO> getUserIdAndNameList(){
+        List<UserEntity> userList = userService.getBaseMapper().selectList(new QueryWrapper<UserEntity>().eq("status", BusinessConstants.UserStatus.ENABLED).select("id","name"));
+        if (userList.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return userList.stream().map(user -> new OrderUserVO().setUserId(user.getId()).setUsername(user.getName())).collect(Collectors.toList());
     }
 
     /**

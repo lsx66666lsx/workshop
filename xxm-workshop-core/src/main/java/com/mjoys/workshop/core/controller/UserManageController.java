@@ -5,6 +5,7 @@ import com.mjoys.workshop.common.enums.CodeEnum;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.UserDto;
 import com.mjoys.workshop.core.service.biz.UserManageService;
+import com.mjoys.workshop.core.vo.OrderUserVO;
 import com.mjoys.workshop.core.vo.UserVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -87,5 +88,13 @@ public class UserManageController {
         userManageService.delUserInfo(id);
         log.info("用户：{} 删除用户：{} ", mjoysUser.getUsername(),uservo.getUser());
         return MessageBeanT.success();
+    }
+
+    /**
+     * 查询用户id/名称集合
+     */
+    @GetMapping("/getUserIdAndName")
+    public MessageBeanT getUserIdAndName(){
+        return MessageBeanT.success(userManageService.getUserIdAndNameList());
     }
 }

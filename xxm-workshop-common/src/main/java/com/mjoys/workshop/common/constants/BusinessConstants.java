@@ -1,5 +1,10 @@
 package com.mjoys.workshop.common.constants;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
 public class BusinessConstants {
     public static class UserStatus {
 
@@ -104,5 +109,55 @@ public class BusinessConstants {
     public static class login {
         public static String check_login_limit_attempt_redis_pre = "check_login_limit_attempt_";
         public static String check_login_limit_time_redis_pre = "check_login_limit_time_";
+    }
+    public static class WorkOrder {
+        public static final String WORK_ORDER_NUMBER_PRE = "TASK";
+        //工单状态:-1-已取消,0-审批未通过,1-待审批,2-待沙箱环境部署, 3-待沙箱环境验收,  4-待生产环境部署, 5-待生产环境验收, 6-已完成
+        public static final Integer ORDER_CANCELED = -1;
+        public static final Integer ORDER_APPROVAL_REJECTED = 0;
+        public static final Integer ORDER_WAIT_APPROVAL = 1;
+        public static final Integer ORDER_SANDBOX_DEPLOY = 2;
+        public static final Integer ORDER_SANDBOX_ACCEPT = 3;
+        public static final Integer ORDER_PRODUCT_DEPLOY = 4;
+        public static final Integer ORDER_PRODUCT_ACCEPT = 5;
+        public static final Integer ORDER_COMPLETED = 6;
+
+    }
+    public static class WorkOrderAttachment{
+
+        //附件类型：1-上传附件，2-沙箱环境部署安装包，3-生产环境部署安装包，4-清单文件
+        public static final Integer ATTACHMENT_TYPE_UPLOAD = 1;
+        public static final Integer ATTACHMENT_TYPE_SANDBOX_DEPLOY = 2;
+        public static final Integer ATTACHMENT_TYPE_PRODUCT_DEPLOY = 3;
+        public static final Integer ATTACHMENT_TYPE_LIST = 4;
+        //附件状态：0-未使用，1-使用中
+        public static final Integer ATTACHMENT_STATUS_NOT_USE = 0;
+        public static final Integer ATTACHMENT_STATUS_USE = 1;
+    }
+    public static class Accept{
+        //验收类型：1-沙箱环境，2-生产环境
+        public static final Integer ACCEPT_TYPE_SANDBOX = 1;
+        public static final Integer ACCEPT_TYPE_PRODUCT = 2;
+        //验收项结果：1-通过，0-不通过，-1-不涉及
+        public static final Integer ACCEPT_RESULT_PASS = 1;
+        public static final Integer ACCEPT_RESULT_NOT_PASS = 0;
+        public static final Integer ACCEPT_RESULT_NOT_INVOLVED = -1;
+    }
+    public static class WorkOrderManagerStatus {
+        // 定义需要返回 bankManager 的状态集合
+        public static final Set<Integer> BANK_MANAGER_STATUSES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+                WorkOrder.ORDER_CANCELED,
+                WorkOrder.ORDER_SANDBOX_ACCEPT,
+                WorkOrder.ORDER_PRODUCT_ACCEPT,
+                WorkOrder.ORDER_COMPLETED
+        )));
+
+        // 定义需要返回 engineer 的状态集合
+        public static final Set<Integer> ENGINEER_STATUSES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+                WorkOrder.ORDER_APPROVAL_REJECTED,
+                WorkOrder.ORDER_WAIT_APPROVAL,
+                WorkOrder.ORDER_SANDBOX_DEPLOY,
+                WorkOrder.ORDER_PRODUCT_DEPLOY
+        )));
     }
 }

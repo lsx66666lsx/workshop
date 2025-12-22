@@ -6,15 +6,13 @@ import com.mjoys.workshop.core.dto.BankInfoDto;
 import com.mjoys.workshop.core.dto.FileDto;
 import com.mjoys.workshop.core.entity.*;
 import com.mjoys.workshop.core.service.db.*;
-import com.mjoys.workshop.core.vo.BankDetailVo;
-import com.mjoys.workshop.core.vo.BankInfoVo;
-import com.mjoys.workshop.core.vo.BankResponse;
-import com.mjoys.workshop.core.vo.FileVo;
+import com.mjoys.workshop.core.vo.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -115,5 +113,13 @@ public class BankInfoManageService {
     public Long getBankCount(BankInfoDto bankInfoDto) {
 
         return bankInfoService.getBankCount(bankInfoDto);
+    }
+
+    public List<OrderBankVO> getBankIdAndNameList() {
+        List<BankInfoEntity> bankList = bankInfoService.getBaseMapper().selectList(new QueryWrapper<BankInfoEntity>().select("id", "bank_name"));
+        if(bankList == null){
+            return Collections.emptyList();
+        }
+        return bankList.stream().map(bank -> new OrderBankVO().setBankId(bank.getId()).setBankName(bank.getBankName())).collect(Collectors.toList());
     }
 }

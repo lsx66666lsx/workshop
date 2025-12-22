@@ -71,5 +71,19 @@ public class RolePageApiCheckFilter implements Filter {
         api_patterns.add("/api/v1/auth/logout");
         api_patterns.add("/api/v1/auth/token");
         api_patterns.add("/v1/auth/login");
+//        api_patterns.add("/workOrderManage/addWorkOrder");
+//        api_patterns.add("/workOrderManage/getWorkOrderOtherInfo/{id}");
+//        api_patterns.add("/workOrderManage/getWorkOrderDetail/{id}");
+//        api_patterns.add("/workOrderManage/addRemark");
+//        api_patterns.add("/workOrderManage/getWorkOrderDynamic");
+//        api_patterns.add("/workOrderManage/uploadAttachment");
+//        api_patterns.add("/workOrderManage/downloadAttachment");
+//        api_patterns.add("/workOrderManage/updateWorkOrder");
+//        api_patterns.add("/workOrderManage/accept");
+//        api_patterns.add("/workOrderManage/updateStatus");
+//        api_patterns.add("/v1/user/getUserIdAndName");
+//        api_patterns.add("/bank/manage/getBankIdAndNameList");
+//        api_patterns.add("/workOrderManage/getWorkOrderList");
+//        api_patterns.add("/workOrderManage/cancel");
     }
 }

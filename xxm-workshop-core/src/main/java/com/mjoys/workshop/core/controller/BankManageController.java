@@ -32,6 +32,14 @@ public class BankManageController {
         return MessageBeanT.successWithCount(vos,count);
     }
     /**
+     * 获取银行id和名称列表
+     */
+    @GetMapping("/getBankIdAndNameList")
+    public MessageBeanT getBankIdAndNameList() {
+        return MessageBeanT.success(bankInfoManageService.getBankIdAndNameList());
+    }
+
+    /**
      * 添加银行信息以及对应的多个文件信息（因为没有确认时，数据库中没有存储对应文件的信息，所以可以有定时任务去扫描清除文件）
      * @param bankRequest
      * @param mjoysUser

@@ -650,3 +650,154 @@ CREATE TABLE `t_version_service`
 -- ----------------------------
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+DROP TABLE IF EXISTS `t_accept_form`;
+CREATE TABLE `t_accept_form`
+(
+    id             int auto_increment comment '主键ID'
+    primary key,
+    work_order_id  int                                not null comment '关联的工单ID',
+    accept_type    tinyint                            not null comment '验收类型：1-沙箱环境验收，2-生产环境验收',
+    acceptor       varchar(64)                        null comment '验收人',
+    overall_remark text                               null comment '整体备注',
+    overall_result tinyint                            not null comment '整体验收结果：1-通过，0-不通过',
+    created_time   datetime default CURRENT_TIMESTAMP null comment '创建时间',
+    updated_time   datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间'
+) ENGINE = InnoDB
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci COMMENT '生产环境验收单'
+  ROW_FORMAT = DYNAMIC;
+
+DROP TABLE IF EXISTS `t_accept_item`;
+CREATE TABLE `t_accept_item`
+(
+    id             int auto_increment comment '主键ID'
+    primary key,
+    accept_form_id int          not null comment '关联的验收单ID',
+    item_index     int          not null comment '验收项序号 (1-16)',
+    item_result    tinyint      not null comment '单项结果: 1=通过, 0=不通过, -1=不涉及',
+    item_remark    varchar(255) null comment '单项备注',
+    INDEX `idx_accept_form_id` (`accept_form_id` ASC) USING BTREE
+) ENGINE = InnoDB
+  CHARACTER SET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci COMMENT '验收项明细表'
+  ROW_FORMAT = DYNAMIC;
+
+
+DROP TABLE IF EXISTS `t_work_order`;
+CREATE TABLE `t_work_order`
+(
+    id                 int auto_increment comment 'ID，主键'
+    primary key,
+    order_number       char(16)                           not null comment '工单编号',
+    type               tinyint                            not null comment '工单类型：1-首次部署, 2-版本升级, 3-场景制作',
+    bank_id            int                                not null comment '银行ID',
+    status             tinyint                            not null comment '工单状态:-1-已取消,0-审批未通过,1-待审批,2-待沙箱环境部署, 3-待沙箱环境验收,  4-待生产环境部署, 5-待生产环境验收, 6-已完成',
+    creator            varchar(64)                        null comment '创建人',
+    create_time        datetime default CURRENT_TIMESTAMP null comment '创建时间',
+    updater            varchar(64)                        null comment '更新人',
+    update_time        datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
+    engineer           varchar(64)                        not null comment '摸象工程人员',
+    bank_contact       varchar(64)                        not null comment '行方技术对接人',
+    bank_contact_phone varchar(32)                        not null comment '行方技术对接人手机号',
+    deploy_address     varchar(256)                       not null comment '部署实施地址',
+    deploy_time        date                               not null comment '部署实施日期',
+    test_scene         varchar(64)                        not null comment '测试场景',
+    attachment_id      int                                null comment '账号清单文件id',
+    remark             text                               null comment '工单备注',
+    director           varchar(64)                        not null comment '工单负责人',
+    bank_manager       varchar(64)                        not null comment '银行运营经理',
+    UNIQUE INDEX `idx_order_number` (`order_number` ASC) USING BTREE,
+    INDEX `idx_status` (`status` ASC) USING BTREE
+)   ENGINE = InnoDB
+    CHARACTER SET = utf8mb4
+    COLLATE = utf8mb4_unicode_ci COMMENT '工单基本信息表'
+    ROW_FORMAT = DYNAMIC;
+
+DROP TABLE IF EXISTS `t_work_order_attachment`;
+CREATE TABLE `t_work_order_attachment`
+(
+    id              int auto_increment comment '主键ID'
+    primary key,
+    work_order_id   int                                not null comment '工单ID,为0则表示是临时清单文件',
+    attachment_type tinyint                            not null comment '附件类型：1-上传附件，2-沙箱环境部署安装包，3-生产环境部署安装包，4-清单文件',
+    file_name       varchar(255)                       not null comment '文件名',
+    file_path       varchar(255)                       not null comment '文件存储路径',
+    create_time     datetime default CURRENT_TIMESTAMP null comment '创建时间',
+    status          tinyint  default 0                 not null comment '状态：0-未使用，1-使用中',
+    update_time     datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
+    INDEX `idx_work_order_id` (`work_order_id` ASC) USING BTREE
+)   ENGINE = InnoDB
+    CHARACTER SET = utf8mb4
+    COLLATE = utf8mb4_unicode_ci COMMENT '工单附件表'
+    ROW_FORMAT = DYNAMIC;
+
+DROP TABLE IF EXISTS `t_work_order_dynamic`;
+CREATE TABLE `t_work_order_dynamic`
+(
+    id            int auto_increment comment '主键'
+    primary key,
+    work_order_id int                                not null comment '工单ID',
+    operate_time  datetime default CURRENT_TIMESTAMP null comment '操作时间',
+    attachment_id int                                null comment '上传附件的id',
+    operate_info  varchar(255)                       null comment '操作信息',
+    INDEX `idx_work_order_id` (`work_order_id` ASC) USING BTREE
+)   ENGINE = InnoDB
+    CHARACTER SET = utf8mb4
+    COLLATE = utf8mb4_unicode_ci COMMENT '工单状态记录表'
+    ROW_FORMAT = DYNAMIC;
+
+DROP TABLE IF EXISTS `t_work_order_line_resource`;
+CREATE TABLE `t_work_order_line_resource`
+(
+    id             int auto_increment comment '主键'
+    primary key,
+    work_order_id  int          not null comment '关联的工单ID',
+    display_number varchar(32)  null comment '外显号码',
+    line_type      varchar(32)  not null comment '线路类型',
+    concurrency    int          not null comment '线路并发数',
+    remark         varchar(255) null comment '备注信息',
+    INDEX `idx_work_order_id` (`work_order_id` ASC) USING BTREE
+)   ENGINE = InnoDB
+    CHARACTER SET = utf8mb4
+    COLLATE = utf8mb4_unicode_ci COMMENT '线路资源表'
+    ROW_FORMAT = DYNAMIC;
+
+DROP TABLE IF EXISTS `t_work_order_server_device`;
+CREATE TABLE `t_work_order_server_device`
+(
+    id            int auto_increment comment '主键'
+    primary key,
+    work_order_id int          not null comment '关联的工单ID',
+    device_name   varchar(128) not null comment '设备名称',
+    ip_address    varchar(128)  not null comment 'IP地址',
+    purpose       varchar(128) null comment '设备用途',
+    cpu           varchar(128) not null comment 'CPU',
+    gpu           varchar(128) null comment 'GPU',
+    memory        varchar(128)  not null comment '内存',
+    disk          varchar(100) not null comment '硬盘',
+    username      varchar(64)  null comment '用户名',
+    password      varchar(64) null comment '密码',
+    login_method  varchar(32)  null comment '登录方式',
+    remark        varchar(255) null comment '备注信息',
+    INDEX `idx_work_order_id` (`work_order_id` ASC) USING BTREE
+)   ENGINE = InnoDB
+    CHARACTER SET = utf8mb4
+    COLLATE = utf8mb4_unicode_ci COMMENT '服务器设备表'
+    ROW_FORMAT = DYNAMIC;
+
+DROP TABLE IF EXISTS `t_work_order_voice_resource`;
+CREATE TABLE `t_work_order_voice_resource`
+(
+    id              int auto_increment comment '主键ID'
+    primary key,
+    work_order_id   int     not null comment '关联的工单ID',
+    asr_vendor      tinyint not null comment 'ASR厂商：1-思必驰, 2-科大讯飞, 3-摸象',
+    asr_concurrency int     not null comment 'ASR并发数',
+    tts_vendor      tinyint not null comment 'TTS厂商：1-思必驰, 2-科大讯飞, 3-摸象',
+    tts_concurrency int     not null comment 'TTS并发数',
+    INDEX `idx_work_order_id` (`work_order_id` ASC) USING BTREE
+)   ENGINE = InnoDB
+    CHARACTER SET = utf8mb4
+    COLLATE = utf8mb4_unicode_ci COMMENT '语音资源表'
+    ROW_FORMAT = DYNAMIC;
