@@ -85,5 +85,6 @@ public class RolePageApiCheckFilter implements Filter {
 //        api_patterns.add("/bank/manage/getBankIdAndNameList");
 //        api_patterns.add("/workOrderManage/getWorkOrderList");
 //        api_patterns.add("/workOrderManage/cancel");
+//        api_patterns.add("/v1/user/getUserIdAndName");
     }
 }
