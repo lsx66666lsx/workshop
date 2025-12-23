@@ -85,11 +85,7 @@ public class WorkOrderManageService {
 
             //设置清单文件状态为使用中
             if(workOrderDTO.getAttachmentId() != null){
-                boolean updated = attachmentService.updateById(new WorkOrderAttachment().setId(workOrderDTO.getAttachmentId()).setWorkOrderId(workOrderId).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
-                if(!updated){
-                    log.error("工单清单附件状态设置异常: {}", workOrderDTO.getAttachmentId());
-                    throw new RuntimeException("工单清单附件状态设置异常");
-                }
+                attachmentService.updateById(new WorkOrderAttachment().setId(workOrderDTO.getAttachmentId()).setWorkOrderId(workOrderId).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
             }
 
             dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
@@ -284,9 +280,7 @@ public class WorkOrderManageService {
         attachment.setAttachmentType(fileType);
         attachment.setStatus(Objects.equals(fileType, BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_LIST) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_NOT_USE : BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE);
         attachmentService.save(attachment);
-        if(workOrderId != null){
-            dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setAttachmentId(attachment.getId()).setOperateInfo(username + "上传了" +WorkOrderEnum.AttachmentType.getByCode(fileType).getDesc() + "：" + fileName));
-        }
+        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId != null ? workOrderId : 0).setAttachmentId(attachment.getId()).setOperateInfo(username + "上传了" +WorkOrderEnum.AttachmentType.getByCode(fileType).getDesc() + "：" + fileName));
         return attachment.getId();
     }
 
