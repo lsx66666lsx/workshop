@@ -284,7 +284,9 @@ public class WorkOrderManageService {
         attachment.setAttachmentType(fileType);
         attachment.setStatus(Objects.equals(fileType, BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_LIST) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_NOT_USE : BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE);
         attachmentService.save(attachment);
-        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setAttachmentId(attachment.getId()).setOperateInfo(username + "上传了" +WorkOrderEnum.AttachmentType.getByCode(fileType).getDesc() + "：" + fileName));
+        if(workOrderId != null){
+            dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setAttachmentId(attachment.getId()).setOperateInfo(username + "上传了" +WorkOrderEnum.AttachmentType.getByCode(fileType).getDesc() + "：" + fileName));
+        }
         return attachment.getId();
     }
 
