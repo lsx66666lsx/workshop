@@ -91,16 +91,16 @@ public class WorkOrderController {
     /**
      * 查询工单详细信息
      */
-    @GetMapping("/getWorkOrderDetail/{id}")
-    public MessageBeanT getWorkOrderDetail(@PathVariable("id") Integer id){
+    @GetMapping("/getWorkOrderDetail")
+    public MessageBeanT getWorkOrderDetail(Integer id){
         return MessageBeanT.success(workOrderManageService.getWorkOrderDetail(id));
     }
 
     /**
      * 查询工单其他信息（语音资源、线路资源、设备资源）
      */
-    @GetMapping("/getWorkOrderOtherInfo/{id}")
-    public MessageBeanT getWorkOrderOtherInfo(@PathVariable("id") Integer id){
+    @GetMapping("/getWorkOrderOtherInfo")
+    public MessageBeanT getWorkOrderOtherInfo(Integer id){
         return MessageBeanT.success(workOrderManageService.getWorkOrderOtherInfo(id));
     }
 
