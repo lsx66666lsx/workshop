@@ -1,7 +1,9 @@
 package com.mjoys.workshop.core.vo;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @Data
 @Accessors(chain = true)
@@ -23,10 +25,14 @@ public class WorkOrderVO {
     //工单创建人
     private String creator;
     //工单创建时间
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private String createTime;
     //工单更新人
     private String updater;
     //工单更新时间
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private String updateTime;
     //工单备注
     private String remark;

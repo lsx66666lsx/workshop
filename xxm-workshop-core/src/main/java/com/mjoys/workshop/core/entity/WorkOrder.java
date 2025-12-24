@@ -125,8 +125,8 @@ public class WorkOrder implements Serializable {
      * 部署实施时间
      */
     @TableField("deploy_time")
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDateTime deployTime;
 
 

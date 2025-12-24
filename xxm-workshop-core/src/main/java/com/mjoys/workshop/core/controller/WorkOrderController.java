@@ -21,6 +21,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -62,7 +63,7 @@ public class WorkOrderController {
      */
     @PostMapping("/addWorkOrder")
     public MessageBeanT addWorkOrder(@Valid @RequestBody OrderRequest orderRequest, @AuthenticationPrincipal MjoysUser user){
-        boolean success = workOrderManageService.addWorkOrder(orderRequest, "user.getUsername()");
+        boolean success = workOrderManageService.addWorkOrder(orderRequest, user.getUsername());
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
     /**
@@ -73,7 +74,7 @@ public class WorkOrderController {
      */
     @PostMapping("/updateWorkOrder")
     public MessageBeanT updateWorkOrder(@Valid @RequestBody OrderRequest orderRequest, @AuthenticationPrincipal MjoysUser user){
-        boolean success = workOrderManageService.updateWorkOrder(orderRequest.getWorkOrderDTO(), orderRequest.getVoiceResourceDTO(), orderRequest.getLineResourceList(), orderRequest.getServerDeviceList(), "user.getUsername()");
+        boolean success = workOrderManageService.updateWorkOrder(orderRequest.getWorkOrderDTO(), orderRequest.getVoiceResourceDTO(), orderRequest.getLineResourceList(), orderRequest.getServerDeviceList(), user.getUsername());
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
 
@@ -139,7 +140,7 @@ public class WorkOrderController {
             file.transferTo(targetFile);
 
             //保存信息到数据库
-            int attachmentId = workOrderManageService.saveFileInfo(originalFileName, targetFilePath, workOrderId,type.getCode(), "user.getUsername()");
+            int attachmentId = workOrderManageService.saveFileInfo(originalFileName, targetFilePath, workOrderId,type.getCode(), user.getUsername());
             return MessageBeanT.success(attachmentId);
         } catch (Exception e) {
             return MessageBeanT.fail("文件上传失败" + e.getMessage());
@@ -156,7 +157,7 @@ public class WorkOrderController {
         if(StringUtils.isBlank(remark)){
             return MessageBeanT.fail("请填写工单备注");
         }
-        boolean success = workOrderManageService.addRemark(workOrderId, remark, "user.getUsername()");
+        boolean success = workOrderManageService.addRemark(workOrderId, remark, user.getUsername());
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
 
@@ -216,13 +217,20 @@ public class WorkOrderController {
                     .replaceAll("\\+", "%20");
 
             // 6. 构建文件资源
-            Resource resource = new FileSystemResource(path);
+            Resource resource = new UrlResource(path.toUri());
 
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_TYPE, contentType) // 使用精确的MIME类型
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename)
-                    .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600") // 优化点：允许浏览器和代理缓存1小时
-                    .body(resource);
+            if (resource.exists()) {
+                // 7. 响应文件下载
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_TYPE, contentType)
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename)
+                        .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600") // 优化点：允许浏览器和代理缓存1小时
+                        .body(resource);
+            } else {
+                log.error("文件不存在: {}", filepath);
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(MessageBeanT.fail("文件不存在"));
+            }
 
         } catch (Exception e) {
             log.error("文件下载失败: workOrderId={}, fileType={},attachmentId={}, error={}",
@@ -242,7 +250,7 @@ public class WorkOrderController {
             log.error("参数错误");
             return MessageBeanT.fail("验收参数或验收项列表不能为空");
         }
-        boolean success = workOrderManageService.accept(acceptDTO, "user.getUsername()");
+        boolean success = workOrderManageService.accept(acceptDTO, user.getUsername());
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
 
@@ -258,7 +266,7 @@ public class WorkOrderController {
             log.error("参数不完整");
             return MessageBeanT.fail("参数不完整");
         }
-        boolean success = workOrderManageService.updateStatus(workOrderId,isPass, message,"user.getUsername()");
+        boolean success = workOrderManageService.updateStatus(workOrderId,isPass, message,user.getUsername());
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
     /**
@@ -282,7 +290,7 @@ public class WorkOrderController {
             log.error("工单已取消");
             return MessageBeanT.fail("工单已取消");
         }
-        boolean success = workOrderManageService.cancel(workOrderId, message,"user.getUsername()");
+        boolean success = workOrderManageService.cancel(workOrderId, message,user.getUsername());
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
 }
