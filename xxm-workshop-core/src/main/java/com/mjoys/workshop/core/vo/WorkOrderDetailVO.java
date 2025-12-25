@@ -6,8 +6,10 @@ import lombok.Data;
 public class WorkOrderDetailVO extends WorkOrderVO {
     //工单名称
     private String orderName;
-    //摸象工程人员
-    private String engineer;
+    //摸象工程人员ID
+    private Integer engineerId;
+    //摸象工程人员姓名
+    private String engineerName;
     //行方技术对接人
     private String bankContact;
     //行方技术对接人手机号
@@ -20,4 +22,6 @@ public class WorkOrderDetailVO extends WorkOrderVO {
     private Integer attachmentId;
     //账号清单文件名称
     private String attachmentName;
+    //账号清单原始文件名
+    private String originalFileName;
 }

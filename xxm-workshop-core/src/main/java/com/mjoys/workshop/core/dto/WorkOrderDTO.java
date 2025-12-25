@@ -81,9 +81,8 @@ public class WorkOrderDTO implements Serializable {
     /**
      * 摸象工程人员
      */
-    @NotBlank(message = "工程人员不能为空")
-    @Size(max = 50, message = "工程人员姓名长度不能超过50位")
-    private String engineer;
+    @NotNull(message = "工程人员不能为空")
+    private Integer engineerId;
 
     /**
      * 行方技术对接人

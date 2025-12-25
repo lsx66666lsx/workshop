@@ -98,10 +98,10 @@ public class WorkOrder implements Serializable {
     private LocalDateTime updateTime;
 
     /**
-     * 摸象工程人员
+     * 摸象工程人员ID
      */
-    @TableField("engineer")
-    private String engineer;
+    @TableField("engineer_id")
+    private Integer engineerId;
 
     /**
      * 行方技术对接人
@@ -148,16 +148,4 @@ public class WorkOrder implements Serializable {
     @TableField("remark")
     private String remark;
 
-    //工单创建时对非空字段进行设置
-    public static WorkOrder createWithDefaults() {
-        return new WorkOrder()
-                .setType(1)
-                .setBankId(0)
-                .setStatus(0)
-                .setEngineer("待分配")
-                .setBankContact("待分配")
-                .setBankContactPhone("待分配")
-                .setDeployAddress("待分配")
-                .setDeployTime(LocalDateTime.now());
-    }
 }

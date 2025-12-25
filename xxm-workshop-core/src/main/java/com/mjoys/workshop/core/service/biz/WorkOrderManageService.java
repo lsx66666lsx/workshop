@@ -51,6 +51,8 @@ public class WorkOrderManageService {
     private IAcceptItemService acceptItemService;
     @Autowired
     private IBankInfoService bankInfoService;
+    @Autowired
+    private IUserService userService;
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -72,12 +74,13 @@ public class WorkOrderManageService {
                 log.error("工单银行信息不存在: {}", workOrder.getBankId());
                 throw new BusinessException("工单银行信息不存在");
             }
+            UserEntity userInfo = userService.getUserInfo(new UserDto().setId(workOrderDTO.getEngineerId()));
 
             workOrder.setStatus(BusinessConstants.WorkOrder.ORDER_WAIT_APPROVAL)
                     .setCreator(username)
                     .setUpdater(username)
                     .setBankManager(bankInfo.getOperationManager())
-                    .setDirector(workOrderDTO.getEngineer());
+                    .setDirector(userInfo.getName());
             workOrderService.save(workOrder);
 
             //工单id
@@ -299,16 +302,17 @@ public class WorkOrderManageService {
             log.error("银行不存在, id: {}", workOrder.getBankId());
             throw new BusinessException("银行不存在");
         }
+        if(workOrder.getAttachmentId() != null){
+            //设置原始清单文件名
+            workOrderDetailVO.setOriginalFileName(attachmentService.getById(workOrder.getAttachmentId()).getFileName());
+        }
         //银行名称
         String bankName = bank.getBankName();
-        //银行运营经理
-        //String operationManager = bank.getOperationManager();
-        //负责人：
-        //String manager = BusinessConstants.WorkOrderManagerStatus.OPERATION_MANAGER_STATUSES.contains(workOrder.getStatus()) ? operationManager : workOrder.getEngineer();
+        UserEntity userInfo = userService.getUserInfo(new UserDto().setId(workOrder.getEngineerId()));
         workOrderDetailVO.setOrderName(bankName + WorkOrderEnum.OrderType.getByCode(workOrder.getType()).getDesc() + "工单");
         workOrderDetailVO.setBankName(bankName);
+        workOrderDetailVO.setEngineerName(userInfo.getName());
         workOrderDetailVO.setAttachmentName(bankName + "账号清单");
-        //workOrderDetailVO.setDirector(manager);
 
         return workOrderDetailVO;
     }
@@ -406,9 +410,9 @@ public class WorkOrderManageService {
 
     private String generateDirector(Integer acceptType, boolean pass, WorkOrder workOrder) {
         if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX)){
-            return workOrder.getEngineer();
+            return userService.getUserInfo(new UserDto().setId(workOrder.getEngineerId())).getName();
         }else if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
-            return pass ? workOrder.getBankManager() : workOrder.getEngineer();
+            return pass ? workOrder.getBankManager() : userService.getUserInfo(new UserDto().setId(workOrder.getEngineerId())).getName();
         }
         throw new BusinessException("未知的验收类型");
     }
@@ -437,8 +441,9 @@ public class WorkOrderManageService {
         if(status.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED) && isPass == 0){
             throw new BusinessException("不能对已拒绝的工单进行此操作");
         }
+
         Integer targetStatus = isPass == 1 ? status + 1 : status - 1;
-        String director = BusinessConstants.WorkOrderManagerStatus.ENGINEER_STATUSES.contains(targetStatus) ? workOrder.getEngineer() : workOrder.getBankManager();
+        String director = BusinessConstants.WorkOrderManagerStatus.ENGINEER_STATUSES.contains(targetStatus) ? userService.getUserInfo(new UserDto().setId(workOrder.getEngineerId())).getName() : workOrder.getBankManager();
 
         workOrderService.updateById(workOrder.setStatus(targetStatus).setUpdater(username).setDirector(director));
         //保存动态

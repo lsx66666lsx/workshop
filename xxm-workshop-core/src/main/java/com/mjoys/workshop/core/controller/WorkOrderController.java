@@ -287,8 +287,8 @@ public class WorkOrderController {
             return MessageBeanT.fail("工单不存在");
         }
         if(workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_CANCELED)){
-            log.error("工单已取消");
-            return MessageBeanT.fail("工单已取消");
+            log.info("工单已取消");
+            return MessageBeanT.success("工单已取消");
         }
         boolean success = workOrderManageService.cancel(workOrderId, message,user.getUsername());
         return success ? MessageBeanT.success():MessageBeanT.fail();
