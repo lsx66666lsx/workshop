@@ -196,16 +196,16 @@ public class WorkOrderController {
             String filepath = workOrderManageService.getAttachmentFilePath(workOrderId, fileType, attachmentId);
             if (filepath == null || filepath.trim().isEmpty()) {
                 log.error("文件路径为空: workOrderId={}, fileType={}", workOrderId, fileType);
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(MessageBeanT.fail("文件不存在"));
+                return ResponseEntity.status(CodeEnum.NODATA.getCode())
+                        .body(MessageBeanT.noData());
             }
 
             // 3. 安全检查：防止路径遍历攻击
             Path path = Paths.get(filepath).normalize();
             if (!path.toFile().exists()) {
                 log.error("文件不存在: {}", filepath);
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(MessageBeanT.fail("文件不存在"));
+                return ResponseEntity.status(CodeEnum.NODATA.getCode())
+                        .body(MessageBeanT.noData());
             }
 
             // 4. 文件类型检测
@@ -228,8 +228,8 @@ public class WorkOrderController {
                         .body(resource);
             } else {
                 log.error("文件不存在: {}", filepath);
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(MessageBeanT.fail("文件不存在"));
+                return ResponseEntity.status(CodeEnum.NODATA.getCode())
+                        .body(MessageBeanT.noData());
             }
 
         } catch (Exception e) {
