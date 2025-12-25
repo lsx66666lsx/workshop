@@ -5,6 +5,8 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDateTime;
+
 @Data
 @Accessors(chain = true)
 public class WorkOrderVO {
@@ -27,13 +29,13 @@ public class WorkOrderVO {
     //工单创建时间
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private String createTime;
+    private LocalDateTime createTime;
     //工单更新人
     private String updater;
     //工单更新时间
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private String updateTime;
+    private LocalDateTime updateTime;
     //工单备注
     private String remark;
 }
