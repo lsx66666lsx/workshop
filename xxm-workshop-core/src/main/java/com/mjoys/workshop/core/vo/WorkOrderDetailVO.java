@@ -1,6 +1,10 @@
 package com.mjoys.workshop.core.vo;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
 
 @Data
 public class WorkOrderDetailVO extends WorkOrderVO {
@@ -18,6 +22,10 @@ public class WorkOrderDetailVO extends WorkOrderVO {
     private String testScene;
     //部署实施地址
     private String deployAddress;
+    //部署实施日期
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate deployTime;
     //账号清单文件附件id
     private Integer attachmentId;
     //账号清单文件名称
