@@ -22,8 +22,10 @@ public class WorkOrderVO {
     private Integer type;
     //工单状态
     private Integer status;
-    //工单负责人
-    private String director;
+    //工单负责人Id
+    private Integer directorId;
+     //工单负责人姓名
+    private String directorName;
     //工单创建人
     private String creator;
     //工单创建时间

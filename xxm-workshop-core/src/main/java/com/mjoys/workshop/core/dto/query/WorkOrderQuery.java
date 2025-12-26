@@ -19,6 +19,6 @@ public class WorkOrderQuery extends PageQuery {
     private Integer type;
     //工单状态
     private List<Integer> status;
-    //负责人名称
-    private String director;
+    //负责人ID
+    private Integer directorId;
 }

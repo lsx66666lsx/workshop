@@ -56,10 +56,10 @@ public class WorkOrder implements Serializable {
     private Integer bankId;
 
     /**
-     * 银行运营经理
+     * 银行运营经理ID
      */
-    @TableField("bank_manager")
-    private String bankManager;
+    @TableField("bank_manager_id")
+    private Integer bankManagerId;
 
     /**
      * 工单状态:-1-已取消,0-审批未通过,1-待审批,2-待沙箱环境部署, 3-待沙箱环境验收,  4-待生产环境部署, 5-待生产环境验收, 6-已完成
@@ -74,10 +74,10 @@ public class WorkOrder implements Serializable {
     private String creator;
 
     /**
-     * 负责人
+     * 负责人ID
      */
-    @TableField("director")
-    private String director;
+    @TableField("director_id")
+    private Integer directorId;
 
     /**
      * 创建时间

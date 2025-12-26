@@ -58,18 +58,17 @@ public class WorkOrderManageService {
     @Transactional(rollbackFor = Exception.class)
     public boolean addWorkOrder(OrderRequest orderRequest, String username) {
         try {
-            // 生成工单编号
             WorkOrderDTO workOrderDTO = orderRequest.getWorkOrderDTO();
-            workOrderDTO.setOrderNumber(workOrderNumberGenenator.generateOrderWithNumber());
 
             // 工单动态信息
             List<WorkOrderDynamic> dynamicList = new ArrayList<>();
 
-            // 保存工单基本信息
+            // 工单基本信息
             WorkOrder workOrder = BeanUtil.toBean(workOrderDTO, WorkOrder.class);
-
+            //工单编号
+            workOrder.setOrderNumber(workOrderNumberGenenator.generateOrderWithNumber());
             //银行信息
-            BankInfoVo bankInfo = bankInfoService.getBankInfo(new BankInfoDto().setId(workOrder.getBankId()));
+            BankInfoEntity bankInfo = bankInfoService.getById(workOrder.getBankId());
             if(bankInfo == null){
                 log.error("工单银行信息不存在: {}", workOrder.getBankId());
                 throw new BusinessException("工单银行信息不存在");
@@ -79,8 +78,8 @@ public class WorkOrderManageService {
             workOrder.setStatus(BusinessConstants.WorkOrder.ORDER_WAIT_APPROVAL)
                     .setCreator(username)
                     .setUpdater(username)
-                    .setBankManager(bankInfo.getOperationManager())
-                    .setDirector(userInfo.getName());
+                    .setBankManagerId(Integer.valueOf(bankInfo.getOperationManagerId()))
+                    .setDirectorId(workOrder.getEngineerId());
             workOrderService.save(workOrder);
 
             //工单id
@@ -92,14 +91,14 @@ public class WorkOrderManageService {
             }
 
             dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                    .setOperateInfo(username + "创建了工单：" + workOrderId));
+                    .setOperateInfo(username + "创建了工单：" + workOrder.getOrderNumber()));
 
             WorkOrderVoiceResource voiceResource = BeanUtil.toBean(orderRequest.getVoiceResourceDTO(), WorkOrderVoiceResource.class);
             //保存工单语音资源信息
             if(voiceResource != null){
                 voiceResourceService.save(voiceResource.setWorkOrderId(workOrderId));
                 dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                        .setOperateInfo(username + "保存了工单：" + workOrderId + "的语音资源信息"));
+                        .setOperateInfo(username + "保存了工单的语音资源信息"));
             }
             // 保存工单线路信息
             if(CollectionUtils.isNotEmpty(orderRequest.getLineResourceList())){
@@ -108,7 +107,7 @@ public class WorkOrderManageService {
                     return workOrderLineResource.setWorkOrderId(workOrderId);
                 }).collect(Collectors.toList()));
                 dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                        .setOperateInfo(username + "保存了工单：" + workOrderId + "的线路信息"));
+                        .setOperateInfo(username + "保存了工单的线路信息"));
             }
 
             // 保存工单设备信息
@@ -118,7 +117,7 @@ public class WorkOrderManageService {
                     return workOrderServerDevice.setWorkOrderId(workOrderId);
                 }).collect(Collectors.toList())));
                 dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                        .setOperateInfo(username + "保存了工单：" + workOrderId + "的设备信息"));
+                        .setOperateInfo(username + "保存了工单的设备信息"));
             }
             // 记录日志到工单状态表
             dynamicService.saveBatch(dynamicList);
@@ -138,6 +137,11 @@ public class WorkOrderManageService {
                                    String username) {
         try {
             Integer workOrderId = workOrderDTO.getId();
+            WorkOrder old = workOrderService.getById(workOrderId);
+            if(old == null){
+                log.error("工单不存在: {}", workOrderId);
+                throw new BusinessException("工单不存在");
+            }
             List<WorkOrderDynamic> dynamicList = new ArrayList<>();
             String oldFilePathToDelete = null; // 记录待删除的旧文件路径
 
@@ -189,7 +193,7 @@ public class WorkOrderManageService {
             workOrderService.updateById(workOrder);
             dynamicList.add(new WorkOrderDynamic()
                     .setWorkOrderId(workOrderId)
-                    .setOperateInfo(username + "编辑了工单：" + workOrderId));
+                    .setOperateInfo(username + "编辑了工单：" + old.getOrderNumber()));
 
             //删除旧线路信息
             lineResourceService.remove(new QueryWrapper<WorkOrderLineResource>().lambda()
@@ -218,7 +222,7 @@ public class WorkOrderManageService {
                 voiceResourceService.updateById(BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class)
                         .setWorkOrderId(workOrderId));
                 dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                        .setOperateInfo(username + "编辑了工单：" + workOrderId + "的语音资源信息"));
+                        .setOperateInfo(username + "更新了工单的语音资源信息"));
             }
 
             // 5. 保存操作日志
@@ -257,7 +261,7 @@ public class WorkOrderManageService {
             lineResourceList.forEach(item -> item.setWorkOrderId(workOrderId));
             lineResourceService.saveBatch(lineResourceList);
             dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                    .setOperateInfo(username + "更新了工单：" + workOrderId +"的线路资源信息"));
+                    .setOperateInfo(username + "更新了工单的线路资源信息"));
         }
     }
 
@@ -270,7 +274,7 @@ public class WorkOrderManageService {
             serverDeviceList.forEach(item -> item.setWorkOrderId(workOrderId));
             serverDeviceService.saveBatch(serverDeviceList);
             dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                    .setOperateInfo(username + "更新了" + workOrderId + "的设备资源信息"));
+                    .setOperateInfo(username + "更新了工单的设备资源信息"));
         }
     }
 
@@ -308,10 +312,12 @@ public class WorkOrderManageService {
         }
         //银行名称
         String bankName = bank.getBankName();
-        UserEntity userInfo = userService.getUserInfo(new UserDto().setId(workOrder.getEngineerId()));
+        List<UserEntity> userInfo = userService.getUserInfoByIdList(Arrays.asList(workOrder.getDirectorId(), workOrder.getEngineerId()));
+        Map<Integer, String> userMap = userInfo.stream().collect(Collectors.toMap(UserEntity::getId, UserEntity::getName));
         workOrderDetailVO.setOrderName(bankName + WorkOrderEnum.OrderType.getByCode(workOrder.getType()).getDesc() + "工单");
         workOrderDetailVO.setBankName(bankName);
-        workOrderDetailVO.setEngineerName(userInfo.getName());
+        workOrderDetailVO.setEngineerName(userMap.get(workOrder.getEngineerId()));
+        workOrderDetailVO.setDirectorName(userMap.get(workOrder.getDirectorId()));
         workOrderDetailVO.setAttachmentName(bankName + "账号清单");
 
         return workOrderDetailVO;
@@ -383,7 +389,7 @@ public class WorkOrderManageService {
             //更新工单状态
             boolean update = workOrderService.updateById(workOrder.setStatus(pass ? workOrder.getStatus() +1 : workOrder.getStatus() -1)
                     .setUpdater(username)
-                    .setDirector(generateDirector(acceptDTO.getAcceptType(), pass, workOrder)));
+                    .setDirectorId(generateDirector(acceptDTO.getAcceptType(), pass, workOrder)));
             if(!update){
                 throw new BusinessException("工单状态更新失败");
             }
@@ -408,11 +414,11 @@ public class WorkOrderManageService {
         }
     }
 
-    private String generateDirector(Integer acceptType, boolean pass, WorkOrder workOrder) {
+    private Integer generateDirector(Integer acceptType, boolean pass, WorkOrder workOrder) {
         if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX)){
-            return userService.getUserInfo(new UserDto().setId(workOrder.getEngineerId())).getName();
+            return workOrder.getEngineerId();
         }else if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
-            return pass ? workOrder.getBankManager() : userService.getUserInfo(new UserDto().setId(workOrder.getEngineerId())).getName();
+            return pass ? workOrder.getBankManagerId(): workOrder.getEngineerId();
         }
         throw new BusinessException("未知的验收类型");
     }
@@ -443,9 +449,9 @@ public class WorkOrderManageService {
         }
 
         Integer targetStatus = isPass == 1 ? status + 1 : status - 1;
-        String director = BusinessConstants.WorkOrderManagerStatus.ENGINEER_STATUSES.contains(targetStatus) ? userService.getUserInfo(new UserDto().setId(workOrder.getEngineerId())).getName() : workOrder.getBankManager();
+        Integer directorId = BusinessConstants.WorkOrderManagerStatus.ENGINEER_STATUSES.contains(targetStatus) ? workOrder.getEngineerId() : workOrder.getBankManagerId();
 
-        workOrderService.updateById(workOrder.setStatus(targetStatus).setUpdater(username).setDirector(director));
+        workOrderService.updateById(workOrder.setStatus(targetStatus).setUpdater(username).setDirectorId(directorId));
         //保存动态
         dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setOperateInfo(username + operateType + message));
 
@@ -478,7 +484,7 @@ public class WorkOrderManageService {
                 .eq(pageQuery.getBankId() != null, WorkOrder::getBankId, pageQuery.getBankId())
                 .eq(pageQuery.getType() != null, WorkOrder::getType, pageQuery.getType())
                 .in(pageQuery.getStatus() != null,WorkOrder::getStatus, pageQuery.getStatus())
-                .eq(StringUtil.isNotBlank(pageQuery.getDirector()), WorkOrder::getDirector, pageQuery.getDirector())
+                .eq(pageQuery.getDirectorId() != null, WorkOrder::getDirectorId, pageQuery.getDirectorId())
                 .page(pageQuery.toMpPage("update_time", false));
         List<WorkOrder> records = page.getRecords();
         if(records.isEmpty()){
@@ -491,11 +497,20 @@ public class WorkOrderManageService {
             List<BankInfoEntity> bankInfoEntities = bankInfoService.getBaseMapper().selectBatchIds(bankIdList);
             bankMap = bankInfoEntities.stream().collect(Collectors.toMap(BankInfoEntity::getId, BankInfoEntity::getBankName));
         }
+        //查询用户信息
+        List<Integer> userIdList = records.stream().map(WorkOrder::getDirectorId).distinct().collect(Collectors.toList());
+        Map<Integer, String> userMap = new HashMap<>(userIdList.size());
+        if(!userIdList.isEmpty()){
+            List<UserEntity> userEntities = userService.getBaseMapper().selectBatchIds(userIdList);
+            userMap = userEntities.stream().collect(Collectors.toMap(UserEntity::getId, UserEntity::getName));
+        }
         //封装VO
         Map<Integer, String> bankMap1 = bankMap;
+        Map<Integer, String> userMap1 = userMap;
         List<WorkOrderVO> list = records.stream().map(record -> {
             WorkOrderVO vo = BeanUtil.toBean(record, WorkOrderVO.class);
-            vo.setBankName(bankMap1.get(record.getBankId()));
+            vo.setBankName(bankMap1.getOrDefault(record.getBankId(), ""));
+            vo.setDirectorName(userMap1.getOrDefault(record.getDirectorId(), ""));
             return vo;
         }).collect(Collectors.toList());
         return PageDTO.of(page,list);
@@ -504,7 +519,7 @@ public class WorkOrderManageService {
     @Transactional(rollbackFor = Exception.class)
     public boolean cancel(Integer workOrderId, String message, String username) {
         workOrderService.updateById(new WorkOrder().setId(workOrderId).setStatus(BusinessConstants.WorkOrder.ORDER_CANCELED));
-        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setOperateInfo(username + "取消了工单:" + workOrderId + "，审批意见：" + message));
+        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setOperateInfo(username + "取消了工单，审批意见：" + message));
         return true;
     }
 }

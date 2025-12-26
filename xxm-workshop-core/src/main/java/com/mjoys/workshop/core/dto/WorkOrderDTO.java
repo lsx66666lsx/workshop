@@ -24,11 +24,6 @@ public class WorkOrderDTO implements Serializable {
     private Integer id;
 
     /**
-     * 工单编号
-     */
-    private String orderNumber;
-
-    /**
      * 工单类型：1-首次部署, 2-版本升级, 3-场景制作
      */
     @NotNull(message = "工单类型不能为空")
