@@ -98,7 +98,7 @@ public class WorkOrderManageService {
             if(voiceResource != null){
                 voiceResourceService.save(voiceResource.setWorkOrderId(workOrderId));
                 dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                        .setOperateInfo(username + "保存了工单的语音资源信息"));
+                        .setOperateInfo(username + "保存了工单"+ workOrder.getOrderNumber() +"的语音资源信息"));
             }
             // 保存工单线路信息
             if(CollectionUtils.isNotEmpty(orderRequest.getLineResourceList())){
@@ -107,7 +107,7 @@ public class WorkOrderManageService {
                     return workOrderLineResource.setWorkOrderId(workOrderId);
                 }).collect(Collectors.toList()));
                 dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                        .setOperateInfo(username + "保存了工单的线路信息"));
+                        .setOperateInfo(username + "保存了工单" + workOrder.getOrderNumber() + "的线路信息"));
             }
 
             // 保存工单设备信息
@@ -117,7 +117,7 @@ public class WorkOrderManageService {
                     return workOrderServerDevice.setWorkOrderId(workOrderId);
                 }).collect(Collectors.toList())));
                 dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                        .setOperateInfo(username + "保存了工单的设备信息"));
+                        .setOperateInfo(username + "保存了工单" + workOrder.getOrderNumber() + "的设备信息"));
             }
             // 记录日志到工单状态表
             dynamicService.saveBatch(dynamicList);
