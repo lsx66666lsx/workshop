@@ -10,6 +10,7 @@ import com.mjoys.workshop.core.dto.PageDTO;
 import com.mjoys.workshop.core.dto.query.WorkOrderQuery;
 import com.mjoys.workshop.core.dto.request.OrderRequest;
 import com.mjoys.workshop.core.entity.WorkOrder;
+import com.mjoys.workshop.core.entity.WorkOrderAttachment;
 import com.mjoys.workshop.core.mapper.WorkOrderMapper;
 import com.mjoys.workshop.core.service.biz.WorkOrderManageService;
 import com.mjoys.workshop.core.util.domain.query.PageQuery;
@@ -189,9 +190,14 @@ public class WorkOrderController {
                 return ResponseEntity.badRequest()
                         .body(MessageBeanT.fail("参数不完整"));
             }
-
+            WorkOrderAttachment attachment = workOrderManageService.getAttachmentFilePath(workOrderId, fileType, attachmentId);
             // 2. 获取文件路径
-            String filepath = workOrderManageService.getAttachmentFilePath(workOrderId, fileType, attachmentId);
+            if (attachment == null) {
+                log.warn("文件不存在: workOrderId={}, fileType={}", workOrderId, fileType);
+                return ResponseEntity.status(HttpStatus.OK)
+                        .body(MessageBeanT.noData());
+            }
+            String filepath = attachment.getFilePath();
             if (filepath == null || filepath.trim().isEmpty()) {
                 log.error("文件路径为空: workOrderId={}, fileType={}", workOrderId, fileType);
                 return ResponseEntity.status(HttpStatus.OK)
@@ -199,7 +205,7 @@ public class WorkOrderController {
             }
 
             // 3. 安全检查：防止路径遍历攻击
-            Path path = Paths.get(filepath).normalize();
+            Path path = Paths.get(filepath);
             if (!path.toFile().exists()) {
                 log.error("文件不存在: {}", filepath);
                 return ResponseEntity.status(HttpStatus.OK)
@@ -207,7 +213,7 @@ public class WorkOrderController {
             }
 
             // 4. 文件类型检测
-            String filename = path.getFileName().toString();
+            String filename = attachment.getFileName();
             String contentType = FileUtil.determineContentType(filename);
 
             // 5. 文件名编码处理（解决中文乱码）
@@ -222,7 +228,6 @@ public class WorkOrderController {
                 return ResponseEntity.ok()
                         .header(HttpHeaders.CONTENT_TYPE, contentType)
                         .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename)
-                        .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600") // 优化点：允许浏览器和代理缓存1小时
                         .body(resource);
             } else {
                 log.error("文件不存在: {}", filepath);

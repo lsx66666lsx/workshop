@@ -355,16 +355,14 @@ public class WorkOrderManageService {
         return PageDTO.of(page,WorkOrderDynamicVO.class);
     }
 
-    public String getAttachmentFilePath(Integer workOrderId, Integer fileType, Integer attachmentId) {
-        WorkOrderAttachment attachment = null;
+    public WorkOrderAttachment getAttachmentFilePath(Integer workOrderId, Integer fileType, Integer attachmentId) {
         if (attachmentId != null) {
-            attachment = attachmentService.getById(attachmentId);
+            return attachmentService.getById(attachmentId);
         }else {
-            attachment = attachmentService.lambdaQuery().eq(WorkOrderAttachment::getWorkOrderId, workOrderId)
+            return attachmentService.lambdaQuery().eq(WorkOrderAttachment::getWorkOrderId, workOrderId)
                     .eq(WorkOrderAttachment::getAttachmentType, fileType)
                     .one();
         }
-        return attachment != null ? attachment.getFilePath() : null;
     }
 
     public boolean isWorkOrderExist(Integer workOrderId) {
