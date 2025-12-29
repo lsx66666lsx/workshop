@@ -184,7 +184,7 @@ public class WorkOrderController {
 
         try {
             // 1. 参数校验
-            if (workOrderId == null || fileType == null) {
+            if (attachmentId == null && (workOrderId == null || fileType == null)) {
                 log.warn("下载文件参数不完整: workOrderId={}, fileType={}", workOrderId, fileType);
                 return ResponseEntity.badRequest()
                         .body(MessageBeanT.fail("参数不完整"));
