@@ -178,8 +178,8 @@ public class WorkOrderController {
      */
     @GetMapping("/downloadAttachment")
     public ResponseEntity<?> getRecordFileByUpload(
-            @RequestParam("workOrderId") Integer workOrderId,
-            @RequestParam("fileType") Integer fileType,
+            @RequestParam(name = "workOrderId", required = false) Integer workOrderId,
+            @RequestParam(name = "fileType", required = false) Integer fileType,
             @RequestParam(name = "attachmentId", required = false) Integer attachmentId) {
 
         try {
