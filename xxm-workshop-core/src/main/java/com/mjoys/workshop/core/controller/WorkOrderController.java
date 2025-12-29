@@ -132,7 +132,7 @@ public class WorkOrderController {
             //获取原始文件名
             String originalFileName = file.getOriginalFilename();
             //生成目标文件路径
-            String targetFilePath = targetDirPath +"/" + new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date()) + "_" + originalFileName;
+            String targetFilePath = targetDirPath +"/" + new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date());
             //保存文件
             File targetFile = new File(targetFilePath);
             file.transferTo(targetFile);
@@ -194,7 +194,7 @@ public class WorkOrderController {
             String filepath = workOrderManageService.getAttachmentFilePath(workOrderId, fileType, attachmentId);
             if (filepath == null || filepath.trim().isEmpty()) {
                 log.error("文件路径为空: workOrderId={}, fileType={}", workOrderId, fileType);
-                return ResponseEntity.status(CodeEnum.NODATA.getCode())
+                return ResponseEntity.status(HttpStatus.OK)
                         .body(MessageBeanT.noData());
             }
 
@@ -202,7 +202,7 @@ public class WorkOrderController {
             Path path = Paths.get(filepath).normalize();
             if (!path.toFile().exists()) {
                 log.error("文件不存在: {}", filepath);
-                return ResponseEntity.status(CodeEnum.NODATA.getCode())
+                return ResponseEntity.status(HttpStatus.OK)
                         .body(MessageBeanT.noData());
             }
 
@@ -226,7 +226,7 @@ public class WorkOrderController {
                         .body(resource);
             } else {
                 log.error("文件不存在: {}", filepath);
-                return ResponseEntity.status(CodeEnum.NODATA.getCode())
+                return ResponseEntity.status(HttpStatus.OK)
                         .body(MessageBeanT.noData());
             }
 
