@@ -306,10 +306,7 @@ public class WorkOrderManageService {
             log.error("银行不存在, id: {}", workOrder.getBankId());
             throw new BusinessException("银行不存在");
         }
-        if(workOrder.getAttachmentId() != null){
-            //设置原始清单文件名
-            workOrderDetailVO.setOriginalFileName(attachmentService.getById(workOrder.getAttachmentId()).getFileName());
-        }
+
         //银行名称
         String bankName = bank.getBankName();
         List<UserEntity> userInfo = userService.getUserInfoByIdList(Arrays.asList(workOrder.getDirectorId(), workOrder.getEngineerId()));
@@ -318,7 +315,12 @@ public class WorkOrderManageService {
         workOrderDetailVO.setBankName(bankName);
         workOrderDetailVO.setEngineerName(userMap.get(workOrder.getEngineerId()));
         workOrderDetailVO.setDirectorName(userMap.get(workOrder.getDirectorId()));
-        workOrderDetailVO.setAttachmentName(bankName + "账号清单");
+        if(workOrder.getAttachmentId() != null){
+            //设置原始清单文件名
+            workOrderDetailVO.setOriginalFileName(attachmentService.getById(workOrder.getAttachmentId()).getFileName());
+            workOrderDetailVO.setAttachmentName(bankName + "账号清单");
+        }
+
 
         return workOrderDetailVO;
     }
