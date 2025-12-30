@@ -3,7 +3,9 @@ package com.mjoys.workshop.core.controller;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.ServiceDto;
+import com.mjoys.workshop.core.entity.ServiceEntity;
 import com.mjoys.workshop.core.service.biz.ServiceManageService;
+import com.mjoys.workshop.core.service.db.IServiceInfoService;
 import com.mjoys.workshop.core.util.HarborClient;
 import com.mjoys.workshop.core.vo.ServiceVo;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +25,8 @@ import java.util.stream.Collectors;
 public class ServiceManageController {
     @Resource
     private ServiceManageService serviceManageService;
+    @Resource
+    private IServiceInfoService serviceInfoService;
 
     @Resource
     private HarborClient harborClient;
@@ -52,6 +56,34 @@ public class ServiceManageController {
         ServiceVo serviceVo =serviceManageService.addServiceInfo(serviceDto);
         log.info("用户：{} 添加服务：{} 服务类型:{}", mjoysUser.getUsername(),serviceDto.getServiceVersion(),serviceDto.getServiceType());
         return MessageBeanT.success(serviceVo);
+    }
+
+    /**
+     * 删除服务信息
+     * @param id
+     * @param mjoysUser
+     * @return
+     */
+    @GetMapping("/deleteServiceInfo")
+    public MessageBeanT deleteServiceInfo(@RequestParam("id") Integer id,
+                                         @AuthenticationPrincipal MjoysUser mjoysUser) {
+        ServiceEntity serviceInfo = serviceInfoService.getById(id);
+        if (serviceInfo == null){
+            log.error("该服务不存在");
+            return MessageBeanT.fail("该服务不存在");
+        }
+        if(StringUtils.isNotBlank(serviceInfo.getReferenceVersion())){
+            log.error("该服务有引用版本，不能删除");
+            return MessageBeanT.fail("该服务有引用版本，不能删除");
+        }
+        try {
+            serviceInfoService.removeById(id);
+            return MessageBeanT.success();
+        }
+        catch (Exception e) {
+            log.error("删除服务失败", e);
+            return MessageBeanT.fail("删除服务失败");
+        }
     }
 
     /**

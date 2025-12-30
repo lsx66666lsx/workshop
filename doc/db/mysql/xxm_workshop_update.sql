@@ -72,3 +72,8 @@ VALUES ( '获取用户id和名称列表', 1, 1, '1,69', 1, 2, NULL, '/api/v1/use
 
 INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
 VALUES(1,69,1,NOW(),NOW());
+
+INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+VALUES ('删除服务信息', 1, 11, '10,11,70', 1, 2, NULL, '/api/service/manage/deleteServiceInfo', 1, '删除服务信息',NOW(), NOW());
+INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
+VALUES(1,70,1,NOW(),NOW());
