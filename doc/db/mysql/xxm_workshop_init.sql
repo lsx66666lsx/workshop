@@ -691,13 +691,13 @@ CREATE TABLE `t_work_order`
     primary key,
     order_number       char(16)                           not null comment '工单编号',
     type               tinyint                            not null comment '工单类型：1-首次部署, 2-版本升级, 3-场景制作',
-    bank_id            int                                not null comment '银行ID',
+    bank_id            int                                not null comment '银行id',
     status             tinyint                            not null comment '工单状态:-1-已取消,0-审批未通过,1-待审批,2-待沙箱环境部署, 3-待沙箱环境验收,  4-待生产环境部署, 5-待生产环境验收, 6-已完成',
     creator            varchar(64)                        null comment '创建人',
     create_time        datetime default CURRENT_TIMESTAMP null comment '创建时间',
     updater            varchar(64)                        null comment '更新人',
     update_time        datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
-    engineer           varchar(64)                        not null comment '摸象工程人员',
+    engineer_id        int                                not null comment '摸象工程人员id',
     bank_contact       varchar(64)                        not null comment '行方技术对接人',
     bank_contact_phone varchar(32)                        not null comment '行方技术对接人手机号',
     deploy_address     varchar(256)                       not null comment '部署实施地址',
@@ -705,8 +705,8 @@ CREATE TABLE `t_work_order`
     test_scene         varchar(64)                        not null comment '测试场景',
     attachment_id      int                                null comment '账号清单文件id',
     remark             text                               null comment '工单备注',
-    director           varchar(64)                        not null comment '工单负责人',
-    bank_manager       varchar(64)                        not null comment '银行运营经理',
+    director_id        int                                not null comment '工单负责人id',
+    bank_manager_id    int                                not null comment '银行运营经理id',
     UNIQUE INDEX `idx_order_number` (`order_number` ASC) USING BTREE,
     INDEX `idx_status` (`status` ASC) USING BTREE
 )   ENGINE = InnoDB
@@ -737,10 +737,11 @@ CREATE TABLE `t_work_order_dynamic`
 (
     id            int auto_increment comment '主键'
     primary key,
-    work_order_id int                                not null comment '工单ID',
+    work_order_id int                                not null comment '工单id',
     operate_time  datetime default CURRENT_TIMESTAMP null comment '操作时间',
     attachment_id int                                null comment '上传附件的id',
     operate_info  varchar(255)                       null comment '操作信息',
+    accept_form_id int                               null comment '验收单id',
     INDEX `idx_work_order_id` (`work_order_id` ASC) USING BTREE
 )   ENGINE = InnoDB
     CHARACTER SET = utf8mb4

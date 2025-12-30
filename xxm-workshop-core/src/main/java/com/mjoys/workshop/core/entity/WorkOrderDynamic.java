@@ -52,6 +52,10 @@ public class WorkOrderDynamic implements Serializable {
     private Integer attachmentId;
 
     /**
+     * 验收单id
+     */
+    private Integer acceptFormId;
+    /**
      * 操作信息
      */
     private String operateInfo;

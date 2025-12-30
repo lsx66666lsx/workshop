@@ -296,4 +296,11 @@ public class WorkOrderController {
         boolean success = workOrderManageService.cancel(workOrderId, message,user.getUsername());
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
+    /**
+     * 查询验收单
+     */
+    @GetMapping("/getAcceptItems")
+    public MessageBeanT getAccepItems(@RequestParam("acceptFormId") Integer acceptFormId){
+        return MessageBeanT.success(workOrderManageService.getAcceptItems(acceptFormId));
+    }
 }

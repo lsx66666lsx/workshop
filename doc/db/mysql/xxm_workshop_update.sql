@@ -77,3 +77,8 @@ INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api
 VALUES ('删除服务信息', 1, 11, '10,11,70', 1, 2, NULL, '/api/service/manage/deleteServiceInfo', 1, '删除服务信息',NOW(), NOW());
 INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
 VALUES(1,70,1,NOW(),NOW());
+
+INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+VALUES ('查询验收单', 1, 55, '28,55,71', 1, 2, NULL, '/api/workOrderManage/getAcceptItems', 1, '查询验收单',NOW(), NOW());
+INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
+VALUES(1,71,1,NOW(),NOW());

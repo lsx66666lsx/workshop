@@ -406,7 +406,7 @@ public class WorkOrderManageService {
             acceptDTO.getItemList().forEach(item -> itemList.add(new AcceptItem().setAcceptFormId(acceptForm.getId()).setItemIndex(item.getItemIndex()).setItemResult(item.getItemResult()).setItemRemark(item.getItemRemark())));
             acceptItemService.saveBatch(itemList);
             String operateInfo = generateDynamic(username, acceptDTO.getAcceptType(), pass);
-            dynamicService.save(new WorkOrderDynamic().setWorkOrderId(acceptDTO.getWorkOrderId()).setOperateInfo(operateInfo));
+            dynamicService.save(new WorkOrderDynamic().setWorkOrderId(acceptDTO.getWorkOrderId()).setOperateInfo(operateInfo).setAcceptFormId(acceptForm.getId()));
             return true;
         } catch (Exception e) {
             log.error("保存验收单失败", e);
@@ -427,7 +427,7 @@ public class WorkOrderManageService {
         String isPass = pass ? "通过" : "不通过";
         String acceptString = null;
         if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX)){
-            acceptString = "在测试环境";
+            acceptString = "在沙箱环境";
         }else if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
             acceptString = "在生产环境";
         }else{
@@ -465,7 +465,7 @@ public class WorkOrderManageService {
         } else if(status.equals(BusinessConstants.WorkOrder.ORDER_WAIT_APPROVAL)){
             return isPass == 1 ? "审批通过了工单，审批意见：" : "拒绝了工单，审批意见：";
         } else if(status.equals(BusinessConstants.WorkOrder.ORDER_SANDBOX_DEPLOY)){
-            return "完成了测试环境部署，备注：";
+            return "完成了沙箱环境部署，备注：";
         } else if(status.equals(BusinessConstants.WorkOrder.ORDER_PRODUCT_DEPLOY)){
             return "完成了线上环境部署，备注：";
         }else {
@@ -521,5 +521,10 @@ public class WorkOrderManageService {
         workOrderService.updateById(new WorkOrder().setId(workOrderId).setStatus(BusinessConstants.WorkOrder.ORDER_CANCELED));
         dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setOperateInfo(username + "取消了工单，审批意见：" + message));
         return true;
+    }
+
+    public List<AcceptItemVO> getAcceptItems(Integer acceptFormId) {
+        List<AcceptItem> itemList = acceptItemService.lambdaQuery().eq(AcceptItem::getAcceptFormId, acceptFormId).list();
+        return BeanUtil.copyToList(itemList, AcceptItemVO.class);
     }
 }
