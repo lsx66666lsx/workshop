@@ -523,8 +523,12 @@ public class WorkOrderManageService {
         return true;
     }
 
-    public List<AcceptItemVO> getAcceptItems(Integer acceptFormId) {
+    public AcceptVO getAcceptItems(Integer acceptFormId) {
+        AcceptForm acceptForm = acceptFormService.getById(acceptFormId);
         List<AcceptItem> itemList = acceptItemService.lambdaQuery().eq(AcceptItem::getAcceptFormId, acceptFormId).list();
-        return BeanUtil.copyToList(itemList, AcceptItemVO.class);
+        if(acceptForm == null || CollectionUtils.isEmpty(itemList)){
+            throw new BusinessException("验收单不存在");
+        }
+        return new AcceptVO().setAcceptItems(BeanUtil.copyToList(itemList, AcceptItemVO.class)).setOverallRemark(acceptForm.getOverallRemark());
     }
 }
