@@ -24,5 +24,9 @@ public class WorkOrderDynamicVO {
      * 操作信息
      */
     private String operateInfo;
+    /**
+     * 验收单id
+     */
+    private Integer acceptFormId;
 
 }
