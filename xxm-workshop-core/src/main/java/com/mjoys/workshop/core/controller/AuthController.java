@@ -71,7 +71,7 @@ public class AuthController {
         if (!validateToken(token)) {
             return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "token无效");
         }
-        UserVo userRoleInfo = userService.getUserRoleInfo(new UserDto().setName(jwtUtil.getUsernameFromToken(token)));
+        UserVo userRoleInfo = userService.getUserRoleInfo(new UserDto().setUser(jwtUtil.getUsernameFromToken(token)));
         return MessageBeanT.success(userRoleInfo);
     }
 
