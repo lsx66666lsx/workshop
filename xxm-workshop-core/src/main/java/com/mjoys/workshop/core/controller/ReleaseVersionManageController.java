@@ -4,7 +4,9 @@ import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
+import com.mjoys.workshop.core.entity.BankInfoEntity;
 import com.mjoys.workshop.core.service.biz.ReleaseVersionManageService;
+import com.mjoys.workshop.core.service.db.IBankInfoService;
 import com.mjoys.workshop.core.vo.ReleaseVersionVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -21,6 +23,8 @@ import java.util.Objects;
 public class ReleaseVersionManageController {
     @Resource
     private ReleaseVersionManageService releaseVersionManageService;
+    @Resource
+    private IBankInfoService bankInfoService;
 
     /**
      * 查询所有的版本名称
@@ -109,20 +113,22 @@ public class ReleaseVersionManageController {
     @GetMapping("/delReleaseVersion")
     public MessageBeanT delReleaseVersion(@RequestParam("id") Integer id,
                                          @AuthenticationPrincipal MjoysUser mjoysUser) {
-        String releaseVersion ;
-        if (id != null ) {
-            ReleaseVersionVo releaseInfo = releaseVersionManageService.getReleaseInfo(new ReleaseVersionDto().setId(id));
-            if ( releaseInfo== null|| releaseInfo.getStatus() == BusinessConstants.ReleaseInfo.RELEASED){
-                log.error("用户{}该版本不存在或已经发布", mjoysUser.getUsername());
-                return MessageBeanT.fail("不能删除已经发布的版本");
-            }
-            releaseVersion = releaseInfo.getReleaseVersion();
-        }else{
-            log.error("删除发布版本失败，参数为空");
-            return MessageBeanT.fail("删除发布版本失败，参数为空");
+        ReleaseVersionVo releaseInfo = releaseVersionManageService.getReleaseInfo(new ReleaseVersionDto().setId(id));
+        if ( releaseInfo== null){
+            log.error("用户{}该版本不存在", mjoysUser.getUsername());
+            return MessageBeanT.fail("该版本不存在");
+        }
+        //判断银行当前发布版本是否包含该版本
+        boolean exists = bankInfoService.lambdaQuery()
+                .eq(BankInfoEntity::getReleaseVersion, releaseInfo.getReleaseVersion())
+                .eq(BankInfoEntity::getUseStatus, BusinessConstants.BankInfo.ENABLED)
+                .exists();
+        if (exists) {
+            log.error("银行的“当前系统版本”包含该版本时，不允许删除");
+            return MessageBeanT.fail("银行的“当前系统版本”包含该版本时，不允许删除");
         }
         Boolean result = releaseVersionManageService.delReleaseVersion(id);
-        log.info("用户：{} 删除发布版本：{}", mjoysUser.getUsername(), releaseVersion);
+        log.info("用户：{} 删除发布版本：{}", mjoysUser.getUsername(), releaseInfo.getReleaseVersion());
         return result ? MessageBeanT.success() : MessageBeanT.fail();
     }
 }

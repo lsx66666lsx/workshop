@@ -359,6 +359,8 @@ INSERT INTO `t_role`
 VALUES (7, 'AI优化师', 'default_role_type', 1, '2025-07-11 18:22:46', '2025-07-11 18:22:46');
 INSERT INTO `t_role`
 VALUES (8, '大区负责人', 'default_role_type', 1, '2025-07-11 18:22:46', '2025-07-11 18:22:46');
+INSERT INTO `t_role`
+VALUES (9, '前端工程师', 'default_role_type', 1, '2025-07-11 18:22:46', '2025-07-11 18:22:46');
 
 -- ----------------------------
 -- Table structure for t_role_page_function

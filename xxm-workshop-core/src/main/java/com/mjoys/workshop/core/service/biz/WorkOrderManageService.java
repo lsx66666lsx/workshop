@@ -320,8 +320,6 @@ public class WorkOrderManageService {
             workOrderDetailVO.setOriginalFileName(attachmentService.getById(workOrder.getAttachmentId()).getFileName());
             workOrderDetailVO.setAttachmentName(bankName + "账号清单");
         }
-
-
         return workOrderDetailVO;
     }
 
