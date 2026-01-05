@@ -59,8 +59,8 @@ public class BankManageController {
                 setBankNumber(bankInfoDto.getBankNumber()).
                 setUseStatus(BusinessConstants.ContactInfo.ENABLED));
         if (bankInfoVo!=null){
-            log.error("该银行已存在");
-            return MessageBeanT.fail("该银行已存在");
+            log.error("银行编号重复");
+            return MessageBeanT.fail("银行编号重复");
         }
         Boolean result = bankInfoManageService.addBankInfo(bankInfoDto.setUseStatus(BusinessConstants.ContactInfo.ENABLED).
                 setCreatedBy(mjoysUser.getUsername()).
