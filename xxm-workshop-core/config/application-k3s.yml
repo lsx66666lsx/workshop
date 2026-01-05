@@ -27,7 +27,7 @@ spring:
     connectionProperties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=1500
   #Redis
   redis:
-    host: 192.168.187.113
+    host: redis.mjoys
     port: 6379
     password: Mjoys@123
     redisson:
