@@ -160,4 +160,8 @@ public class BusinessConstants {
                 WorkOrder.ORDER_PRODUCT_DEPLOY
         )));
     }
+    public static class DataSorce {
+        public static final String DATASOURCE_NAME_FIRST = "workshop";
+        public static final String DATASOURCE_NAME_SECOND = "voice_robot";
+    }
 }

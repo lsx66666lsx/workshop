@@ -1,9 +1,9 @@
 use xxm_workshop;
 
-ALTER TABLE `t_contract_info`
-    ADD COLUMN `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人' AFTER `created_by`;
-ALTER TABLE `t_service_info`
-    ADD COLUMN `is_dbchanged` tinyint NOT NULL DEFAULT 0 COMMENT '数据库是否变动：1-是，0-否' AFTER `reference_version`;
+ALTER TABLE t_contract_info
+    ADD COLUMN update_by varchar(64) NOT NULL DEFAULT '' COMMENT '更新人' AFTER created_by;
+ALTER TABLE t_service_info
+    ADD COLUMN is_dbchanged tinyint NOT NULL DEFAULT 0 COMMENT '数据库是否变动：1-是，0-否' AFTER reference_version;
 
 
 CREATE TABLE IF NOT EXISTS xxm_workshop.t_path_variable
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS xxm_workshop.t_path_variable
 )ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='环境变量表';
 
 
-INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+INSERT INTO t_page_function(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
 VALUES ( '保存环境变量', 1, 22, '10,16,22,51', 1, 2, NULL, '/api/variable/manage/updateVariable', 1, '保存环境变量',NOW(), NOW()),
        ( '获取某发布版本的环境变量', 1, 22, '10,16,22,52', 1, 2, NULL, '/api/variable/manage/getVariableList', 1, '获取某发布版本的环境变量',NOW(), NOW()),
        ( '获取已发版的版本信息', 1, 16, '10,16,53', 1, 2, NULL, '/api/release/manage/getReleaseVersionInfo', 1, '获取已发版的版本信息',NOW(), NOW()),
@@ -30,7 +30,7 @@ VALUES(1,51,1,NOW(),NOW()),
       (1,53,1,NOW(),NOW()),
       (1,54,1,NOW(),NOW());
 
-INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+INSERT INTO t_page_function(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
 VALUES( '工单管理', 1, 28, '28,55', 0, 1, '/workOrderManage', NULL, 1, '工单管理',NOW(), NOW()),
       ( '创建工单', 1, 55, '28,55,56', 1, 2, NULL, '/api/workOrderManage/addWorkOrder', 1, '创建工单',NOW(), NOW()),
       ( '编辑工单', 1, 55, '28,55,57', 1, 2, NULL, '/api/workOrderManage/updateWorkOrder', 1, '编辑工单',NOW(), NOW()),
@@ -61,24 +61,375 @@ VALUES(1,55,1,NOW(),NOW()),
       (1,67,1,NOW(),NOW());
 
 
-INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+INSERT INTO t_page_function(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
 VALUES ( '获取银行id和名称列表', 1, 28, '28,68', 1, 2, NULL, '/api/bank/manage/getBankIdAndNameList', 1, '获取银行id和名称列表',NOW(), NOW());
 
 INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
 VALUES(1,68,1,NOW(),NOW());
 
-INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+INSERT INTO t_page_function(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
 VALUES ( '获取用户id和名称列表', 1, 1, '1,69', 1, 2, NULL, '/api/v1/user/getUserIdAndName', 1, '获取用户id和名称列表',NOW(), NOW());
 
 INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
 VALUES(1,69,1,NOW(),NOW());
 
-INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+INSERT INTO t_page_function(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
 VALUES ('删除服务信息', 1, 11, '10,11,70', 1, 2, NULL, '/api/service/manage/deleteServiceInfo', 1, '删除服务信息',NOW(), NOW());
 INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
 VALUES(1,70,1,NOW(),NOW());
 
-INSERT INTO `t_page_function`(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+INSERT INTO t_page_function(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
 VALUES ('查询验收单', 1, 55, '28,55,71', 1, 2, NULL, '/api/workOrderManage/getAcceptItems', 1, '查询验收单',NOW(), NOW());
 INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
 VALUES(1,71,1,NOW(),NOW());
+
+/*
+添加版本管理角色权限（前端、开发、测试）
+*/
+INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
+VALUES (3,10,1,NOW(),NOW()),
+       (3,11,1,NOW(),NOW()),
+       (3,12,1,NOW(),NOW()),
+       (3,13,1,NOW(),NOW()),
+       (3,14,1,NOW(),NOW()),
+       (3,15,1,NOW(),NOW()),
+       (3,16,1,NOW(),NOW()),
+       (3,17,1,NOW(),NOW()),
+       (3,18,1,NOW(),NOW()),
+       (3,19,1,NOW(),NOW()),
+       (3,20,1,NOW(),NOW()),
+       (3,21,1,NOW(),NOW()),
+       (3,22,1,NOW(),NOW()),
+       (3,23,1,NOW(),NOW()),
+       (3,24,1,NOW(),NOW()),
+       (3,25,1,NOW(),NOW()),
+       (3,51,1,NOW(),NOW()),
+       (3,52,1,NOW(),NOW()),
+       (3,53,1,NOW(),NOW()),
+       (3,54,1,NOW(),NOW()),
+       (3,70,1,NOW(),NOW()),
+       (4,10,1,NOW(),NOW()),
+       (4,11,1,NOW(),NOW()),
+       (4,12,1,NOW(),NOW()),
+       (4,13,1,NOW(),NOW()),
+       (4,14,1,NOW(),NOW()),
+       (4,15,1,NOW(),NOW()),
+       (4,16,1,NOW(),NOW()),
+       (4,17,1,NOW(),NOW()),
+       (4,18,1,NOW(),NOW()),
+       (4,19,1,NOW(),NOW()),
+       (4,20,1,NOW(),NOW()),
+       (4,21,1,NOW(),NOW()),
+       (4,22,1,NOW(),NOW()),
+       (4,23,1,NOW(),NOW()),
+       (4,24,1,NOW(),NOW()),
+       (4,25,1,NOW(),NOW()),
+       (4,51,1,NOW(),NOW()),
+       (4,52,1,NOW(),NOW()),
+       (4,53,1,NOW(),NOW()),
+       (4,54,1,NOW(),NOW()),
+       (4,70,1,NOW(),NOW()),
+       (9,10,1,NOW(),NOW()),
+       (9,11,1,NOW(),NOW()),
+       (9,12,1,NOW(),NOW()),
+       (9,13,1,NOW(),NOW()),
+       (9,14,1,NOW(),NOW()),
+       (9,15,1,NOW(),NOW()),
+       (9,16,1,NOW(),NOW()),
+       (9,17,1,NOW(),NOW()),
+       (9,18,1,NOW(),NOW()),
+       (9,19,1,NOW(),NOW()),
+       (9,20,1,NOW(),NOW()),
+       (9,21,1,NOW(),NOW()),
+       (9,22,1,NOW(),NOW()),
+       (9,23,1,NOW(),NOW()),
+       (9,24,1,NOW(),NOW()),
+       (9,25,1,NOW(),NOW()),
+       (9,51,1,NOW(),NOW()),
+       (9,52,1,NOW(),NOW()),
+       (9,53,1,NOW(),NOW()),
+       (9,54,1,NOW(),NOW()),
+       (9,70,1,NOW(),NOW());
+/*
+添加工单、银行管理角色权限（大区负责人、运营经理、AI优化师）
+*/
+INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
+VALUES (6,28,1,NOW(),NOW()),
+       (6,29,1,NOW(),NOW()),
+       (6,30,1,NOW(),NOW()),
+       (6,31,1,NOW(),NOW()),
+       (6,32,1,NOW(),NOW()),
+       (6,33,1,NOW(),NOW()),
+       (6,34,1,NOW(),NOW()),
+       (6,35,1,NOW(),NOW()),
+       (6,36,1,NOW(),NOW()),
+       (6,37,1,NOW(),NOW()),
+       (6,38,1,NOW(),NOW()),
+       (6,39,1,NOW(),NOW()),
+       (6,40,1,NOW(),NOW()),
+       (6,41,1,NOW(),NOW()),
+       (6,42,1,NOW(),NOW()),
+       (6,43,1,NOW(),NOW()),
+       (6,44,1,NOW(),NOW()),
+       (6,45,1,NOW(),NOW()),
+       (6,46,1,NOW(),NOW()),
+       (6,47,1,NOW(),NOW()),
+       (6,48,1,NOW(),NOW()),
+       (6,49,1,NOW(),NOW()),
+       (6,50,1,NOW(),NOW()),
+       (6,55,1,NOW(),NOW()),
+       (6,56,1,NOW(),NOW()),
+       (6,57,1,NOW(),NOW()),
+       (6,58,1,NOW(),NOW()),
+       (6,59,1,NOW(),NOW()),
+       (6,60,1,NOW(),NOW()),
+       (6,61,1,NOW(),NOW()),
+       (6,62,1,NOW(),NOW()),
+       (6,63,1,NOW(),NOW()),
+       (6,64,1,NOW(),NOW()),
+       (6,65,1,NOW(),NOW()),
+       (6,66,1,NOW(),NOW()),
+       (6,67,1,NOW(),NOW()),
+       (6,68,1,NOW(),NOW()),
+       (6,71,1,NOW(),NOW()),
+       (7,28,1,NOW(),NOW()),
+       (7,29,1,NOW(),NOW()),
+       (7,30,1,NOW(),NOW()),
+       (7,31,1,NOW(),NOW()),
+       (7,32,1,NOW(),NOW()),
+       (7,33,1,NOW(),NOW()),
+       (7,34,1,NOW(),NOW()),
+       (7,35,1,NOW(),NOW()),
+       (7,36,1,NOW(),NOW()),
+       (7,37,1,NOW(),NOW()),
+       (7,38,1,NOW(),NOW()),
+       (7,39,1,NOW(),NOW()),
+       (7,40,1,NOW(),NOW()),
+       (7,41,1,NOW(),NOW()),
+       (7,42,1,NOW(),NOW()),
+       (7,43,1,NOW(),NOW()),
+       (7,44,1,NOW(),NOW()),
+       (7,45,1,NOW(),NOW()),
+       (7,46,1,NOW(),NOW()),
+       (7,47,1,NOW(),NOW()),
+       (7,48,1,NOW(),NOW()),
+       (7,49,1,NOW(),NOW()),
+       (7,50,1,NOW(),NOW()),
+       (7,55,1,NOW(),NOW()),
+       (7,56,1,NOW(),NOW()),
+       (7,57,1,NOW(),NOW()),
+       (7,58,1,NOW(),NOW()),
+       (7,59,1,NOW(),NOW()),
+       (7,60,1,NOW(),NOW()),
+       (7,61,1,NOW(),NOW()),
+       (7,62,1,NOW(),NOW()),
+       (7,63,1,NOW(),NOW()),
+       (7,64,1,NOW(),NOW()),
+       (7,65,1,NOW(),NOW()),
+       (7,66,1,NOW(),NOW()),
+       (7,67,1,NOW(),NOW()),
+       (7,68,1,NOW(),NOW()),
+       (7,71,1,NOW(),NOW()),
+       (8,28,1,NOW(),NOW()),
+       (8,29,1,NOW(),NOW()),
+       (8,30,1,NOW(),NOW()),
+       (8,31,1,NOW(),NOW()),
+       (8,32,1,NOW(),NOW()),
+       (8,33,1,NOW(),NOW()),
+       (8,34,1,NOW(),NOW()),
+       (8,35,1,NOW(),NOW()),
+       (8,36,1,NOW(),NOW()),
+       (8,37,1,NOW(),NOW()),
+       (8,38,1,NOW(),NOW()),
+       (8,39,1,NOW(),NOW()),
+       (8,40,1,NOW(),NOW()),
+       (8,41,1,NOW(),NOW()),
+       (8,42,1,NOW(),NOW()),
+       (8,43,1,NOW(),NOW()),
+       (8,44,1,NOW(),NOW()),
+       (8,45,1,NOW(),NOW()),
+       (8,46,1,NOW(),NOW()),
+       (8,47,1,NOW(),NOW()),
+       (8,48,1,NOW(),NOW()),
+       (8,49,1,NOW(),NOW()),
+       (8,50,1,NOW(),NOW()),
+       (8,55,1,NOW(),NOW()),
+       (8,56,1,NOW(),NOW()),
+       (8,57,1,NOW(),NOW()),
+       (8,58,1,NOW(),NOW()),
+       (8,59,1,NOW(),NOW()),
+       (8,60,1,NOW(),NOW()),
+       (8,61,1,NOW(),NOW()),
+       (8,62,1,NOW(),NOW()),
+       (8,63,1,NOW(),NOW()),
+       (8,64,1,NOW(),NOW()),
+       (8,65,1,NOW(),NOW()),
+       (8,66,1,NOW(),NOW()),
+       (8,67,1,NOW(),NOW()),
+       (8,68,1,NOW(),NOW()),
+       (8,71,1,NOW(),NOW());
+
+/*
+拥有所有功能的角色权限
+*/
+INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
+VALUES (2,1,1,NOW(),NOW()),
+       (2,2,1,NOW(),NOW()),
+       (2,3,1,NOW(),NOW()),
+       (2,4,1,NOW(),NOW()),
+       (2,5,1,NOW(),NOW()),
+       (2,6,1,NOW(),NOW()),
+       (2,7,1,NOW(),NOW()),
+       (2,8,1,NOW(),NOW()),
+       (2,9,1,NOW(),NOW()),
+       (2,10,1,NOW(),NOW()),
+       (2,11,1,NOW(),NOW()),
+       (2,12,1,NOW(),NOW()),
+       (2,13,1,NOW(),NOW()),
+       (2,14,1,NOW(),NOW()),
+       (2,15,1,NOW(),NOW()),
+       (2,16,1,NOW(),NOW()),
+       (2,17,1,NOW(),NOW()),
+       (2,18,1,NOW(),NOW()),
+       (2,19,1,NOW(),NOW()),
+       (2,20,1,NOW(),NOW()),
+       (2,21,1,NOW(),NOW()),
+       (2,22,1,NOW(),NOW()),
+       (2,23,1,NOW(),NOW()),
+       (2,24,1,NOW(),NOW()),
+       (2,25,1,NOW(),NOW()),
+       (2,26,1,NOW(),NOW()),
+       (2,27,1,NOW(),NOW()),
+       (2,28,1,NOW(),NOW()),
+       (2,29,1,NOW(),NOW()),
+       (2,30,1,NOW(),NOW()),
+       (2,31,1,NOW(),NOW()),
+       (2,32,1,NOW(),NOW()),
+       (2,33,1,NOW(),NOW()),
+       (2,34,1,NOW(),NOW()),
+       (2,35,1,NOW(),NOW()),
+       (2,36,1,NOW(),NOW()),
+       (2,37,1,NOW(),NOW()),
+       (2,38,1,NOW(),NOW()),
+       (2,39,1,NOW(),NOW()),
+       (2,40,1,NOW(),NOW()),
+       (2,41,1,NOW(),NOW()),
+       (2,42,1,NOW(),NOW()),
+       (2,43,1,NOW(),NOW()),
+       (2,44,1,NOW(),NOW()),
+       (2,45,1,NOW(),NOW()),
+       (2,46,1,NOW(),NOW()),
+       (2,47,1,NOW(),NOW()),
+       (2,48,1,NOW(),NOW()),
+       (2,49,1,NOW(),NOW()),
+       (2,50,1,NOW(),NOW()),
+       (2,51,1,NOW(),NOW()),
+       (2,52,1,NOW(),NOW()),
+       (2,53,1,NOW(),NOW()),
+       (2,54,1,NOW(),NOW()),
+       (2,55,1,NOW(),NOW()),
+       (2,56,1,NOW(),NOW()),
+       (2,57,1,NOW(),NOW()),
+       (2,58,1,NOW(),NOW()),
+       (2,59,1,NOW(),NOW()),
+       (2,60,1,NOW(),NOW()),
+       (2,61,1,NOW(),NOW()),
+       (2,62,1,NOW(),NOW()),
+       (2,63,1,NOW(),NOW()),
+       (2,64,1,NOW(),NOW()),
+       (2,65,1,NOW(),NOW()),
+       (2,66,1,NOW(),NOW()),
+       (2,67,1,NOW(),NOW()),
+       (2,68,1,NOW(),NOW()),
+       (2,69,1,NOW(),NOW()),
+       (2,70,1,NOW(),NOW()),
+       (5,71,1,NOW(),NOW()),
+       (5,1,1,NOW(),NOW()),
+       (5,2,1,NOW(),NOW()),
+       (5,3,1,NOW(),NOW()),
+       (5,4,1,NOW(),NOW()),
+       (5,5,1,NOW(),NOW()),
+       (5,6,1,NOW(),NOW()),
+       (5,7,1,NOW(),NOW()),
+       (5,8,1,NOW(),NOW()),
+       (5,9,1,NOW(),NOW()),
+       (5,10,1,NOW(),NOW()),
+       (5,11,1,NOW(),NOW()),
+       (5,12,1,NOW(),NOW()),
+       (5,13,1,NOW(),NOW()),
+       (5,14,1,NOW(),NOW()),
+       (5,15,1,NOW(),NOW()),
+       (5,16,1,NOW(),NOW()),
+       (5,17,1,NOW(),NOW()),
+       (5,18,1,NOW(),NOW()),
+       (5,19,1,NOW(),NOW()),
+       (5,20,1,NOW(),NOW()),
+       (5,21,1,NOW(),NOW()),
+       (5,22,1,NOW(),NOW()),
+       (5,23,1,NOW(),NOW()),
+       (5,24,1,NOW(),NOW()),
+       (5,25,1,NOW(),NOW()),
+       (5,26,1,NOW(),NOW()),
+       (5,27,1,NOW(),NOW()),
+       (5,28,1,NOW(),NOW()),
+       (5,29,1,NOW(),NOW()),
+       (5,30,1,NOW(),NOW()),
+       (5,31,1,NOW(),NOW()),
+       (5,32,1,NOW(),NOW()),
+       (5,33,1,NOW(),NOW()),
+       (5,34,1,NOW(),NOW()),
+       (5,35,1,NOW(),NOW()),
+       (5,36,1,NOW(),NOW()),
+       (5,37,1,NOW(),NOW()),
+       (5,38,1,NOW(),NOW()),
+       (5,39,1,NOW(),NOW()),
+       (5,40,1,NOW(),NOW()),
+       (5,41,1,NOW(),NOW()),
+       (5,42,1,NOW(),NOW()),
+       (5,43,1,NOW(),NOW()),
+       (5,44,1,NOW(),NOW()),
+       (5,45,1,NOW(),NOW()),
+       (5,46,1,NOW(),NOW()),
+       (5,47,1,NOW(),NOW()),
+       (5,48,1,NOW(),NOW()),
+       (5,49,1,NOW(),NOW()),
+       (5,50,1,NOW(),NOW()),
+       (5,51,1,NOW(),NOW()),
+       (5,52,1,NOW(),NOW()),
+       (5,53,1,NOW(),NOW()),
+       (5,54,1,NOW(),NOW()),
+       (5,55,1,NOW(),NOW()),
+       (5,56,1,NOW(),NOW()),
+       (5,57,1,NOW(),NOW()),
+       (5,58,1,NOW(),NOW()),
+       (5,59,1,NOW(),NOW()),
+       (5,60,1,NOW(),NOW()),
+       (5,61,1,NOW(),NOW()),
+       (5,62,1,NOW(),NOW()),
+       (5,63,1,NOW(),NOW()),
+       (5,64,1,NOW(),NOW()),
+       (5,65,1,NOW(),NOW()),
+       (5,66,1,NOW(),NOW()),
+       (5,67,1,NOW(),NOW()),
+       (5,68,1,NOW(),NOW()),
+       (5,69,1,NOW(),NOW()),
+       (5,70,1,NOW(),NOW()),
+       (5,71,1,NOW(),NOW());
+
+/*
+ 获取用户id和名称列表
+ */
+INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
+VALUES (6,69,1,NOW(),NOW()),
+       (7,69,1,NOW(),NOW()),
+       (8,69,1,NOW(),NOW());
+
+INSERT INTO t_page_function(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+VALUES ('获取manage银行信息', 1, 28, '28,29,72', 1, 2, NULL, '/api/robot/getBankList', 1, '获取manage银行信息',NOW(), NOW());
+INSERT INTO t_page_function(name,app_id,parent_id,id_path,is_leaf,type,url,api_pattern,status,comments,created_time,modified_time)
+VALUES ('获取manage场景信息', 1, 28, '28,29,73', 1, 2, NULL, '/api/robot/getBusiness', 1, '获取manage场景信息',NOW(), NOW());
+
+INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
+VALUES(1,72,1,NOW(),NOW());
+INSERT INTO t_role_page_function(role_id,page_function_id,app_id,created_time,modified_time)
+VALUES(1,73,1,NOW(),NOW());

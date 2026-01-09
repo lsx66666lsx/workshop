@@ -1,0 +1,28 @@
+package com.mjoys.workshop.core.controller;
+
+import com.mjoys.workshop.common.constants.MessageBeanT;
+import com.mjoys.workshop.core.service.biz.RobotManageService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/robot")
+public class RobotController {
+    @Autowired
+    private RobotManageService robotManageService;
+    @GetMapping("/getBankList")
+    public MessageBeanT getBankList(){
+        return MessageBeanT.success(robotManageService.getBankList());
+    }
+
+    @GetMapping("/getBusiness")
+    public MessageBeanT getBusiness(@RequestParam("id")Integer id){
+        if(id == null){
+            return MessageBeanT.fail("参数不能为空");
+        }
+        return MessageBeanT.success(robotManageService.getBusiness(id));
+    }
+}

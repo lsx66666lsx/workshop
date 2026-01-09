@@ -22,5 +22,4 @@ public class MybatisPlusConfig {
         interceptor.addInnerInterceptor(paginationInterceptor);
         return interceptor;
     }
-
 }

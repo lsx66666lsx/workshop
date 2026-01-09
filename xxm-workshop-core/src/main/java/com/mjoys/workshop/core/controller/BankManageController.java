@@ -55,12 +55,19 @@ public class BankManageController {
             log.error("参数中存在null值");
             return MessageBeanT.fail("参数中存在null值");
         }
-        BankInfoVo bankInfoVo=bankInfoManageService.getBankInfo(new BankInfoDto().
+        BankInfoVo bankInfoVo1=bankInfoManageService.getBankInfo(new BankInfoDto().
                 setBankNumber(bankInfoDto.getBankNumber()).
                 setUseStatus(BusinessConstants.ContactInfo.ENABLED));
-        if (bankInfoVo!=null){
+        if (bankInfoVo1!=null){
             log.error("银行编号重复");
             return MessageBeanT.fail("银行编号重复");
+        }
+        BankInfoVo bankInfoVo2 = bankInfoManageService.getBankInfo(new BankInfoDto().
+                setBankNumber(bankInfoDto.getBankName()).
+                setUseStatus(BusinessConstants.ContactInfo.ENABLED));
+        if (bankInfoVo2!=null){
+            log.error("银行名称重复");
+            return MessageBeanT.fail("银行名称重复");
         }
         Boolean result = bankInfoManageService.addBankInfo(bankInfoDto.setUseStatus(BusinessConstants.ContactInfo.ENABLED).
                 setCreatedBy(mjoysUser.getUsername()).
