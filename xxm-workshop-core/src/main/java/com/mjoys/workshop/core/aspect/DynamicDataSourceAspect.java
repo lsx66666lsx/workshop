@@ -14,7 +14,7 @@ import java.lang.reflect.Method;
 @Aspect
 @Component
 @Slf4j
-@Order(1) // 保证该切面在事务切面之前执行
+@Order(0) // 保证该切面在事务切面之前执行
 public class DynamicDataSourceAspect {
 
     @Around("within(com.mjoys.workshop.core.service.biz.RobotManageService) && @within(dataSource)")
