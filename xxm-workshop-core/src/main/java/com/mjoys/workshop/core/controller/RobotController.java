@@ -17,13 +17,11 @@ public class RobotController {
     @Autowired
     private RobotManageService robotManageService;
     @GetMapping("/getBankList")
-    @DataSource(BusinessConstants.DataSorce.DATASOURCE_NAME_SECOND)
     public MessageBeanT getBankList(){
         return MessageBeanT.success(robotManageService.getBankList());
     }
 
     @GetMapping("/getBusiness")
-    @DataSource(BusinessConstants.DataSorce.DATASOURCE_NAME_SECOND)
     public MessageBeanT getBusiness(@RequestParam("id")Integer id){
         if(id == null){
             return MessageBeanT.fail("参数不能为空");
