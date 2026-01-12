@@ -13,54 +13,64 @@ import org.springframework.util.StringUtils;
 @Aspect
 @Component
 @Slf4j
-@Order(-1) // 保证该切面在事务切面之前执行
+@Order(-100) // 保证该切面在事务切面之前执行
 public class DynamicDataSourceAspect {
 
     // 匹配所有带有@DataSource注解的类或方法
     @Pointcut("@within(com.mjoys.workshop.core.annotation.DataSource) || @annotation(com.mjoys.workshop.core.annotation.DataSource)")
     public void dataSourcePointCut() {}
 
-    @Around("dataSourcePointCut()")
+    // 额外匹配RobotManageService的所有方法，确保即使注解不生效也能切换数据源
+    @Pointcut("execution(* com.mjoys.workshop.core.service.biz.RobotManageService.*(..))")
+    public void robotManageServicePointCut() {}
+
+    @Around("dataSourcePointCut() || robotManageServicePointCut()")
     public Object around(ProceedingJoinPoint point) throws Throwable {
-        // 1. 获取目标类和方法上的@DataSource注解
-        DataSource classAnnotation = point.getTarget().getClass().getAnnotation(DataSource.class);
-        MethodSignature signature = (MethodSignature) point.getSignature();
-        DataSource methodAnnotation = signature.getMethod().getAnnotation(DataSource.class);
+        String newDataSource = null;
         
-        // 2. 方法注解优先级高于类注解
-        DataSource targetAnnotation = methodAnnotation != null ? methodAnnotation : classAnnotation;
+        // 1. 检查是否是RobotManageService的方法
+        boolean isRobotManageService = point.getTarget().getClass().getName().contains("RobotManageService");
         
-        if (targetAnnotation != null) {
-            // 3. 获取数据源名称
-            String newDataSource = targetAnnotation.value();
+        if (isRobotManageService) {
+            // RobotManageService固定使用第二个数据源
+            newDataSource = com.mjoys.workshop.common.constants.BusinessConstants.DataSorce.DATASOURCE_NAME_SECOND;
+        } else {
+            // 2. 获取目标类和方法上的@DataSource注解
+            DataSource classAnnotation = point.getTarget().getClass().getAnnotation(DataSource.class);
+            MethodSignature signature = (MethodSignature) point.getSignature();
+            DataSource methodAnnotation = signature.getMethod().getAnnotation(DataSource.class);
             
-            // 4. 验证数据源名称是否为空
-            if (StringUtils.isEmpty(newDataSource)) {
-                log.warn("数据源名称为空，使用默认数据源");
-                // 数据源名称为空，不设置，使用默认数据源
-                return point.proceed();
-            }
+            // 3. 方法注解优先级高于类注解
+            DataSource targetAnnotation = methodAnnotation != null ? methodAnnotation : classAnnotation;
             
-            // 5. 记录旧的数据源
-            String oldDataSource = DynamicDataSource.getDataSource();
-            
-            try {
-                // 6. 设置新的数据源
-                DynamicDataSource.setDataSource(newDataSource);
-                log.info("切换数据源到: {}", newDataSource);
-                // 7. 执行目标方法
-                return point.proceed();
-            } catch (Exception e) {
-                log.error("业务方法执行异常", e);
-                throw e; // 重新抛出异常
-            } finally {
-                // 8. 【关键】无论如何，最终都要清理数据源
-                DynamicDataSource.clearDataSource();
-                log.debug("清理数据源上下文");
+            if (targetAnnotation != null) {
+                // 4. 获取数据源名称
+                newDataSource = targetAnnotation.value();
             }
         }
         
-        // 没有@DataSource注解，使用默认数据源
-        return point.proceed();
+        // 5. 验证数据源名称是否为空
+        if (StringUtils.isEmpty(newDataSource)) {
+            // 数据源名称为空，使用默认数据源
+            return point.proceed();
+        }
+        
+        // 6. 记录旧的数据源
+        String oldDataSource = DynamicDataSource.getDataSource();
+        
+        try {
+            // 7. 设置新的数据源
+            DynamicDataSource.setDataSource(newDataSource);
+            log.info("切换数据源到: {}", newDataSource);
+            // 8. 执行目标方法
+            return point.proceed();
+        } catch (Exception e) {
+            log.error("业务方法执行异常", e);
+            throw e; // 重新抛出异常
+        } finally {
+            // 9. 【关键】无论如何，最终都要清理数据源
+            DynamicDataSource.clearDataSource();
+            log.debug("清理数据源上下文");
+        }
     }
 }
