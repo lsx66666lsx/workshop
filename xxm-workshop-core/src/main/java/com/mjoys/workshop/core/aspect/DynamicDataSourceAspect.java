@@ -7,14 +7,11 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-import org.aspectj.lang.reflect.MethodSignature;
-
-import java.lang.reflect.Method;
 
 @Aspect
 @Component
 @Slf4j
-@Order(0) // 保证该切面在事务切面之前执行
+@Order(-1) // 保证该切面在事务切面之前执行
 public class DynamicDataSourceAspect {
 
     @Around("within(com.mjoys.workshop.core.service.biz.RobotManageService) && @within(dataSource)")
