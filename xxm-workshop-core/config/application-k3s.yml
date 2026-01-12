@@ -27,7 +27,7 @@ spring:
       maxPoolPreparedStatementPerConnectionSize: 40
       connectionProperties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=1500
     datasource2:
-      url: jdbc:mysql://mysql.mjoys:3306/xxm_workshop?allowMultiQueries=true&useLocalSessionState=true&useOldAliasMetadataBehavior=true&useSSL=false&useTimezone=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
+      url: jdbc:mysql://mysql.mjoys:3306/voice_robot?allowMultiQueries=true&useLocalSessionState=true&useOldAliasMetadataBehavior=true&useSSL=false&useTimezone=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
       username: root
       password: Mjoys@123
       #password: mghF9f7b/CCNHsgKVP+byCjalB4a9GjB/uLJVwAV1ph3YSdotK16mNFL9h3fKgqcWB7U+jPiLdovX2/dpSI+fw==
