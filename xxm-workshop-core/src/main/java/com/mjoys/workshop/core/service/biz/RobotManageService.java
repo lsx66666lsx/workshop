@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-@DataSource(BusinessConstants.DataSorce.DATASOURCE_NAME_SECOND)
+
 public class RobotManageService {
     @Autowired
     private RobotService robotService;
