@@ -20,11 +20,11 @@ public class DynamicDataSourceAspect {
     @Pointcut("@within(com.mjoys.workshop.core.annotation.DataSource) || @annotation(com.mjoys.workshop.core.annotation.DataSource)")
     public void dataSourcePointCut() {}
 
-    // 额外匹配RobotManageService的所有方法，确保即使注解不生效也能切换数据源
-    @Pointcut("execution(* com.mjoys.workshop.core.service.biz.RobotManageService.*(..))")
-    public void robotManageServicePointCut() {}
+//    // 额外匹配RobotManageService的所有方法，确保即使注解不生效也能切换数据源
+//    @Pointcut("execution(* com.mjoys.workshop.core.service.biz.RobotManageService.*(..))")
+//    public void robotManageServicePointCut() {}
 
-    @Around("dataSourcePointCut() || robotManageServicePointCut()")
+    @Around("dataSourcePointCut()")
     public Object around(ProceedingJoinPoint point) throws Throwable {
         String newDataSource = null;
         
