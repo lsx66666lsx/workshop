@@ -71,9 +71,9 @@ public class RolePageApiCheckFilter implements Filter {
         api_patterns.add("/api/v1/auth/logout");
         api_patterns.add("/api/v1/auth/token");
         api_patterns.add("/v1/auth/login");
-//        api_patterns.add("/workOrderManage/addWorkOrder");
-//        api_patterns.add("/workOrderManage/getWorkOrderOtherInfo/{id}");
-//        api_patterns.add("/workOrderManage/getWorkOrderDetail/{id}");
+//        api_patterns.add("/api/workOrderManage/addWorkOrder");
+//        api_patterns.add("/workOrderManage/getWorkOrderOtherInfo");
+//        api_patterns.add("/workOrderManage/getWorkOrderDetail");
 //        api_patterns.add("/workOrderManage/addRemark");
 //        api_patterns.add("/workOrderManage/getWorkOrderDynamic");
 //        api_patterns.add("/workOrderManage/uploadAttachment");
@@ -83,8 +83,13 @@ public class RolePageApiCheckFilter implements Filter {
 //        api_patterns.add("/workOrderManage/updateStatus");
 //        api_patterns.add("/v1/user/getUserIdAndName");
 //        api_patterns.add("/bank/manage/getBankIdAndNameList");
-//        api_patterns.add("/workOrderManage/getWorkOrderList");
+//        api_patterns.add("/api/workOrderManage/getWorkOrderList");
 //        api_patterns.add("/workOrderManage/cancel");
-//        api_patterns.add("/v1/user/getUserIdAndName");
+//        api_patterns.add("/v1/role/getRoleUserList");
+//        api_patterns.add("/workOrderManage/getAcceptItems");
+//        api_patterns.add("/release/manage/delReleaseVersion");
+//        api_patterns.add("/robot/getBankList");
+//        api_patterns.add("/robot/getBusiness");
+        api_patterns.add("/api/feignManage/export_biz");
     }
 }

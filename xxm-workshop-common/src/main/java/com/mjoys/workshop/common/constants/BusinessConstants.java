@@ -164,4 +164,8 @@ public class BusinessConstants {
         public static final String DATASOURCE_NAME_FIRST = "workshop";
         public static final String DATASOURCE_NAME_SECOND = "voice_robot";
     }
+    public final class SecurityConstants {
+        public static final String FROM = "from";
+        public static final String FROM_IN = "in";
+    }
 }
