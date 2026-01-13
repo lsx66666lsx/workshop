@@ -10,7 +10,7 @@ spring:
     name: xxm-workshop
   config:
     activate:
-      on-profile: k3s
+      on-profile: dev
 logging:
   config: classpath:logback-config.xml
   file:
