@@ -18,10 +18,11 @@ public interface ManageFeignClient {
     /*
      *导出场景
      */
-    @PostMapping("v1/oper/export_biz")
+    @PostMapping("/v1/oper/export_biz")
     MessageBeanT exportBiz(
             @RequestBody ExportBiz exportBiz,
-            @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from); // 新增用户信息请求头
+            @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
+            @RequestHeader("userInfo") String uerInfoStr); // 新增用户信息请求头
 
     /**
      *导出任务列表

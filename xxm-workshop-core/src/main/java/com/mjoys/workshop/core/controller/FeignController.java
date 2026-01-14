@@ -32,7 +32,6 @@ public class FeignController {
         if (currentUser != null) {
             try {
                 userInfoStr = objectMapper.writeValueAsString(currentUser);
-                exportBiz.setUserInfoStr(userInfoStr);
             } catch (JsonProcessingException e) {
                 log.error("序列化用户信息失败", e);
             }
@@ -41,6 +40,7 @@ public class FeignController {
         // 传递用户信息
         return manageFeignClient.exportBiz(
                 exportBiz,
-                BusinessConstants.SecurityConstants.FROM_IN);
+                BusinessConstants.SecurityConstants.FROM_IN,
+                userInfoStr);
     }
 }
