@@ -1,5 +1,6 @@
 package com.mjoys.workshop.core.controller;
 
+import cn.hutool.json.JSONUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mjoys.workshop.common.constants.BusinessConstants;
@@ -30,11 +31,7 @@ public class FeignController {
         // 将用户对象序列化为JSON字符串
         String userInfoStr = null;
         if (currentUser != null) {
-            try {
-                userInfoStr = objectMapper.writeValueAsString(currentUser);
-            } catch (JsonProcessingException e) {
-                log.error("序列化用户信息失败", e);
-            }
+            userInfoStr = JSONUtil.toJsonStr(currentUser);
         }
 
         // 传递用户信息
