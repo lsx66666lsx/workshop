@@ -6,7 +6,7 @@ eureka:
     register-with-eureka: true #是否向服务注册中心注册自己
     fetch-registry: true #是否检索服务
     service-url: #服务注册中心的配置内容，指定服务注册中心的位置
-      defaultZone: http://192.168.187.113:8851/eureka/
+      defaultZone: http://xxm-api-eureka.mjoys:8851/eureka/
 feign:
   client:
     config:
