@@ -12,7 +12,7 @@ import javax.validation.constraints.NotNull;
 
 
 @Component
-@FeignClient(name = "XXM-MANAGE", url = "http://192.168.173.179:8061")
+@FeignClient(name = "XXM-MANAGE")
 public interface ManageFeignClient {
 
     /*
