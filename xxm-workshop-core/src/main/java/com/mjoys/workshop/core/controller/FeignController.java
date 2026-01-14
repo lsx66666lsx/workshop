@@ -22,7 +22,7 @@ public class FeignController {
     @Autowired
     private ObjectMapper objectMapper; // 用于JSON序列化
 
-    @PostMapping("export_biz") // 注意：原接口是@PostMapping，FeignController也要保持一致
+    @PostMapping("export_biz")
     public MessageBeanT exportBiz(
             @RequestBody ManageFeignClient.ExportBiz exportBiz,
             @AuthenticationPrincipal MjoysUser currentUser) { // 获取当前登录用户
@@ -32,6 +32,7 @@ public class FeignController {
         if (currentUser != null) {
             try {
                 userInfoStr = objectMapper.writeValueAsString(currentUser);
+                exportBiz.setUserInfoStr(userInfoStr);
             } catch (JsonProcessingException e) {
                 log.error("序列化用户信息失败", e);
             }
@@ -40,7 +41,6 @@ public class FeignController {
         // 传递用户信息
         return manageFeignClient.exportBiz(
                 exportBiz,
-                BusinessConstants.SecurityConstants.FROM_IN,
-                userInfoStr);
+                BusinessConstants.SecurityConstants.FROM_IN);
     }
 }

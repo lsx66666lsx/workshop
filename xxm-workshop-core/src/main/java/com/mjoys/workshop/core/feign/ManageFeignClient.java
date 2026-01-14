@@ -21,8 +21,7 @@ public interface ManageFeignClient {
     @PostMapping("/v1/oper/export_biz")
     MessageBeanT exportBiz(
             @RequestBody ExportBiz exportBiz,
-            @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
-            @RequestHeader(value = "userInfo", required = false) String userInfo); // 新增用户信息请求头
+            @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from); // 新增用户信息请求头
 
     /**
      *导出任务列表
@@ -45,6 +44,8 @@ public interface ManageFeignClient {
         private Integer is_change_common=1;
         @NotNull
         private Integer biz_id;
+
+        private String userInfoStr; //传递用户信息
     }
     @Data
     @Accessors(chain = true)
