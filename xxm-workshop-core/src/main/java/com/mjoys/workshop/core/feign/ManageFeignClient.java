@@ -18,7 +18,7 @@ public interface ManageFeignClient {
     /*
      *导出场景
      */
-    @PostMapping("/api/v1/oper/export_biz")
+    @PostMapping("v1/oper/export_biz")
     MessageBeanT exportBiz(
             @RequestBody ExportBiz exportBiz,
             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from); // 新增用户信息请求头

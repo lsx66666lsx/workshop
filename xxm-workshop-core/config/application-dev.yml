@@ -14,9 +14,6 @@ feign:
         connect-timeout: 5000  # 连接超时时间，单位毫秒
         read-timeout: 10000
 #MYSQL
-spring:
-  application:
-    name: xxm-workshop
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     datasource1:
