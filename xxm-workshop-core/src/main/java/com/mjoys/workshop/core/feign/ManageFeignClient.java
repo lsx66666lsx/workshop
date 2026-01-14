@@ -12,7 +12,7 @@ import javax.validation.constraints.NotNull;
 
 
 @Component
-@FeignClient(name = "XXM-WORKSHOP", url = "http://192.168.173.179:8061")
+@FeignClient(name = "XXM-MANAGE", url = "http://192.168.173.179:8061")
 public interface ManageFeignClient {
 
     /*
@@ -22,7 +22,7 @@ public interface ManageFeignClient {
     MessageBeanT exportBiz(
             @RequestBody ExportBiz exportBiz,
             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
-            @RequestHeader(value = "X-User-Info", required = false) String userInfo); // 新增用户信息请求头
+            @RequestHeader(value = "userInfo", required = false) String userInfo); // 新增用户信息请求头
 
     /**
      *导出任务列表
