@@ -28,16 +28,16 @@ public class FeignController {
             @RequestBody ManageFeignClient.ExportBiz exportBiz,
             @AuthenticationPrincipal MjoysUser currentUser) { // 获取当前登录用户
 
-        // 将用户对象序列化为JSON字符串
-        String userInfoStr = null;
+        Integer userId = null;
+
         if (currentUser != null) {
-            userInfoStr = JSONUtil.toJsonStr(currentUser);
+            userId = currentUser.getId();
         }
 
         // 传递用户信息
         return manageFeignClient.exportBiz(
                 exportBiz,
                 BusinessConstants.SecurityConstants.FROM_IN,
-                userInfoStr);
+                userId);
     }
 }

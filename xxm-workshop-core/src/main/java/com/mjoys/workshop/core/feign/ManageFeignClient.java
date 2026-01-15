@@ -22,7 +22,7 @@ public interface ManageFeignClient {
     MessageBeanT exportBiz(
             @RequestBody ExportBiz exportBiz,
             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
-            @RequestHeader("userInfo") String uerInfoStr); // 新增用户信息请求头
+            @RequestParam("userId") Integer uerId); // 新增用户信息请求头
 
     /**
      *导出任务列表
