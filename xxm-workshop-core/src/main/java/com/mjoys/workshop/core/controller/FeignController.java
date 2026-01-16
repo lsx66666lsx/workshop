@@ -39,13 +39,19 @@ public class FeignController {
 
     @GetMapping("/export_job_list")
     public MessageBeanT exportJobList(
-            @RequestBody PageData pageData,
+            @RequestParam(name = "page" , required = false) Integer page,
+            @RequestParam(name = "pageSize" , required = false) Integer pageSize,
+            @RequestParam(name = "orderBy" , required = false) String orderBy,
             @AuthenticationPrincipal MjoysUser currentUser) {
         Integer userId = null;
 
         if (currentUser != null) {
             userId = currentUser.getId();
         }
+        PageData pageData = new PageData();
+        pageData.setPage(page);
+        pageData.setPageSize(pageSize);
+        pageData.setOrderBy(orderBy);
 
         return manageFeignClient.exportJobList(
                 pageData,
