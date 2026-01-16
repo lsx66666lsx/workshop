@@ -37,7 +37,7 @@ public class FeignController {
 
     @GetMapping("/export_job_list")
     public MessageBeanT exportJobList(
-            @ModelAttribute ManageFeignClient.PageData pageData,
+            @RequestBody ManageFeignClient.PageData pageData,
             @AuthenticationPrincipal MjoysUser currentUser) {
         Integer userId = null;
 
