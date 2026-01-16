@@ -3,6 +3,8 @@ package com.mjoys.workshop.core.controller;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
+import com.mjoys.workshop.core.dto.request.ExportBiz;
+import com.mjoys.workshop.core.dto.request.PageData;
 import com.mjoys.workshop.core.feign.ManageFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +21,7 @@ public class FeignController {
 
     @PostMapping("export_biz")
     public MessageBeanT exportBiz(
-            @RequestBody ManageFeignClient.ExportBiz exportBiz,
+            @RequestBody ExportBiz exportBiz,
             @AuthenticationPrincipal MjoysUser currentUser) { // 获取当前登录用户
 
         Integer userId = null;
@@ -37,7 +39,7 @@ public class FeignController {
 
     @GetMapping("/export_job_list")
     public MessageBeanT exportJobList(
-            @RequestBody ManageFeignClient.PageData pageData,
+            @RequestBody PageData pageData,
             @AuthenticationPrincipal MjoysUser currentUser) {
         Integer userId = null;
 
