@@ -1,8 +1,5 @@
 package com.mjoys.workshop.core.controller;
 
-import cn.hutool.json.JSONUtil;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
@@ -19,9 +16,6 @@ import org.springframework.web.bind.annotation.*;
 public class FeignController {
     @Autowired
     private ManageFeignClient manageFeignClient;
-
-    @Autowired
-    private ObjectMapper objectMapper; // 用于JSON序列化
 
     @PostMapping("export_biz")
     public MessageBeanT exportBiz(
@@ -40,4 +34,36 @@ public class FeignController {
                 BusinessConstants.SecurityConstants.FROM_IN,
                 userId);
     }
+
+    @GetMapping("/export_job_list")
+    public MessageBeanT exportJobList(
+            @ModelAttribute ManageFeignClient.PageData pageData,
+            @AuthenticationPrincipal MjoysUser currentUser) {
+        Integer userId = null;
+
+        if (currentUser != null) {
+            userId = currentUser.getId();
+        }
+
+        return manageFeignClient.exportJobList(
+                pageData,
+                BusinessConstants.SecurityConstants.FROM_IN,
+                userId);
+    }
+    @GetMapping("/export_job_download")
+    public void exportJobDownload(
+            @RequestParam(name = "task_id", required = false) Integer task_id,
+            @AuthenticationPrincipal MjoysUser currentUser) {
+        Integer userId = null;
+
+        if (currentUser != null) {
+            userId = currentUser.getId();
+        }
+
+        manageFeignClient.downloadJobData(
+                task_id,
+                BusinessConstants.SecurityConstants.FROM_IN,
+                userId);
+    }
+
 }

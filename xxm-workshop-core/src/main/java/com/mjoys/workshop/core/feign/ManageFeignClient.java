@@ -4,6 +4,7 @@ import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
@@ -28,15 +29,17 @@ public interface ManageFeignClient {
      *导出任务列表
      */
     @GetMapping("/v1/robot/export_job/list")
-    MessageBeanT exportJobList(@RequestBody PageData pageData,
-                               @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from);
+    MessageBeanT exportJobList(@ModelAttribute PageData pageData,
+                               @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
+                               @RequestParam("userId") Integer uerId);
 
     /**
      * 下载任务数据
      */
     @GetMapping("/v1/robot/export_job/download")
     void downloadJobData(@RequestParam(name = "task_id", required = false) Integer task_id,
-                         @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from);
+                         @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
+                         @RequestParam(name = "userId", required = false) Integer userId);
 
 
     @Data
@@ -45,8 +48,6 @@ public interface ManageFeignClient {
         private Integer is_change_common=1;
         @NotNull
         private Integer biz_id;
-
-        private String userInfoStr; //传递用户信息
     }
     @Data
     @Accessors(chain = true)
@@ -60,5 +61,16 @@ public interface ManageFeignClient {
         public String sortField;
         public String sortDirection;
 
+        public PageData(Integer page, Integer pageSize, String orderBy) {
+            this.page = page;
+            this.pageSize = pageSize;
+            this.orderBy = orderBy;
+        }
+
+        public void setDefaultOrderBy(String defaultOrderBy){
+            if(Strings.isBlank(this.orderBy)){
+                this.orderBy=defaultOrderBy;
+            }
+        }
     }
 }
