@@ -27,7 +27,7 @@ public interface ManageFeignClient {
      *导出任务列表
      */
     @GetMapping("/v1/robot/export_job/list")
-    MessageBeanT exportJobList(@ModelAttribute PageData pageData,
+    MessageBeanT exportJobList(@RequestParam Integer page, @RequestParam Integer pageSize, @RequestParam String orderBy,
                                @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
                                @RequestParam("userId") Integer uerId);
 

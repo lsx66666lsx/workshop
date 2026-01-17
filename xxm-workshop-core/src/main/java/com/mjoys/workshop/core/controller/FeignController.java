@@ -48,13 +48,7 @@ public class FeignController {
         if (currentUser != null) {
             userId = currentUser.getId();
         }
-        PageData pageData = new PageData();
-        pageData.setPage(page);
-        pageData.setPageSize(pageSize);
-        pageData.setOrderBy(orderBy);
-
-        return manageFeignClient.exportJobList(
-                pageData,
+        return manageFeignClient.exportJobList(page,pageSize,orderBy,
                 BusinessConstants.SecurityConstants.FROM_IN,
                 userId);
     }
