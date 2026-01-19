@@ -93,5 +93,6 @@ public class RolePageApiCheckFilter implements Filter {
         api_patterns.add("/api/feignManage/export_biz");
         api_patterns.add("/api/feignManage/export_job_list");
         api_patterns.add("/api/feignManage/export_job_download");
+        api_patterns.add("/api/feignManage/bank/export");
     }
 }

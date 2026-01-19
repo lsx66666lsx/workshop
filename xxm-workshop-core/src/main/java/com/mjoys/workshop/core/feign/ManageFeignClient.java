@@ -1,5 +1,6 @@
 package com.mjoys.workshop.core.feign;
 
+import cn.hutool.json.JSONObject;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.dto.request.ExportBiz;
@@ -41,4 +42,8 @@ public interface ManageFeignClient {
                          @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
                          @RequestParam(name = "userId", required = false) Integer userId);
 
+    @PostMapping("v1/bank/export")
+    MessageBeanT exportBank(@RequestBody JSONObject jsonObject,
+                            @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
+                            @RequestParam("userId") Integer userId);
 }

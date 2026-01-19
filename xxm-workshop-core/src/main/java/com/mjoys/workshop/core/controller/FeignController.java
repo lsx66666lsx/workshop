@@ -1,5 +1,6 @@
 package com.mjoys.workshop.core.controller;
 
+import cn.hutool.json.JSONObject;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
@@ -64,6 +65,22 @@ public class FeignController {
 
         manageFeignClient.downloadJobData(
                 task_id,
+                BusinessConstants.SecurityConstants.FROM_IN,
+                userId);
+    }
+
+    @PostMapping("/bank/export")
+    public MessageBeanT exportBank(
+            @RequestBody JSONObject jsonObject,
+            @AuthenticationPrincipal MjoysUser currentUser) {
+        Integer userId = null;
+
+        if (currentUser != null) {
+            userId = currentUser.getId();
+        }
+
+        return manageFeignClient.exportBank(
+                jsonObject,
                 BusinessConstants.SecurityConstants.FROM_IN,
                 userId);
     }
