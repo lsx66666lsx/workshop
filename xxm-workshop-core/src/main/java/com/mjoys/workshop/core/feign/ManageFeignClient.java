@@ -18,21 +18,21 @@ public interface ManageFeignClient {
     /*
      *导出场景
      */
-    @PostMapping("/v1/oper/export_biz")
+    @GetMapping("/v1/oper/export_biz")
     MessageBeanT exportBiz(
-            @RequestBody ExportBiz exportBiz,
+            @RequestParam(name = "biz_id") Integer biz_id,
             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
             @RequestParam("userId") Integer uerId); // 新增用户信息请求头
 
-    /**
-     *导出任务列表
-     */
-    @GetMapping("/v1/robot/export_job/list")
-    MessageBeanT exportJobList(@RequestParam(name = "page" , required = false) Integer page,
-                               @RequestParam(name = "pageSize" , required = false) Integer pageSize,
-                               @RequestParam(name = "orderBy" , required = false) String orderBy,
-                               @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
-                               @RequestParam("userId") Integer uerId);
+//    /**
+//     *导出任务列表
+//     */
+//    @GetMapping("/v1/robot/export_job/list")
+//    MessageBeanT exportJobList(@RequestParam(name = "page" , required = false) Integer page,
+//                               @RequestParam(name = "pageSize" , required = false) Integer pageSize,
+//                               @RequestParam(name = "orderBy" , required = false) String orderBy,
+//                               @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
+//                               @RequestParam("userId") Integer uerId);
 
     /**
      * 下载任务数据
@@ -42,8 +42,11 @@ public interface ManageFeignClient {
                          @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
                          @RequestParam(name = "userId", required = false) Integer userId);
 
-    @PostMapping("v1/bank/export")
-    MessageBeanT exportBank(@RequestBody JSONObject jsonObject,
+    /**
+     * 导出机构
+     */
+    @GetMapping("v1/bank/export")
+    MessageBeanT exportBank(@RequestParam(name = "account_id") Integer account_id,
                             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
                             @RequestParam("userId") Integer userId);
 }
