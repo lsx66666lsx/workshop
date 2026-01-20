@@ -49,7 +49,7 @@ public class BankManageController {
     public MessageBeanT addBankInfo(@RequestBody BankRequest bankRequest,
                                     @AuthenticationPrincipal MjoysUser mjoysUser) {
         BankInfoDto bankInfoDto = bankRequest.getBankInfoDto();
-        if(bankInfoDto.getId()==null||bankInfoDto.getBankNumber()==null||StringUtils.isBlank(bankInfoDto.getBankName())||
+        if(bankInfoDto.getBankNumber()==null||StringUtils.isBlank(bankInfoDto.getBankName())||
                 bankInfoDto.getAreaDirectorId()==null||bankInfoDto.getOperationManagerId()==null||
                 bankInfoDto.getOperationStatus()== null || StringUtils.isBlank(bankInfoDto.getReleaseVersion())){
             log.error("参数中存在null值");
