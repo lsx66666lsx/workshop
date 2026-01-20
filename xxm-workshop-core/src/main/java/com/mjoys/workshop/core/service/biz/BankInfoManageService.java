@@ -116,10 +116,10 @@ public class BankInfoManageService {
     }
 
     public List<OrderBankVO> getBankIdAndNameList() {
-        List<BankInfoEntity> bankList = bankInfoService.getBaseMapper().selectList(new QueryWrapper<BankInfoEntity>().select("id", "bank_name"));
+        List<BankInfoEntity> bankList = bankInfoService.getBaseMapper().selectList(new QueryWrapper<BankInfoEntity>().select("id", "bank_name", "bank_number"));
         if(bankList == null){
             return Collections.emptyList();
         }
-        return bankList.stream().map(bank -> new OrderBankVO().setBankId(bank.getId()).setBankName(bank.getBankName())).collect(Collectors.toList());
+        return bankList.stream().map(bank -> new OrderBankVO().setBankId(bank.getId()).setBankName(bank.getBankName()).setBankNumber(bank.getBankNumber())).collect(Collectors.toList());
     }
 }
