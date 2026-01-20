@@ -73,7 +73,6 @@ public class WorkOrderManageService {
                 log.error("工单银行信息不存在: {}", workOrder.getBankId());
                 throw new BusinessException("工单银行信息不存在");
             }
-            UserEntity userInfo = userService.getUserInfo(new UserDto().setId(workOrderDTO.getEngineerId()));
 
             workOrder.setStatus(BusinessConstants.WorkOrder.ORDER_WAIT_APPROVAL)
                     .setCreator(username)

@@ -14,9 +14,9 @@ public class WorkOrderDetailVO extends WorkOrderVO {
     private Integer engineerId;
     //摸象工程人员姓名
     private String engineerName;
-    //行方技术对接人
+    //行方联系人
     private String bankContact;
-    //行方技术对接人手机号
+    //行方联系人手机号
     private String bankContactPhone;
     //银行编号（manage银行id）
     private Integer bankNumber;
