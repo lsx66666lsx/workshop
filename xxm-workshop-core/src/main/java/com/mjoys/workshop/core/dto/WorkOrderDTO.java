@@ -110,6 +110,10 @@ public class WorkOrderDTO implements Serializable {
     private LocalDate deployTime;
 
     /**
+     * 场景id
+     */
+    private Integer bizId;
+    /**
      * 测试场景
      */
     @NotBlank(message = "测试场景不能为空")

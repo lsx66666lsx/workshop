@@ -24,7 +24,7 @@ public class BankInfoVo {
     /**
      * 银行编号
      */
-    private String bankNumber;
+    private Integer bankNumber;
 
     /**
      * 银行名称

@@ -32,7 +32,7 @@ public class BankInfoEntity {
      * 银行编号
      */
     @TableField(value = "bank_number")
-    private String bankNumber;
+    private Integer bankNumber;
 
     /**
      * 银行名称

@@ -27,7 +27,7 @@ DROP TABLE IF EXISTS t_bank_info;
 CREATE TABLE t_bank_info
 (
     id                     int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    bank_number          varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '银行编号',
+    bank_number          int                                                             NOT NULL COMMENT '银行编号',
     bank_name            varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '银行名称',
     area_director_id     int                                                           NOT NULL COMMENT '大区负责人ID',
     operation_manager_id int                                                           NOT NULL COMMENT '运营经理ID',
@@ -709,6 +709,7 @@ CREATE TABLE t_work_order
     remark             text                               null comment '工单备注',
     director_id        int                                not null comment '工单负责人id',
     bank_manager_id    int                                not null comment '银行运营经理id',
+    biz_id             int                                null comment '场景id',
     UNIQUE INDEX idx_order_number (order_number ASC) USING BTREE,
     INDEX idx_status (status ASC) USING BTREE
 )   ENGINE = InnoDB

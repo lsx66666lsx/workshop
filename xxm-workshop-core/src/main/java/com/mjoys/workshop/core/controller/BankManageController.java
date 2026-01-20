@@ -49,7 +49,7 @@ public class BankManageController {
     public MessageBeanT addBankInfo(@RequestBody BankRequest bankRequest,
                                     @AuthenticationPrincipal MjoysUser mjoysUser) {
         BankInfoDto bankInfoDto = bankRequest.getBankInfoDto();
-        if(StringUtils.isBlank(bankInfoDto.getBankNumber())||StringUtils.isBlank(bankInfoDto.getBankName())||
+        if(bankInfoDto.getId()==null||bankInfoDto.getBankNumber()==null||StringUtils.isBlank(bankInfoDto.getBankName())||
                 bankInfoDto.getAreaDirectorId()==null||bankInfoDto.getOperationManagerId()==null||
                 bankInfoDto.getOperationStatus()== null || StringUtils.isBlank(bankInfoDto.getReleaseVersion())){
             log.error("参数中存在null值");
@@ -63,7 +63,7 @@ public class BankManageController {
             return MessageBeanT.fail("银行编号重复");
         }
         BankInfoVo bankInfoVo2 = bankInfoManageService.getBankInfo(new BankInfoDto().
-                setBankNumber(bankInfoDto.getBankName()).
+                setBankName(bankInfoDto.getBankName()).
                 setUseStatus(BusinessConstants.ContactInfo.ENABLED));
         if (bankInfoVo2!=null){
             log.error("银行名称重复");
@@ -83,7 +83,7 @@ public class BankManageController {
     public MessageBeanT updateBankInfo(@RequestBody BankRequest bankRequest,
                                     @AuthenticationPrincipal MjoysUser mjoysUser) {
         BankInfoDto bankInfoDto = bankRequest.getBankInfoDto();
-        if(StringUtils.isBlank(bankInfoDto.getBankNumber())||StringUtils.isBlank(bankInfoDto.getBankName())||
+        if(bankInfoDto.getBankNumber()==null||StringUtils.isBlank(bankInfoDto.getBankName())||
                 bankInfoDto.getAreaDirectorId()==null||bankInfoDto.getOperationManagerId()==null||
                 bankInfoDto.getOperationStatus()== null || StringUtils.isBlank(bankInfoDto.getReleaseVersion())||
                 bankInfoDto.getId()==null){

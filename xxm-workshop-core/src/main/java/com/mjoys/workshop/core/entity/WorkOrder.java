@@ -133,7 +133,11 @@ public class WorkOrder implements Serializable {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate deployTime;
 
-
+    /**
+     * 场景id
+     */
+    @TableField("biz_id")
+    private Integer bizId;
     /**
      * 测试场景
      */
