@@ -18,6 +18,8 @@ public class WorkOrderDetailVO extends WorkOrderVO {
     private String bankContact;
     //行方技术对接人手机号
     private String bankContactPhone;
+    //银行编号（manage银行id）
+    private Integer bankNumber;
     //场景id
     private Integer bizId;
     //测试场景

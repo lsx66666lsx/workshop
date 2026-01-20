@@ -313,6 +313,7 @@ public class WorkOrderManageService {
         Map<Integer, String> userMap = userInfo.stream().collect(Collectors.toMap(UserEntity::getId, UserEntity::getName));
         workOrderDetailVO.setOrderName(bankName + WorkOrderEnum.OrderType.getByCode(workOrder.getType()).getDesc() + "工单");
         workOrderDetailVO.setBankName(bankName);
+        workOrderDetailVO.setBankNumber(bank.getBankNumber());
         workOrderDetailVO.setEngineerName(userMap.get(workOrder.getEngineerId()));
         workOrderDetailVO.setDirectorName(userMap.get(workOrder.getDirectorId()));
         if(workOrder.getAttachmentId() != null){

@@ -112,6 +112,7 @@ public class WorkOrderDTO implements Serializable {
     /**
      * 场景id
      */
+    @NotNull(message = "场景id不能为空")
     private Integer bizId;
     /**
      * 测试场景
