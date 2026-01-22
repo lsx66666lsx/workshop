@@ -1,8 +1,7 @@
 package com.mjoys.workshop.core.dto;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 
 @Data
@@ -13,6 +12,11 @@ public class WorkOrderVoiceResourceDTO {
     private Integer id;
 
     /**
+     * 银行ID
+     */
+    private Integer bankId;
+
+    /**
      * 关联的工单ID
      */
     private Integer workOrderId;
@@ -20,29 +24,53 @@ public class WorkOrderVoiceResourceDTO {
     /**
      * ASR厂商：1-思必驰, 2-科大讯飞, 3-摸象
      */
-    @NotNull(message = "ASR厂商不能为空")
-    @Min(value = 1, message = "ASR厂商值无效")
-    @Max(value = 3, message = "ASR厂商值无效")
+    @NotNull
     private Integer asrVendor;
 
     /**
      * ASR并发数
      */
-    @NotNull(message = "ASR并发数不能为空")
+    @NotNull
     private Integer asrConcurrency;
 
     /**
-     * TTS厂商：1-思必驰, 2-科大讯飞, 3-摸象
+     * TTS厂商：0-不需要，1-思必驰, 2-科大讯飞, 3-摸象
      */
-    @NotNull(message = "TTS厂商不能为空")
-    @Min(value = 1, message = "ASR厂商值无效")
-    @Max(value = 3, message = "ASR厂商值无效")
+    @NotNull
     private Integer ttsVendor;
 
     /**
      * TTS并发数
      */
-    @NotNull(message = "TTS并发数不能为空")
+    @NotNull
     private Integer ttsConcurrency;
+
+    /**
+     * 是否拥有GPU：0-否，1-是
+     */
+    private Integer isGpu;
+
+    /**
+     * 是否需要提供耳麦
+     */
+    @NotNull
+    private Integer isHeadset;
+
+    /**
+     * 耳麦说明
+     */
+    private String headsetDesc;
+
+    /**
+     * 电话类型：1-Linphone,2-MicroSIP,3-小象通，4-硬电话
+     */
+    @NotNull
+    private Integer phoneType;
+
+    /**
+     * 备注
+     */
+    @TableField("remark")
+    private String remark;
 }
 

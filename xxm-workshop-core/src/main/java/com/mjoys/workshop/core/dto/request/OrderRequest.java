@@ -21,8 +21,6 @@ public class OrderRequest {
     @Valid
     @NotNull(message = "语音资源信息不能为空")
     private WorkOrderVoiceResourceDTO voiceResourceDTO;
-    @Valid
+
     private List<WorkOrderLineResourceDTO> lineResourceList;
-    @Valid
-    private List<WorkOrderServerDeviceDTO> serverDeviceList;
 }

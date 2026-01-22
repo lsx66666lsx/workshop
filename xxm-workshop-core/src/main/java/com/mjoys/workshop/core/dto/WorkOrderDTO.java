@@ -38,45 +38,13 @@ public class WorkOrderDTO implements Serializable {
     private Integer bankId;
 
     /**
-     * 工单状态:-1-已取消,0-审批未通过,1-待审批,2-待沙箱环境部署, 3-待沙箱环境验收,  4-待生产环境部署, 5-待生产环境验收, 6-已完成
+     * 工单状态:-1-已取消，1-已完成，2-待审批，3-审批未通过，4-待沙箱环境部署，5-待沙箱环境验收，6-沙箱环境验收未通过，7-待测试环境部署，8-待测试环境验收，9-测试环境验收未通过，10-待生产环境部署，11-待生产环境验收，12-生产环境验收未通过
      */
-    //private Integer status;
+    private Integer status;
 
     /**
-     * 创建人
+     * 摸象工程人员ID
      */
-    //@Size(max = 50, message = "创建人姓名长度不能超过50位")
-    //private String creator;
-
-    /**
-     * 负责人
-     */
-    //private String director;
-
-    /**
-     * 创建时间
-     */
-    //@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    //@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    //private LocalDateTime createTime;
-
-    /**
-     * 更新人
-     */
-    //@Size(max = 50, message = "更新人姓名长度不能超过50位")
-    //private String updater;
-
-    /**
-     * 更新时间
-     */
-    //@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    //@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    //private LocalDateTime updateTime;
-
-    /**
-     * 摸象工程人员
-     */
-    //@NotNull(message = "工程人员不能为空")
     private Integer engineerId;
 
     /**
@@ -87,7 +55,7 @@ public class WorkOrderDTO implements Serializable {
     private String bankContact;
 
     /**
-     * 行方联系人手机号
+     * 行方联系人电话
      */
     @NotBlank(message = "手机号不能为空")
     private String bankContactPhone;
@@ -102,7 +70,7 @@ public class WorkOrderDTO implements Serializable {
 
 
     /**
-     * 部署实施时间
+     * 计划部署时间
      */
     @NotNull(message = "部署实施日期不能为空")
     @JsonFormat(pattern = "yyyy-MM-dd")
@@ -110,20 +78,29 @@ public class WorkOrderDTO implements Serializable {
     private LocalDate deployTime;
 
     /**
+     * 是否部署测试环境
+     */
+    @NotNull(message = "是否部署测试环境不能为空")
+    private Integer isDeployTest;
+
+
+    /**
      * 场景id
      */
     @NotNull(message = "场景id不能为空")
     private Integer bizId;
-    /**
-     * 测试场景
-     */
-    @NotBlank(message = "测试场景不能为空")
-    private String testScene;
 
     /**
      * 账号清单文件附件id
      */
     private Integer attachmentId;
+
+    /**
+     * 服务器需求
+     */
+    private String server;
+
+
 
     /**
      * 工单备注

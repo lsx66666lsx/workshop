@@ -15,13 +15,13 @@ public class WorkOrderLineResourceDTO {
     /**
      * 线路类型
      */
-    @NotBlank(message = "线路类型不能为空")
+
     private String lineType;
 
     /**
      * 线路并发数
      */
-    @NotNull(message = "线路并发数不能为空")
+
     private Integer concurrency;
 
     /**
