@@ -22,18 +22,24 @@ public class WorkOrderDetailVO extends WorkOrderVO {
     private Integer bankNumber;
     //场景id
     private Integer bizId;
-    //测试场景
-    private String testScene;
+    //测试场景名称
+    private String bizName;
     //部署实施地址
     private String deployAddress;
-    //部署实施日期
+    //计划部署时间
     @JsonFormat(pattern = "yyyy-MM-dd")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate deployTime;
+    private LocalDate planDeployTime;
+    //是否部署测试环境
+    private Integer isDeployTest;
     //账号清单文件附件id
     private Integer attachmentId;
     //账号清单文件名称
     private String attachmentName;
     //账号清单原始文件名
     private String originalFileName;
+    //服务器需求
+    private String server;
+    //是否需要耳麦
+    private Integer isHeadset;
 }

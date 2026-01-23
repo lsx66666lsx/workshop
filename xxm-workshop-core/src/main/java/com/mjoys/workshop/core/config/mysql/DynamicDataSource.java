@@ -19,13 +19,13 @@ public class DynamicDataSource extends AbstractRoutingDataSource {
     @Override
     protected Object determineCurrentLookupKey() {
         String dataSource = getDataSource();
-        log.debug("当前数据源: {}", dataSource);
+        log.info("当前数据源: {}", dataSource);
         // 如果数据源为null，返回默认数据源名称
         return dataSource != null ? dataSource : BusinessConstants.DataSorce.DATASOURCE_NAME_FIRST;
     }
 
     public static void setDataSource(String dataSource) {
-        log.debug("设置数据源为: {}", dataSource);
+        log.info("设置数据源为: {}", dataSource);
         CONTEXT_HOLDER.set(dataSource);
     }
 

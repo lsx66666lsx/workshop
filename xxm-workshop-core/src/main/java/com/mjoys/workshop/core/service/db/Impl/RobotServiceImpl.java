@@ -28,5 +28,8 @@ public class RobotServiceImpl implements RobotService {
         return businessMapper.getBusiness(id);
     }
 
-
+    @Override
+    public String getBizName(Integer bizId) {
+        return businessMapper.getBizName(bizId);
+    }
 }

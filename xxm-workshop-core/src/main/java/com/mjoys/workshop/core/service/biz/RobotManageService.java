@@ -12,18 +12,21 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-
+@DataSource(BusinessConstants.DataSorce.DATASOURCE_NAME_SECOND)
 public class RobotManageService {
     @Autowired
     private RobotService robotService;
 
-    @DataSource(BusinessConstants.DataSorce.DATASOURCE_NAME_SECOND)
     public List<ManageBankVO> getBankList() {
         return robotService.getBankList();
     }
 
-    @DataSource(BusinessConstants.DataSorce.DATASOURCE_NAME_SECOND)
     public List<BusinessVO> getBusiness(Integer id) {
         return robotService.getBusiness(id);
     }
+
+    public String getBizName(Integer bizId){
+        return robotService.getBizName(bizId);
+    }
+
 }

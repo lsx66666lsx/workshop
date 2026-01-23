@@ -1,7 +1,6 @@
 package com.mjoys.workshop.core.service.biz;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -53,6 +52,8 @@ public class WorkOrderManageService {
     private IBankInfoService bankInfoService;
     @Autowired
     private IUserService userService;
+    @Autowired
+    private RobotManageService robotManageService;
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -256,20 +257,28 @@ public class WorkOrderManageService {
             throw new BusinessException("银行不存在");
         }
 
-        //银行名称
         String bankName = bank.getBankName();
         List<UserEntity> userInfo = userService.getUserInfoByIdList(Arrays.asList(workOrder.getDirectorId(), workOrder.getEngineerId()));
         Map<Integer, String> userMap = userInfo.stream().collect(Collectors.toMap(UserEntity::getId, UserEntity::getName));
+        //工单名称
         workOrderDetailVO.setOrderName(bankName + WorkOrderEnum.OrderType.getByCode(workOrder.getType()).getDesc() + "工单");
+        //银行名称
         workOrderDetailVO.setBankName(bankName);
+        //银行编号
         workOrderDetailVO.setBankNumber(bank.getBankNumber());
-        workOrderDetailVO.setEngineerName(userMap.get(workOrder.getEngineerId()));
-        workOrderDetailVO.setDirectorName(userMap.get(workOrder.getDirectorId()));
+        //工程人员名称
+        workOrderDetailVO.setEngineerName(userMap.getOrDefault(workOrder.getEngineerId(), ""));
+        //负责人名称
+        workOrderDetailVO.setDirectorName(userMap.getOrDefault(workOrder.getDirectorId(), ""));
         if(workOrder.getAttachmentId() != null){
             //设置原始清单文件名
             workOrderDetailVO.setOriginalFileName(attachmentService.getById(workOrder.getAttachmentId()).getFileName());
             workOrderDetailVO.setAttachmentName(bankName + "账号清单");
         }
+        //场景名称
+        workOrderDetailVO.setBizName(robotManageService.getBizName(workOrder.getBizId()));
+        //是否需要耳麦
+        workOrderDetailVO.setIsHeadset(voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getWorkOrderId, id).one().getIsHeadset());
         return workOrderDetailVO;
     }
 
