@@ -431,7 +431,7 @@ public class WorkOrderManageService {
                 )
                 .eq(pageQuery.getBankId() != null, WorkOrder::getBankId, pageQuery.getBankId())
                 .eq(pageQuery.getType() != null, WorkOrder::getType, pageQuery.getType())
-                .in(pageQuery.getStatus() != null,WorkOrder::getStatus, pageQuery.getStatus())
+                .in(CollectionUtils.isNotEmpty(pageQuery.getStatus()),WorkOrder::getStatus, pageQuery.getStatus())
                 .eq(pageQuery.getDirectorId() != null, WorkOrder::getDirectorId, pageQuery.getDirectorId())
                 .page(pageQuery.toMpPage("update_time", false));
         List<WorkOrder> records = page.getRecords();
@@ -440,7 +440,7 @@ public class WorkOrderManageService {
         }
         //查询银行信息
         List<Integer> bankIdList = records.stream().map(WorkOrder::getBankId).distinct().collect(Collectors.toList());
-        Map<Integer, String> bankMap = new HashMap<>();
+        Map<Integer, String> bankMap = new HashMap<>(bankIdList.size());
         if(!bankIdList.isEmpty()){
             List<BankInfoEntity> bankInfoEntities = bankInfoService.getBaseMapper().selectBatchIds(bankIdList);
             bankMap = bankInfoEntities.stream().collect(Collectors.toMap(BankInfoEntity::getId, BankInfoEntity::getBankName));
