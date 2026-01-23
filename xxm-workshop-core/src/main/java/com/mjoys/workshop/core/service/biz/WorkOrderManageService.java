@@ -58,35 +58,37 @@ public class WorkOrderManageService {
     @Transactional(rollbackFor = Exception.class)
     public boolean addWorkOrder(OrderRequest orderRequest, String username) {
         try {
-            WorkOrderDTO workOrderDTO = orderRequest.getWorkOrderDTO();
+            // 工单基本信息
+            WorkOrder workOrder = BeanUtil.toBean(orderRequest.getWorkOrderDTO(), WorkOrder.class);
 
             // 工单动态信息
             List<WorkOrderDynamic> dynamicList = new ArrayList<>();
 
-            // 工单基本信息
-            WorkOrder workOrder = BeanUtil.toBean(workOrderDTO, WorkOrder.class);
+
             //工单编号
             workOrder.setOrderNumber(workOrderNumberGenenator.generateOrderWithNumber());
+
             //银行信息
-            BankInfoEntity bankInfo = bankInfoService.getById(workOrder.getBankId());
+            Integer bankId = workOrder.getBankId();
+            BankInfoEntity bankInfo = bankInfoService.getById(bankId);
             if(bankInfo == null){
-                log.error("工单银行信息不存在: {}", workOrder.getBankId());
+                log.error("工单银行信息不存在: {}", bankId);
                 throw new BusinessException("工单银行信息不存在");
             }
 
-            workOrder.setStatus(BusinessConstants.WorkOrder.ORDER_WAIT_APPROVAL)
+            workOrder.setStatus(BusinessConstants.WorkOrder.ORDER_PENDING_APPROVAL)
                     .setCreator(username)
                     .setUpdater(username)
                     .setBankManagerId(Integer.valueOf(bankInfo.getOperationManagerId()))
-                    .setDirectorId(workOrder.getEngineerId());
+                    .setDirectorId(BusinessConstants.WorkOrder.FIRST_DEPLOY_ORDER_DEFAULT_USER_ID);
             workOrderService.save(workOrder);
 
             //工单id
             Integer workOrderId = workOrder.getId();
 
             //设置清单文件状态为使用中
-            if(workOrderDTO.getAttachmentId() != null){
-                attachmentService.updateById(new WorkOrderAttachment().setId(workOrderDTO.getAttachmentId()).setWorkOrderId(workOrderId).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
+            if(workOrder.getAttachmentId() != null){
+                attachmentService.updateById(new WorkOrderAttachment().setId(workOrder.getAttachmentId()).setWorkOrderId(workOrderId).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
             }
 
             dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
@@ -95,29 +97,20 @@ public class WorkOrderManageService {
             WorkOrderVoiceResource voiceResource = BeanUtil.toBean(orderRequest.getVoiceResourceDTO(), WorkOrderVoiceResource.class);
             //保存工单语音资源信息
             if(voiceResource != null){
-                voiceResourceService.save(voiceResource.setWorkOrderId(workOrderId));
-                dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
+                voiceResourceService.save(voiceResource.setWorkOrderId(workOrderId).setBankId(bankId));
+                dynamicList.add(new WorkOrderDynamic().setBankId(bankId).setWorkOrderId(workOrderId)
                         .setOperateInfo(username + "保存了工单"+ workOrder.getOrderNumber() +"的语音资源信息"));
             }
             // 保存工单线路信息
             if(CollectionUtils.isNotEmpty(orderRequest.getLineResourceList())){
                 lineResourceService.saveBatch(orderRequest.getLineResourceList().stream().map(lineResource -> {
                     WorkOrderLineResource workOrderLineResource = BeanUtil.toBean(lineResource, WorkOrderLineResource.class);
-                    return workOrderLineResource.setWorkOrderId(workOrderId);
+                    return workOrderLineResource.setWorkOrderId(workOrderId).setBankId(bankId);
                 }).collect(Collectors.toList()));
                 dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
                         .setOperateInfo(username + "保存了工单" + workOrder.getOrderNumber() + "的线路信息"));
             }
 
-            // 保存工单设备信息
-            if(CollectionUtils.isNotEmpty(orderRequest.getServerDeviceList())){
-                serverDeviceService.saveBatch((orderRequest.getServerDeviceList().stream().map( serverDevice -> {
-                    WorkOrderServerDevice workOrderServerDevice = BeanUtil.toBean(serverDevice, WorkOrderServerDevice.class);
-                    return workOrderServerDevice.setWorkOrderId(workOrderId);
-                }).collect(Collectors.toList())));
-                dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                        .setOperateInfo(username + "保存了工单" + workOrder.getOrderNumber() + "的设备信息"));
-            }
             // 记录日志到工单状态表
             dynamicService.saveBatch(dynamicList);
 
@@ -132,7 +125,6 @@ public class WorkOrderManageService {
     public boolean updateWorkOrder(WorkOrderDTO workOrderDTO,
                                    WorkOrderVoiceResourceDTO voiceResourceDTO,
                                    List<WorkOrderLineResourceDTO> lineResourceList,
-                                   List<WorkOrderServerDeviceDTO> serverDeviceList,
                                    String username) {
         try {
             Integer workOrderId = workOrderDTO.getId();
@@ -142,48 +134,26 @@ public class WorkOrderManageService {
                 throw new BusinessException("工单不存在");
             }
             List<WorkOrderDynamic> dynamicList = new ArrayList<>();
+
             String oldFilePathToDelete = null; // 记录待删除的旧文件路径
 
-            // 1. 先查询现有附件信息，不立即删除
-            WorkOrderAttachment existingAttachment = attachmentService.getOne(
-                    new QueryWrapper<WorkOrderAttachment>().lambda()
-                            .eq(WorkOrderAttachment::getWorkOrderId, workOrderId)
-                            .eq(WorkOrderAttachment::getAttachmentType,
-                                    BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_LIST)
-                            .eq(WorkOrderAttachment::getStatus,
-                                    BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE)
-            );
-
-            // 2. 处理附件逻辑变更
-            if (workOrderDTO.getAttachmentId() != null) {
-                if (existingAttachment == null) {
-                    WorkOrderAttachment newAttachment = new WorkOrderAttachment()
-                            .setId(workOrderDTO.getAttachmentId())
-                            .setWorkOrderId(workOrderId)
-                            .setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE);
-                    attachmentService.updateById(newAttachment);
-                } else if (!workOrderDTO.getAttachmentId().equals(existingAttachment.getId())) {
-                    // 附件变更，记录旧文件路径供事务提交后删除
-                    oldFilePathToDelete = existingAttachment.getFilePath();
-
-                    // 更新附件关联
-                    WorkOrderAttachment newAttachment = new WorkOrderAttachment()
-                            .setId(workOrderDTO.getAttachmentId())
-                            .setWorkOrderId(workOrderId)
-                            .setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE);
-                    attachmentService.updateById(newAttachment);
-
-                    // 移除旧附件记录
-                    attachmentService.removeById(existingAttachment.getId());
+            Integer oldAttachmentId = old.getAttachmentId();
+            Integer newAttachmentId = workOrderDTO.getAttachmentId();
+            //旧工单附件id是否与新工单附件id一致
+            if(!Objects.equals(oldAttachmentId, newAttachmentId)){
+                //不一致，如果旧工单附件id不为null，删除旧工单附件,并记录要删除的文件
+                if(oldAttachmentId != null){
+                    oldFilePathToDelete = attachmentService.getById(old.getAttachmentId()).getFilePath();
+                    acceptItemService.removeById(old.getAttachmentId());
                 }
-                //附件未变化时，不做处理
-            } else if(existingAttachment != null ) {
-                //把附件清空
-                oldFilePathToDelete = existingAttachment.getFilePath();
-                attachmentService.removeById(existingAttachment.getId());
-                // 如果要强制设置为 null，需要使用 UpdateWrapper
-                workOrderService.update(new WorkOrder().setAttachmentId(null),
-                        new UpdateWrapper<WorkOrder>().eq("id", workOrderId));
+                //新工单附件id不为null，更新新工单附件状态为使用中
+                if(newAttachmentId != null){
+                    attachmentService.updateById(new WorkOrderAttachment().setId(newAttachmentId).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
+                } else {
+                    //新工单附件为null，则更新工单中附件id为null
+                    //如果要强制设置为 null，需要使用 UpdateWrapper
+                    workOrderService.update(new WorkOrder().setAttachmentId(null), new UpdateWrapper<WorkOrder>().eq("id", workOrderId));
+                }
             }
 
             // 3. 更新工单基本信息（核心操作前置）
@@ -195,11 +165,8 @@ public class WorkOrderManageService {
                     .setOperateInfo(username + "编辑了工单：" + old.getOrderNumber()));
 
             //删除旧线路信息
-            lineResourceService.remove(new QueryWrapper<WorkOrderLineResource>().lambda()
+            lineResourceService.remove(new UpdateWrapper<WorkOrderLineResource>().lambda()
                     .eq(WorkOrderLineResource::getWorkOrderId, workOrderId));
-            //删除旧设备信息
-            serverDeviceService.remove(new QueryWrapper<WorkOrderServerDevice>().lambda()
-                    .eq(WorkOrderServerDevice::getWorkOrderId, workOrderId));
             // 4. 重建相关资源
             if (CollectionUtils.isNotEmpty(lineResourceList)) {
                 List<WorkOrderLineResource> resourceList = lineResourceList.stream().map(lineResource -> {
@@ -209,16 +176,11 @@ public class WorkOrderManageService {
                 updateLineResources(workOrderId, resourceList, dynamicList, username);
             }
 
-            if (CollectionUtils.isNotEmpty(serverDeviceList)) {
-                List<WorkOrderServerDevice> deviceList = serverDeviceList.stream().map(device -> {
-                    WorkOrderServerDevice serverDevice = BeanUtil.toBean(device, WorkOrderServerDevice.class);
-                    return serverDevice.setWorkOrderId(workOrderId);
-                }).collect(Collectors.toList());
-                updateServerDevices(workOrderId, deviceList, dynamicList, username);
-            }
-
+            //删除旧语音资源信息
+            voiceResourceService.remove(new UpdateWrapper<WorkOrderVoiceResource>().lambda().eq(WorkOrderVoiceResource::getWorkOrderId, workOrderId));
             if (voiceResourceDTO != null) {
-                voiceResourceService.updateById(BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class)
+                voiceResourceService.save(BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class)
+                        .setBankId(workOrderDTO.getBankId())
                         .setWorkOrderId(workOrderId));
                 dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
                         .setOperateInfo(username + "更新了工单的语音资源信息"));
@@ -251,7 +213,7 @@ public class WorkOrderManageService {
         }
     }
 
-    //删除并重建线路资源
+    //重建线路资源
     private void updateLineResources(Integer workOrderId,
                                      List<WorkOrderLineResource> lineResourceList,
                                      List<WorkOrderDynamic> dynamicList,
@@ -264,18 +226,6 @@ public class WorkOrderManageService {
         }
     }
 
-    //删除并重建设备资源
-    private void updateServerDevices(Integer workOrderId,
-                                     List<WorkOrderServerDevice> serverDeviceList,
-                                     List<WorkOrderDynamic> dynamicList,
-                                     String username) {
-        if (CollectionUtils.isNotEmpty(serverDeviceList)) {
-            serverDeviceList.forEach(item -> item.setWorkOrderId(workOrderId));
-            serverDeviceService.saveBatch(serverDeviceList);
-            dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                    .setOperateInfo(username + "更新了工单的设备资源信息"));
-        }
-    }
 
     @Transactional(rollbackFor = Exception.class)
     public int saveFileInfo(String fileName, String filePath, Integer workOrderId, Integer fileType, String username) {
@@ -336,7 +286,7 @@ public class WorkOrderManageService {
              workOrderOtherVO.setLineResourceVOList(BeanUtil.copyToList(lineResourceList, WorkOrderLineResourceVO.class));
          }
         //查询设备信息
-        List<WorkOrderServerDevice> serverDeviceList = serverDeviceService.lambdaQuery().eq(WorkOrderServerDevice::getWorkOrderId, id).list();
+        List<WorkOrderServerDevice> serverDeviceList = serverDeviceService.lambdaQuery().eq(WorkOrderServerDevice::getBankId, id).list();
          if (CollectionUtils.isNotEmpty(serverDeviceList)){
              workOrderOtherVO.setServerDeviceVOList(BeanUtil.copyToList(serverDeviceList, WorkOrderServerDeviceVO.class));
          }
@@ -379,9 +329,9 @@ public class WorkOrderManageService {
                 throw new BusinessException("工单不存在");
             }
             if ((acceptDTO.getAcceptType().equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX) &&
-                    !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_SANDBOX_ACCEPT)) ||
+                    !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY)) ||
                     (acceptDTO.getAcceptType().equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT) &&
-                            !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PRODUCT_ACCEPT))) {
+                            !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY))) {
                 throw new BusinessException("工单状态异常：验收类型与工单状态不匹配");
             }
             //更新工单状态
@@ -460,11 +410,11 @@ public class WorkOrderManageService {
     private String generateOperateType(Integer status, Integer isPass) {
         if(status.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED) && isPass == 1){
             return "提交审批了工单，备注：";
-        } else if(status.equals(BusinessConstants.WorkOrder.ORDER_WAIT_APPROVAL)){
+        } else if(status.equals(BusinessConstants.WorkOrder.ORDER_PENDING_APPROVAL)){
             return isPass == 1 ? "审批通过了工单，审批意见：" : "拒绝了工单，审批意见：";
-        } else if(status.equals(BusinessConstants.WorkOrder.ORDER_SANDBOX_DEPLOY)){
+        } else if(status.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY)){
             return "完成了沙箱环境部署，备注：";
-        } else if(status.equals(BusinessConstants.WorkOrder.ORDER_PRODUCT_DEPLOY)){
+        } else if(status.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY)){
             return "完成了线上环境部署，备注：";
         }else {
             throw new BusinessException("未知的工单状态");
@@ -516,7 +466,7 @@ public class WorkOrderManageService {
 
     @Transactional(rollbackFor = Exception.class)
     public boolean cancel(Integer workOrderId, String message, String username) {
-        workOrderService.updateById(new WorkOrder().setId(workOrderId).setStatus(BusinessConstants.WorkOrder.ORDER_CANCELED));
+        workOrderService.updateById(new WorkOrder().setId(workOrderId).setStatus(BusinessConstants.WorkOrder.ORDER_CANCELLED));
         dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setOperateInfo(username + "取消了工单，审批意见：" + message));
         return true;
     }

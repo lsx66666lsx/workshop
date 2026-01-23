@@ -111,17 +111,23 @@ public class BusinessConstants {
         public static String check_login_limit_time_redis_pre = "check_login_limit_time_";
     }
     public static class WorkOrder {
+        //工单创建后默认负责人（车财德）
+        public static final Integer FIRST_DEPLOY_ORDER_DEFAULT_USER_ID = 8;
         public static final String WORK_ORDER_NUMBER_PRE = "TASK";
-        //工单状态:-1-已取消,0-审批未通过,1-待审批,2-待沙箱环境部署, 3-待沙箱环境验收,  4-待生产环境部署, 5-待生产环境验收, 6-已完成
-        public static final Integer ORDER_CANCELED = -1;
-        public static final Integer ORDER_APPROVAL_REJECTED = 0;
-        public static final Integer ORDER_WAIT_APPROVAL = 1;
-        public static final Integer ORDER_SANDBOX_DEPLOY = 2;
-        public static final Integer ORDER_SANDBOX_ACCEPT = 3;
-        public static final Integer ORDER_PRODUCT_DEPLOY = 4;
-        public static final Integer ORDER_PRODUCT_ACCEPT = 5;
-        public static final Integer ORDER_COMPLETED = 6;
-
+        //工单状态:-1-已取消，1-已完成，2-待审批，3-审批未通过，4-待沙箱环境部署，5-待沙箱环境验收，6-沙箱环境验收未通过，7-待测试环境部署，8-待测试环境验收，9-测试环境验收未通过，10-待生产环境部署，11-待生产环境验收，12-生产环境验收未通过
+        public static final Integer ORDER_CANCELLED = -1;//已取消
+        public static final Integer ORDER_COMPLETED = 0;//已完成
+        public static final Integer ORDER_PENDING_APPROVAL = 2;//待审批
+        public static final Integer ORDER_APPROVAL_REJECTED = 3;//审批未通过
+        public static final Integer ORDER_PENDING_SANDBOX_DEPLOY = 4;//待沙箱环境部署
+        public static final Integer ORDER_PENDING_SANDBOX_VERIFY = 5;//待沙箱环境验收
+        public static final Integer ORDER_SANDBOX_VERIFY_REJECTED = 6;//沙箱环境验收未通过
+        public static final Integer ORDER_PENDING_TEST_DEPLOY = 7;//待测试环境部署
+        public static final Integer ORDER_PENDING_TEST_VERIFY = 8;//待测试环境验收
+        public static final Integer ORDER_TEST_VERIFY_REJECTED = 9;//测试环境验收未通过
+        public static final Integer ORDER_PENDING_PROD_DEPLOY = 10;//待生产环境部署
+        public static final Integer ORDER_PENDING_PROD_VERIFY = 11; //待生产环境验收
+        public static final Integer ORDER_PROD_VERIFY_REJECTED = 12;//生产环境验收未通过
     }
     public static class WorkOrderAttachment{
 
@@ -146,18 +152,18 @@ public class BusinessConstants {
     public static class WorkOrderManagerStatus {
         // 定义需要返回 bankManager 的状态集合
         public static final Set<Integer> BANK_MANAGER_STATUSES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-                WorkOrder.ORDER_CANCELED,
-                WorkOrder.ORDER_SANDBOX_ACCEPT,
-                WorkOrder.ORDER_PRODUCT_ACCEPT,
+                WorkOrder.ORDER_CANCELLED,
+                WorkOrder.ORDER_PENDING_SANDBOX_VERIFY,
+                WorkOrder.ORDER_PENDING_PROD_VERIFY,
                 WorkOrder.ORDER_COMPLETED
         )));
 
         // 定义需要返回 engineer 的状态集合
         public static final Set<Integer> ENGINEER_STATUSES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
                 WorkOrder.ORDER_APPROVAL_REJECTED,
-                WorkOrder.ORDER_WAIT_APPROVAL,
-                WorkOrder.ORDER_SANDBOX_DEPLOY,
-                WorkOrder.ORDER_PRODUCT_DEPLOY
+                WorkOrder.ORDER_PENDING_APPROVAL,
+                WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY,
+                WorkOrder.ORDER_PENDING_PROD_DEPLOY
         )));
     }
     public static class DataSorce {

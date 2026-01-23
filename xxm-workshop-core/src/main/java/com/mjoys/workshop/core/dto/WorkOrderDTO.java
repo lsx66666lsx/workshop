@@ -72,10 +72,10 @@ public class WorkOrderDTO implements Serializable {
     /**
      * 计划部署时间
      */
-    @NotNull(message = "部署实施日期不能为空")
+    @NotNull(message = "计划部署日期不能为空")
     @JsonFormat(pattern = "yyyy-MM-dd")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate deployTime;
+    private LocalDate planDeployTime;
 
     /**
      * 是否部署测试环境

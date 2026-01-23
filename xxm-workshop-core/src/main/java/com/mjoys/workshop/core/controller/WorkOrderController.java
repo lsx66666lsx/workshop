@@ -62,7 +62,7 @@ public class WorkOrderController {
      */
     @PostMapping("/addWorkOrder")
     public MessageBeanT addWorkOrder(@Valid @RequestBody OrderRequest orderRequest, @AuthenticationPrincipal MjoysUser user){
-        boolean success = workOrderManageService.addWorkOrder(orderRequest, user.getUsername());
+        boolean success = workOrderManageService.addWorkOrder(orderRequest, "user.getUsername()");
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
     /**
@@ -73,7 +73,7 @@ public class WorkOrderController {
      */
     @PostMapping("/updateWorkOrder")
     public MessageBeanT updateWorkOrder(@Valid @RequestBody OrderRequest orderRequest, @AuthenticationPrincipal MjoysUser user){
-        boolean success = workOrderManageService.updateWorkOrder(orderRequest.getWorkOrderDTO(), orderRequest.getVoiceResourceDTO(), orderRequest.getLineResourceList(), orderRequest.getServerDeviceList(), user.getUsername());
+        boolean success = workOrderManageService.updateWorkOrder(orderRequest.getWorkOrderDTO(), orderRequest.getVoiceResourceDTO(), orderRequest.getLineResourceList(), "user.getUsername()");
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
 
@@ -289,7 +289,7 @@ public class WorkOrderController {
             log.error("工单不存在");
             return MessageBeanT.fail("工单不存在");
         }
-        if(workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_CANCELED)){
+        if(workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_CANCELLED)){
             log.info("工单已取消");
             return MessageBeanT.success("工单已取消");
         }
