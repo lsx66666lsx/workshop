@@ -9,10 +9,12 @@ import com.mjoys.workshop.common.enums.WorkOrderEnum;
 import com.mjoys.workshop.common.exception.BusinessException;
 import com.mjoys.workshop.core.dto.*;
 import com.mjoys.workshop.core.dto.query.WorkOrderQuery;
+import com.mjoys.workshop.core.dto.request.ExamRequest;
 import com.mjoys.workshop.core.dto.request.OrderRequest;
 import com.mjoys.workshop.core.entity.*;
 import com.mjoys.workshop.core.service.db.*;
 import com.mjoys.workshop.core.util.WorkOrderNumberGenenator;
+import com.mjoys.workshop.core.util.WorkOrderStatusRules;
 import com.mjoys.workshop.core.util.domain.query.PageQuery;
 import com.mjoys.workshop.core.vo.*;
 import jodd.util.StringUtil;
@@ -23,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -295,7 +298,7 @@ public class WorkOrderManageService {
              workOrderOtherVO.setLineResourceVOList(BeanUtil.copyToList(lineResourceList, WorkOrderLineResourceVO.class));
          }
         //查询设备信息
-        List<WorkOrderServerDevice> serverDeviceList = serverDeviceService.lambdaQuery().eq(WorkOrderServerDevice::getBankId, id).list();
+        List<WorkOrderServerDevice> serverDeviceList = serverDeviceService.lambdaQuery().eq(WorkOrderServerDevice::getBankId, workOrderService.getById(id).getBankId()).list();
          if (CollectionUtils.isNotEmpty(serverDeviceList)){
              workOrderOtherVO.setServerDeviceVOList(BeanUtil.copyToList(serverDeviceList, WorkOrderServerDeviceVO.class));
          }
@@ -394,39 +397,98 @@ public class WorkOrderManageService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public boolean updateStatus(Integer workOrderId, Integer isPass, String message, String username) {
-        WorkOrder workOrder = workOrderService.getById(workOrderId);
+    public boolean updateStatus(ExamRequest examRequest, String username) {
+        //1.查找工单
+        WorkOrder workOrder = workOrderService.getById(examRequest.getWorkOrderId());
         if(workOrder == null){
             throw new BusinessException("工单不存在");
         }
-        Integer status = workOrder.getStatus();
-        String operateType = generateOperateType(status,isPass);
-        if(status.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED) && isPass == 0){
-            throw new BusinessException("不能对已拒绝的工单进行此操作");
-        }
+        //2.获取当前状态
+        Integer currentStatus = workOrder.getStatus();
+        //目标状态
+        Integer targetStatus = examRequest.getTargetStatus();
 
-        Integer targetStatus = isPass == 1 ? status + 1 : status - 1;
+        //3.判断状态流转是否合法
+        if(!WorkOrderStatusRules.isValidTransition(currentStatus, targetStatus)){
+            throw new BusinessException("状态流转不合法：从" +
+                    WorkOrderEnum.OrderStatus.getByCode(currentStatus).getDesc() +
+                    "到" + WorkOrderEnum.OrderStatus.getByCode(targetStatus).getDesc());
+        }
+        Integer engineerId = targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY) ? examRequest.getEngineerId() : workOrder.getEngineerId();
+
+        //4.计算下一个负责人
+        calculateNextDirector(engineerId, workOrder.getBankManagerId(), targetStatus);
         Integer directorId = BusinessConstants.WorkOrderManagerStatus.ENGINEER_STATUSES.contains(targetStatus) ? workOrder.getEngineerId() : workOrder.getBankManagerId();
 
+        String operateInfo = null;
+        //设置实际部署时间及日志信息
+        if(examRequest.getDeployTime() != null){
+            setDeployTime(workOrder, targetStatus, examRequest.getDeployTime());
+            operateInfo = generateDeployInfo(targetStatus, examRequest, username);
+        }
+        operateInfo = generateOperateInfo(targetStatus, username, examRequest.getMessage());
         workOrderService.updateById(workOrder.setStatus(targetStatus).setUpdater(username).setDirectorId(directorId));
         //保存动态
-        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setOperateInfo(username + operateType + message));
+
+        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(examRequest.getWorkOrderId()).setOperateInfo(operateInfo));
 
         return true;
     }
 
+    private String generateDeployInfo(Integer targetStatus, ExamRequest examRequest, String username) {
+        return username + "完成了" + WorkOrderStatusRules.STATUS_DEPLOY_ENV_RULES.get(targetStatus) + "环境部署，实际部署日期：" + examRequest.getDeployTime() + "、备注：" + examRequest.getMessage() + "、部署安装包：" + examRequest.getAttachmentName();
 
-    private String generateOperateType(Integer status, Integer isPass) {
-        if(status.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED) && isPass == 1){
-            return "提交审批了工单，备注：";
-        } else if(status.equals(BusinessConstants.WorkOrder.ORDER_PENDING_APPROVAL)){
-            return isPass == 1 ? "审批通过了工单，审批意见：" : "拒绝了工单，审批意见：";
-        } else if(status.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY)){
-            return "完成了沙箱环境部署，备注：";
-        } else if(status.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY)){
-            return "完成了线上环境部署，备注：";
-        }else {
-            throw new BusinessException("未知的工单状态");
+    }
+
+    private void setDeployTime(WorkOrder workOrder, Integer targetStatus, LocalDate deployTime) {
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY)){
+            workOrder.setSandboxDeployTime(deployTime);
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)){
+            workOrder.setTestDeployTime(deployTime);
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY)){
+            workOrder.setProductDeployTime(deployTime);
+        }
+    }
+
+    /* 计算下一个负责人
+     * @param workOrder 工单
+     * @param targetStatus 目标状态
+     * @return 负责人ID
+     */
+    private Integer calculateNextDirector(Integer engineerId, Integer bankManagerId, Integer targetStatus) {
+        // 工程人员负责的状态（如部署相关）
+        if (isEngineerResponsible(targetStatus)) {
+            return engineerId;
+        }
+        //审批不通过，默认负责人依然是车财德
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED)){
+            return BusinessConstants.WorkOrder.FIRST_DEPLOY_ORDER_DEFAULT_USER_ID;
+        }
+        //沙箱环境验收
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY)){
+            return BusinessConstants.WorkOrder.TEST_ORDER_DEFAULT_USER_ID;
+        }
+        //测试环境验收、生产环境验收返回银行运营经理
+        return bankManagerId;
+    }
+
+    /**
+     * 判断是否由工程人员负责
+     * @param status 状态
+     * @return 是否由工程人员负责
+     */
+    private boolean isEngineerResponsible(Integer status) {
+        return BusinessConstants.WorkOrderManagerStatus.ENGINEER_STATUSES.contains(status);
+    }
+
+
+    private String generateOperateInfo(Integer targetStatus, String username, String message) {
+        try {
+            return username + WorkOrderEnum.WorkOrderOperateInfo.getByCode(targetStatus).getDesc() + message;
+        } catch (Exception e) {
+            throw new BusinessException("工单状态不合法");
         }
     }
 

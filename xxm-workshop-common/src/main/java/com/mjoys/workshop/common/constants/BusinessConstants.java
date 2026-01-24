@@ -113,10 +113,12 @@ public class BusinessConstants {
     public static class WorkOrder {
         //工单创建后默认负责人（车财德）
         public static final Integer FIRST_DEPLOY_ORDER_DEFAULT_USER_ID = 8;
+        //测试环境验收负责人（杜盼峰）
+        public static final Integer TEST_ORDER_DEFAULT_USER_ID = 13;
         public static final String WORK_ORDER_NUMBER_PRE = "TASK";
-        //工单状态:-1-已取消，1-已完成，2-待审批，3-审批未通过，4-待沙箱环境部署，5-待沙箱环境验收，6-沙箱环境验收未通过，7-待测试环境部署，8-待测试环境验收，9-测试环境验收未通过，10-待生产环境部署，11-待生产环境验收，12-生产环境验收未通过
-        public static final Integer ORDER_CANCELLED = -1;//已取消
-        public static final Integer ORDER_COMPLETED = 0;//已完成
+        //工单状态:0-已取消，1-已完成，2-待审批，3-审批未通过，4-待沙箱环境部署，5-待沙箱环境验收，6-沙箱环境验收未通过，7-待测试环境部署，8-待测试环境验收，9-测试环境验收未通过，10-待生产环境部署，11-待生产环境验收，12-生产环境验收未通过
+        public static final Integer ORDER_CANCELLED = 0;//已取消
+        public static final Integer ORDER_COMPLETED = 1;//已完成
         public static final Integer ORDER_PENDING_APPROVAL = 2;//待审批
         public static final Integer ORDER_APPROVAL_REJECTED = 3;//审批未通过
         public static final Integer ORDER_PENDING_SANDBOX_DEPLOY = 4;//待沙箱环境部署
@@ -160,10 +162,10 @@ public class BusinessConstants {
 
         // 定义需要返回 engineer 的状态集合
         public static final Set<Integer> ENGINEER_STATUSES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-                WorkOrder.ORDER_APPROVAL_REJECTED,
-                WorkOrder.ORDER_PENDING_APPROVAL,
                 WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY,
+                WorkOrder.ORDER_PENDING_TEST_DEPLOY,
                 WorkOrder.ORDER_PENDING_PROD_DEPLOY
+
         )));
     }
     public static class DataSorce {

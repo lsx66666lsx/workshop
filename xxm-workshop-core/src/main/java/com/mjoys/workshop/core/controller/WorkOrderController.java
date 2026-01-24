@@ -4,10 +4,12 @@ import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.common.enums.CodeEnum;
 import com.mjoys.workshop.common.enums.WorkOrderEnum;
+import com.mjoys.workshop.common.exception.BusinessException;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.AcceptCreateDTO;
 import com.mjoys.workshop.core.dto.PageDTO;
 import com.mjoys.workshop.core.dto.query.WorkOrderQuery;
+import com.mjoys.workshop.core.dto.request.ExamRequest;
 import com.mjoys.workshop.core.dto.request.OrderRequest;
 import com.mjoys.workshop.core.entity.WorkOrder;
 import com.mjoys.workshop.core.entity.WorkOrderAttachment;
@@ -244,7 +246,7 @@ public class WorkOrderController {
     }
 
     /**
-     * 沙箱环境/生产环境验收
+     * 沙箱环境/测试/生产环境验收
      */
     @PostMapping("/accept")
     public MessageBeanT accept(@Valid @RequestBody AcceptCreateDTO acceptDTO,
@@ -258,18 +260,16 @@ public class WorkOrderController {
     }
 
     /**
-     * 审批/提交审批/沙箱环境部署完成/生产环境部署完成
+     * 审批通过、未通过/重新提交审批/沙箱环境部署完成/测试环境部署完成/生产环境部署完成
      */
     @PostMapping("/updateStatus")
-    public MessageBeanT updateStatus(@RequestParam("workOrderId") Integer workOrderId,
-                                     @RequestParam("isPass") Integer isPass,
-                                     @RequestParam("message") String message,
+    public MessageBeanT updateStatus(@Valid @RequestBody ExamRequest examRequest,
                                      @AuthenticationPrincipal MjoysUser user){
-        if(workOrderId == null || isPass == null || StringUtils.isBlank(message)){
-            log.error("参数不完整");
-            return MessageBeanT.fail("参数不完整");
+        //如果当前状态为待审批，必须指定工程人员
+        if(examRequest.getTargetStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY) && examRequest.getEngineerId() == null){
+            return MessageBeanT.fail("请指定摸象工程人员");
         }
-        boolean success = workOrderManageService.updateStatus(workOrderId,isPass, message,user.getUsername());
+        boolean success = workOrderManageService.updateStatus(examRequest, "user.getUsername()");
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
     /**
