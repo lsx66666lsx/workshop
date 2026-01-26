@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.enums.WorkOrderEnum;
+import com.mjoys.workshop.common.event.AttachmentDeleteEvent;
 import com.mjoys.workshop.common.exception.BusinessException;
+import com.mjoys.workshop.core.Application;
 import com.mjoys.workshop.core.dto.*;
 import com.mjoys.workshop.core.dto.query.WorkOrderQuery;
 import com.mjoys.workshop.core.dto.request.ExamRequest;
@@ -20,6 +22,7 @@ import com.mjoys.workshop.core.vo.*;
 import jodd.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
@@ -57,6 +60,8 @@ public class WorkOrderManageService {
     private IUserService userService;
     @Autowired
     private RobotManageService robotManageService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -195,25 +200,13 @@ public class WorkOrderManageService {
 
             // 6. 事务提交后处理文件删除
             if (oldFilePathToDelete != null) {
-                handleAttachmentUpdate(oldFilePathToDelete);
+                // 使用事件发布机制，而非直接调用
+                applicationEventPublisher.publishEvent(new AttachmentDeleteEvent(oldFilePathToDelete));
             }
             return true;
         } catch (Exception e) {
             log.error("工单编辑失败, workOrderId: {}", workOrderDTO.getId(), e);
             throw new BusinessException("工单编辑失败");
-        }
-    }
-
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handleAttachmentUpdate(String oldFilePathToDelete) {
-        try {
-            // 只有事务提交后才执行文件操作
-            CompletableFuture.runAsync(() -> {
-                cn.hutool.core.io.FileUtil.del(oldFilePathToDelete);
-                log.info("旧文件删除成功: {}", oldFilePathToDelete);
-            });
-        } catch (Exception e) {
-            log.error("旧文件删除任务提交失败: {}", oldFilePathToDelete, e);
         }
     }
 
@@ -229,7 +222,6 @@ public class WorkOrderManageService {
                     .setOperateInfo(username + "更新了工单的线路资源信息"));
         }
     }
-
 
     @Transactional(rollbackFor = Exception.class)
     public int saveFileInfo(String fileName, String filePath, Integer workOrderId, Integer fileType, String username) {
@@ -450,7 +442,8 @@ public class WorkOrderManageService {
         if(Arrays.asList(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY, BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY, BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY).contains(targetStatus)){
             setDeployTime(workOrder, targetStatus, examRequest.getDeployTime());
             operateInfo = generateDeployInfo(targetStatus, examRequest, username);
-            attachmentService.updateById(new WorkOrderAttachment().setId(examRequest.getAttachmentId()).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
+            attachmentService.updateById(new WorkOrderAttachment().setId(examRequest.getAttachmentId()).setWorkOrderId(workOrder.getId()).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
+            //TODO 删除旧的部署安装包
         }else {
             //生成操作日志信息
             operateInfo = generateOperateInfo(targetStatus, username, examRequest.getMessage());
