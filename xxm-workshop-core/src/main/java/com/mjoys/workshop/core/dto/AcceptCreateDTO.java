@@ -22,10 +22,10 @@ public class AcceptCreateDTO {
     private Integer workOrderId;
 
     /**
-     * 验收类型：1-沙箱环境验收，2-生产环境验收
+     * 验收类型：1-沙箱环境验收，2-测试环境验收，3-生产环境验收
      */
     @NotNull
-    @Range(min = 1, max = 2)
+    @Range(min = 1, max = 3)
     private Integer acceptType;
 
 

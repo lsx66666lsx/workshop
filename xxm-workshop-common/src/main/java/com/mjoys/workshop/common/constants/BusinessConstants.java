@@ -133,19 +133,21 @@ public class BusinessConstants {
     }
     public static class WorkOrderAttachment{
 
-        //附件类型：1-上传附件，2-沙箱环境部署安装包，3-生产环境部署安装包，4-清单文件
-        public static final Integer ATTACHMENT_TYPE_UPLOAD = 1;
+        //附件类型：1-普通附件，2-沙箱环境部署安装包，3-测试环境部署安装包、4-生产环境部署安装包，5-清单文件
+        public static final Integer ATTACHMENT_TYPE_NORMAL = 1;
         public static final Integer ATTACHMENT_TYPE_SANDBOX_DEPLOY = 2;
-        public static final Integer ATTACHMENT_TYPE_PRODUCT_DEPLOY = 3;
-        public static final Integer ATTACHMENT_TYPE_LIST = 4;
+        public static final Integer ATTACHMENT_TYPE_TEST_DEPLOY = 3;
+        public static final Integer ATTACHMENT_TYPE_PRODUCT_DEPLOY = 4;
+        public static final Integer ATTACHMENT_TYPE_LIST = 5;
         //附件状态：0-未使用，1-使用中
         public static final Integer ATTACHMENT_STATUS_NOT_USE = 0;
         public static final Integer ATTACHMENT_STATUS_USE = 1;
     }
     public static class Accept{
-        //验收类型：1-沙箱环境，2-生产环境
+        //验收类型：1-沙箱环境，2-测试环境，3-生产环境
         public static final Integer ACCEPT_TYPE_SANDBOX = 1;
-        public static final Integer ACCEPT_TYPE_PRODUCT = 2;
+        public static final Integer ACCEPT_TYPE_TEST = 2;
+        public static final Integer ACCEPT_TYPE_PRODUCT = 3;
         //验收项结果：1-通过，0-不通过，-1-不涉及
         public static final Integer ACCEPT_RESULT_PASS = 1;
         public static final Integer ACCEPT_RESULT_NOT_PASS = 0;

@@ -35,8 +35,9 @@ public class WorkOrderEnum {
     public enum AttachmentType{
         COMMON_ATTACHMENT(1, "/commonAttachment", "普通附件"),
         SANDBOX_PACKAGE(2, "/sandboxPackage", "沙箱环境部署安装包"),
-        PRODUCTION_PACKAGE(3, "/productionPackage", "生产环境部署安装包"),
-        ACCOUNT_LIST(4, "/accountList", "账号清单"),
+        TEST_PACKAGE(3, "/testPackage", "测试环境部署安装包"),
+        PRODUCTION_PACKAGE(4, "/productionPackage", "生产环境部署安装包"),
+        ACCOUNT_LIST(5, "/accountList", "账号清单"),
         ;
         private final int code;
         private final String path;

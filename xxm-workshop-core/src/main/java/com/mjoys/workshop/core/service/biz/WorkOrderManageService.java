@@ -236,9 +236,9 @@ public class WorkOrderManageService {
         WorkOrderAttachment attachment = new WorkOrderAttachment();
         attachment.setFileName(fileName);
         attachment.setFilePath(filePath);
-        attachment.setWorkOrderId(workOrderId !=  null ? workOrderId : 0);
+        attachment.setWorkOrderId(fileType.equals(BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_NORMAL) ? workOrderId : 0);
         attachment.setAttachmentType(fileType);
-        attachment.setStatus(Objects.equals(fileType, BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_LIST) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_NOT_USE : BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE);
+        attachment.setStatus(fileType.equals(BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_NORMAL) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE : BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_NOT_USE);
         attachmentService.save(attachment);
         dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId != null ? workOrderId : 0).setAttachmentId(attachment.getId()).setOperateInfo(username + "上传了" +WorkOrderEnum.AttachmentType.getByCode(fileType).getDesc() + "：" + fileName));
         return attachment.getId();
@@ -321,6 +321,7 @@ public class WorkOrderManageService {
         }else {
             return attachmentService.lambdaQuery().eq(WorkOrderAttachment::getWorkOrderId, workOrderId)
                     .eq(WorkOrderAttachment::getAttachmentType, fileType)
+                    .eq(WorkOrderAttachment::getStatus, BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE)
                     .one();
         }
     }
@@ -340,14 +341,17 @@ public class WorkOrderManageService {
             if(workOrder == null){
                 throw new BusinessException("工单不存在");
             }
-            if ((acceptDTO.getAcceptType().equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX) &&
+            Integer acceptType = acceptDTO.getAcceptType();
+            if ((acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX) &&
                     !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY)) ||
-                    (acceptDTO.getAcceptType().equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT) &&
+                    (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST) &&
+                            !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)) ||
+                    (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT) &&
                             !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY))) {
                 throw new BusinessException("工单状态异常：验收类型与工单状态不匹配");
             }
             //更新工单状态
-            boolean update = workOrderService.updateById(workOrder.setStatus(pass ? workOrder.getStatus() +1 : workOrder.getStatus() -1)
+            boolean update = workOrderService.updateById(workOrder.setStatus(generateOrderStatus(pass, acceptType, workOrder.getStatus(),workOrder.getIsDeployTest()))
                     .setUpdater(username)
                     .setDirectorId(generateDirector(acceptDTO.getAcceptType(), pass, workOrder)));
             if(!update){
@@ -366,16 +370,26 @@ public class WorkOrderManageService {
             acceptDTO.getItemList().forEach(item -> itemList.add(new AcceptItem().setAcceptFormId(acceptForm.getId()).setItemIndex(item.getItemIndex()).setItemResult(item.getItemResult()).setItemRemark(item.getItemRemark())));
             acceptItemService.saveBatch(itemList);
             String operateInfo = generateDynamic(username, acceptDTO.getAcceptType(), pass);
-            dynamicService.save(new WorkOrderDynamic().setWorkOrderId(acceptDTO.getWorkOrderId()).setOperateInfo(operateInfo).setAcceptFormId(acceptForm.getId()));
-            return true;
+            return dynamicService.save(new WorkOrderDynamic().setWorkOrderId(acceptDTO.getWorkOrderId()).setOperateInfo(operateInfo).setAcceptFormId(acceptForm.getId()));
         } catch (Exception e) {
-            log.error("保存验收单失败", e);
-            throw new BusinessException("保存验收单失败");
+            log.error("验收失败", e);
+            throw new BusinessException("验收失败");
+        }
+    }
+
+    private Integer generateOrderStatus(boolean pass, Integer acceptType, Integer currentStatus, Integer isDeployTest) {
+        if(!pass){
+            return currentStatus + 1;
+        }else {
+            if(isDeployTest == 0 && acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX)){
+                return BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY;
+            }
+            return currentStatus + 2;
         }
     }
 
     private Integer generateDirector(Integer acceptType, boolean pass, WorkOrder workOrder) {
-        if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX)){
+        if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX) || acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST)){
             return workOrder.getEngineerId();
         }else if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
             return pass ? workOrder.getBankManagerId(): workOrder.getEngineerId();
@@ -388,6 +402,8 @@ public class WorkOrderManageService {
         String acceptString = null;
         if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX)){
             acceptString = "在沙箱环境";
+        }else if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST)){
+            acceptString = "在测试环境";
         }else if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
             acceptString = "在生产环境";
         }else{
@@ -403,10 +419,18 @@ public class WorkOrderManageService {
         if(workOrder == null){
             throw new BusinessException("工单不存在");
         }
+
         //2.获取当前状态
         Integer currentStatus = workOrder.getStatus();
         //目标状态
         Integer targetStatus = examRequest.getTargetStatus();
+
+        //如果工单为无需部署测试环境工单，则需跳过测试环境部署和验收阶段
+        if(workOrder.getIsDeployTest() == 0 && (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY)
+                || targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)
+                || targetStatus.equals(BusinessConstants.WorkOrder.ORDER_TEST_VERIFY_REJECTED))){
+            throw new BusinessException("工单为无需部署测试环境工单，请跳过测试环境部署和验收阶段");
+        }
 
         //3.判断状态流转是否合法
         if(!WorkOrderStatusRules.isValidTransition(currentStatus, targetStatus)){
@@ -421,15 +445,18 @@ public class WorkOrderManageService {
         Integer directorId = BusinessConstants.WorkOrderManagerStatus.ENGINEER_STATUSES.contains(targetStatus) ? workOrder.getEngineerId() : workOrder.getBankManagerId();
 
         String operateInfo = null;
+
         //设置实际部署时间及日志信息
-        if(examRequest.getDeployTime() != null){
+        if(Arrays.asList(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY, BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY, BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY).contains(targetStatus)){
             setDeployTime(workOrder, targetStatus, examRequest.getDeployTime());
             operateInfo = generateDeployInfo(targetStatus, examRequest, username);
+            attachmentService.updateById(new WorkOrderAttachment().setId(examRequest.getAttachmentId()).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
+        }else {
+            //生成操作日志信息
+            operateInfo = generateOperateInfo(targetStatus, username, examRequest.getMessage());
         }
-        operateInfo = generateOperateInfo(targetStatus, username, examRequest.getMessage());
         workOrderService.updateById(workOrder.setStatus(targetStatus).setUpdater(username).setDirectorId(directorId));
         //保存动态
-
         dynamicService.save(new WorkOrderDynamic().setWorkOrderId(examRequest.getWorkOrderId()).setOperateInfo(operateInfo));
 
         return true;
@@ -538,8 +565,7 @@ public class WorkOrderManageService {
     @Transactional(rollbackFor = Exception.class)
     public boolean cancel(Integer workOrderId, String message, String username) {
         workOrderService.updateById(new WorkOrder().setId(workOrderId).setStatus(BusinessConstants.WorkOrder.ORDER_CANCELLED));
-        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setOperateInfo(username + "取消了工单，审批意见：" + message));
-        return true;
+        return dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setOperateInfo(username + "取消了工单，审批意见：" + message));
     }
 
     public AcceptVO getAcceptItems(Integer acceptFormId) {

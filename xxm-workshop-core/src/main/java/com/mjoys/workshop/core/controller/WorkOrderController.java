@@ -107,7 +107,7 @@ public class WorkOrderController {
     }
 
     /**
-     * 上传附件（普通附件、沙箱环境部署安装包、生产环境部署安装包、清单文件）
+     * 上传附件（普通附件、沙箱环境、测试环境、生产环境部署安装包、清单文件）
      */
     @PostMapping("/uploadAttachment")
     public MessageBeanT uploadListFile(@RequestParam("file") MultipartFile file,
@@ -115,7 +115,7 @@ public class WorkOrderController {
                                        @RequestParam("fileType") Integer fileType,
                                        @AuthenticationPrincipal MjoysUser user){
         try{
-            if(file.isEmpty() || fileType == null || (fileType.equals(BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_LIST) && workOrderId != null)){
+            if(file.isEmpty() || fileType == null || (fileType.equals(BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_NORMAL) && workOrderId == null)){
                 return MessageBeanT.fail("参数不正确");
             }
             WorkOrderEnum.AttachmentType type = WorkOrderEnum.AttachmentType.getByCode(fileType);
@@ -141,7 +141,7 @@ public class WorkOrderController {
             file.transferTo(targetFile);
 
             //保存信息到数据库
-            int attachmentId = workOrderManageService.saveFileInfo(originalFileName, targetFilePath, workOrderId,type.getCode(), user.getUsername());
+            int attachmentId = workOrderManageService.saveFileInfo(originalFileName, targetFilePath, workOrderId, type.getCode(), "user.getUsername()");
             return MessageBeanT.success(attachmentId);
         } catch (Exception e) {
             return MessageBeanT.fail("文件上传失败" + e.getMessage());
@@ -188,7 +188,7 @@ public class WorkOrderController {
         try {
             // 1. 参数校验
             if (attachmentId == null && (workOrderId == null || fileType == null)) {
-                log.warn("下载文件参数不完整: workOrderId={}, fileType={}", workOrderId, fileType);
+                log.warn("下载文件参数不完整: attachmentId:{}, workOrderId={}, fileType={}", attachmentId, workOrderId, fileType);
                 return ResponseEntity.badRequest()
                         .body(MessageBeanT.fail("参数不完整"));
             }
@@ -255,7 +255,7 @@ public class WorkOrderController {
             log.error("参数错误");
             return MessageBeanT.fail("验收参数或验收项列表不能为空");
         }
-        boolean success = workOrderManageService.accept(acceptDTO, user.getUsername());
+        boolean success = workOrderManageService.accept(acceptDTO, "user.getUsername()");
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
 
@@ -293,7 +293,7 @@ public class WorkOrderController {
             log.info("工单已取消");
             return MessageBeanT.success("工单已取消");
         }
-        boolean success = workOrderManageService.cancel(workOrderId, message,user.getUsername());
+        boolean success = workOrderManageService.cancel(workOrderId, message,"user.getUsername()");
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
     /**
