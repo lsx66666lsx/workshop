@@ -431,11 +431,14 @@ public class WorkOrderManageService {
                     WorkOrderEnum.OrderStatus.getByCode(currentStatus).getDesc() +
                     "到" + WorkOrderEnum.OrderStatus.getByCode(targetStatus).getDesc());
         }
-        Integer engineerId = targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY) ? examRequest.getEngineerId() : workOrder.getEngineerId();
+        Integer engineerId = workOrder.getEngineerId();
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY)){
+            engineerId = examRequest.getEngineerId();
+            workOrder.setEngineerId(engineerId);
+        }
 
         //4.计算下一个负责人
-        calculateNextDirector(engineerId, workOrder.getBankManagerId(), targetStatus);
-        Integer directorId = BusinessConstants.WorkOrderManagerStatus.ENGINEER_STATUSES.contains(targetStatus) ? workOrder.getEngineerId() : workOrder.getBankManagerId();
+        Integer directorId = calculateNextDirector(engineerId, workOrder.getBankManagerId(), targetStatus);
 
         String operateInfo = null;
 
@@ -448,7 +451,7 @@ public class WorkOrderManageService {
             List<WorkOrderAttachment> attachmentList = attachmentService.lambdaQuery().eq(WorkOrderAttachment::getWorkOrderId, workOrder.getId()).eq(WorkOrderAttachment::getAttachmentType, getfileType(targetStatus)).ne(WorkOrderAttachment::getId, examRequest.getAttachmentId()).list();
             List<Integer> attachmentIdList = attachmentList.stream().map(WorkOrderAttachment::getId).collect(Collectors.toList());
             List<String> filePathList = attachmentList.stream().map(WorkOrderAttachment::getFilePath).collect(Collectors.toList());
-            if(attachmentList != null){
+            if(!attachmentList.isEmpty()){
                 applicationEventPublisher.publishEvent(new AttachmentDeleteEvent(filePathList));
                 attachmentService.removeByIds(attachmentIdList);
             }
