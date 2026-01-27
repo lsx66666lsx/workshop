@@ -4,12 +4,12 @@
     <parent>
         <groupId>com.mjoys</groupId>
         <artifactId>xxm-workshop</artifactId>
-        <version>1.1.9</version>
+        <version>1.2.2</version>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
     <artifactId>xxm-workshop-common</artifactId>
-    <version>1.1.9</version>
+    <version>1.2.2</version>
     <packaging>jar</packaging>
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
