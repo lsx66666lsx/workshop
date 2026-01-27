@@ -25,6 +25,4 @@ public class ExamRequest {
     private LocalDate deployTime;
     //部署安装包id
     private Integer attachmentId;
-    //安装包名称
-    private String attachmentName;
 }

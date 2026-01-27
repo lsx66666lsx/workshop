@@ -470,7 +470,7 @@ public class WorkOrderManageService {
     }
 
     private String generateDeployInfo(Integer targetStatus, ExamRequest examRequest, String username) {
-        return username + "完成了" + WorkOrderStatusRules.STATUS_VARIFY_ENV_RULES.get(targetStatus) + "环境部署，实际部署日期：" + examRequest.getDeployTime() + "、备注：" + examRequest.getMessage() + "、部署安装包：" + examRequest.getAttachmentName();
+        return username + "完成了" + WorkOrderStatusRules.STATUS_VARIFY_ENV_RULES.get(targetStatus) + "环境部署，实际部署日期：" + examRequest.getDeployTime() + "、备注：" + examRequest.getMessage() + "、部署安装包：" + attachmentService.getById(examRequest.getAttachmentId()).getFileName();
 
     }
 
