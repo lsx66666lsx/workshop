@@ -8,6 +8,17 @@ import javax.validation.constraints.NotNull;
 @Data
 public class WorkOrderServerDeviceDTO {
     /**
+     * 主键
+     */
+    private Integer id;
+
+    /**
+     * 银行ID
+     */
+    @NotNull(message = "银行ID不能为空")
+    private Integer bankId;
+
+    /**
      * 设备名称
      */
     @NotBlank(message = "设备名称不能为空")

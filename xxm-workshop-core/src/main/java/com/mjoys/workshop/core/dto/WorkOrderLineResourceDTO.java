@@ -8,6 +8,16 @@ import javax.validation.constraints.NotNull;
 @Data
 public class WorkOrderLineResourceDTO {
     /**
+     * 主键
+     */
+    private Integer id;
+
+    /**
+     * 银行id
+     */
+    private Integer bankId;
+
+    /**
      * 外显号码
      */
     private String displayNumber;

@@ -99,5 +99,32 @@ public class RolePageApiCheckFilter implements Filter {
         api_patterns.add("/workOrderManage/addWorkOrder");
         api_patterns.add("/workOrderManage/updateWorkOrder");
         api_patterns.add("/workOrderManage/getWorkOrderList");
+        api_patterns.add("/workOrderManage/getWorkOrderDetail");
+        api_patterns.add("/workOrderManage/getWorkOrderOtherInfo");
+        api_patterns.add("/workOrderManage/getWorkOrderDynamic");
+        api_patterns.add("/workOrderManage/updateStatus");
+        api_patterns.add("/workOrderManage/cancel");
+        api_patterns.add("/workOrderManage/uploadAttachment");
+        api_patterns.add("/workOrderManage/downloadAttachment");
+        api_patterns.add("/workOrderManage/accept");
+        api_patterns.add("/workOrderManage/getAcceptItems");
+
+        //局点档案
+        api_patterns.add("/api/record/addDevice");
+        api_patterns.add("/api/record/deleteDevice");
+        api_patterns.add("/api/record/updateDevice");
+        api_patterns.add("/api/record/getDeviceList");
+        api_patterns.add("/api/record/addNetwork");
+        api_patterns.add("/api/record/deleteNetwork");
+        api_patterns.add("/api/record/updateNetwork");
+        api_patterns.add("/api/record/getNetworkList");
+        api_patterns.add("/api/record/addLineResource");
+        api_patterns.add("/api/record/deleteLineResource");
+        api_patterns.add("/api/record/updateLineResource");
+        api_patterns.add("/api/record/getLineResourceList");
+        api_patterns.add("/api/record/addVoiceResource");
+        api_patterns.add("/api/record/deleteVoiceResource");
+        api_patterns.add("/api/record/updateVoiceResource");
+        api_patterns.add("/api/record/getVoiceResourceList");
     }
 }

@@ -70,7 +70,6 @@ public class WorkOrderVoiceResourceDTO {
     /**
      * 备注
      */
-    @TableField("remark")
     private String remark;
 }
 
