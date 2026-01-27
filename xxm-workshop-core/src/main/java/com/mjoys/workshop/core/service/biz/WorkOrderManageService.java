@@ -315,7 +315,7 @@ public class WorkOrderManageService {
             return attachmentService.lambdaQuery().eq(WorkOrderAttachment::getWorkOrderId, workOrderId)
                     .eq(WorkOrderAttachment::getAttachmentType, fileType)
                     .eq(WorkOrderAttachment::getStatus, BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE)
-                    .one();
+                    .orderBy(true, false, WorkOrderAttachment::getId).one();
         }
     }
 
