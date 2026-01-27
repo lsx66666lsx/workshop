@@ -11,7 +11,7 @@ public class WorkOrderStatusRules {
     /**
      * 部署安装包流转映射：key-目标状态，value-目标状态环境
      */
-    public static final Map<Integer, String> STATUS_DEPLOY_ENV_RULES = new HashMap<>();
+    public static final Map<Integer, String> STATUS_VARIFY_ENV_RULES = new HashMap<>();
     static {
         // 审批未通过只能到待审批
         STATUS_TRANSITION_RULES.put(3, createSet(2));
@@ -53,11 +53,11 @@ public class WorkOrderStatusRules {
 //        STATUS_TRANSITION_RULES.put(-1, createSet(-1));
 
         //沙箱
-        STATUS_DEPLOY_ENV_RULES.put(4,"沙箱");
+        STATUS_VARIFY_ENV_RULES.put(5,"沙箱");
         //测试
-        STATUS_DEPLOY_ENV_RULES.put(7,"测试");
+        STATUS_VARIFY_ENV_RULES.put(8,"测试");
         //生产
-        STATUS_DEPLOY_ENV_RULES.put(10,"生产");
+        STATUS_VARIFY_ENV_RULES.put(11,"生产");
     }
 
     /**

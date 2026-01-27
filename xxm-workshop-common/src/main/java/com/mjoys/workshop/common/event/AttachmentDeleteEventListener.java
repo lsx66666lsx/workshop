@@ -4,7 +4,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 @Component
@@ -12,17 +15,19 @@ import java.util.concurrent.CompletableFuture;
 public class AttachmentDeleteEventListener {
 
     @Async
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleAttachmentDeleteEvent(AttachmentDeleteEvent event) {
-        String filePath = event.getFilePath();
-        log.info("开始删除旧附件文件: {}", filePath);
+        List<String> filePathList = event.getFilePathList();
+        log.info("开始删除旧附件文件");
         try {
             CompletableFuture.runAsync(() -> {
-                cn.hutool.core.io.FileUtil.del(filePath);
-                log.info("旧文件删除成功: {}", filePath);
+                for (String filePath : filePathList) {
+                    cn.hutool.core.io.FileUtil.del(filePath);
+                    log.info("旧文件删除成功: {}", filePath);
+                }
             });
         } catch (Exception e) {
-            log.error("旧文件删除失败: {}", filePath, e);
+            log.error("旧文件删除失败");
         }
     }
 }

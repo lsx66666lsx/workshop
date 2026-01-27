@@ -3,6 +3,7 @@ package com.mjoys.workshop.core.service.biz;
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
+import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.enums.WorkOrderEnum;
@@ -144,7 +145,7 @@ public class WorkOrderManageService {
             }
             List<WorkOrderDynamic> dynamicList = new ArrayList<>();
 
-            String oldFilePathToDelete = null; // 记录待删除的旧文件路径
+            List<String> oldFilePathToDelete = new ArrayList<>(); // 记录待删除的旧文件路径
 
             Integer oldAttachmentId = old.getAttachmentId();
             Integer newAttachmentId = workOrderDTO.getAttachmentId();
@@ -152,7 +153,7 @@ public class WorkOrderManageService {
             if(!Objects.equals(oldAttachmentId, newAttachmentId)){
                 //不一致，如果旧工单附件id不为null，删除旧工单附件,并记录要删除的文件
                 if(oldAttachmentId != null){
-                    oldFilePathToDelete = attachmentService.getById(old.getAttachmentId()).getFilePath();
+                    oldFilePathToDelete.add(attachmentService.getById(old.getAttachmentId()).getFilePath());
                     acceptItemService.removeById(old.getAttachmentId());
                 }
                 //新工单附件id不为null，更新新工单附件状态为使用中
@@ -199,7 +200,7 @@ public class WorkOrderManageService {
             dynamicService.saveBatch(dynamicList);
 
             // 6. 事务提交后处理文件删除
-            if (oldFilePathToDelete != null) {
+            if (!oldFilePathToDelete.isEmpty()) {
                 // 使用事件发布机制，而非直接调用
                 applicationEventPublisher.publishEvent(new AttachmentDeleteEvent(oldFilePathToDelete));
             }
@@ -439,11 +440,18 @@ public class WorkOrderManageService {
         String operateInfo = null;
 
         //设置实际部署时间及日志信息
-        if(Arrays.asList(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY, BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY, BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY).contains(targetStatus)){
+        if(Arrays.asList(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY, BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY, BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY).contains(targetStatus)){
             setDeployTime(workOrder, targetStatus, examRequest.getDeployTime());
             operateInfo = generateDeployInfo(targetStatus, examRequest, username);
             attachmentService.updateById(new WorkOrderAttachment().setId(examRequest.getAttachmentId()).setWorkOrderId(workOrder.getId()).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
             //TODO 删除旧的部署安装包
+            List<WorkOrderAttachment> attachmentList = attachmentService.lambdaQuery().eq(WorkOrderAttachment::getWorkOrderId, workOrder.getId()).eq(WorkOrderAttachment::getAttachmentType, getfileType(targetStatus)).ne(WorkOrderAttachment::getId, examRequest.getAttachmentId()).list();
+            List<Integer> attachmentIdList = attachmentList.stream().map(WorkOrderAttachment::getId).collect(Collectors.toList());
+            List<String> filePathList = attachmentList.stream().map(WorkOrderAttachment::getFilePath).collect(Collectors.toList());
+            if(attachmentList != null){
+                applicationEventPublisher.publishEvent(new AttachmentDeleteEvent(filePathList));
+                attachmentService.removeByIds(attachmentIdList);
+            }
         }else {
             //生成操作日志信息
             operateInfo = generateOperateInfo(targetStatus, username, examRequest.getMessage());
@@ -455,8 +463,14 @@ public class WorkOrderManageService {
         return true;
     }
 
+    private Integer getfileType(Integer targetStatus) {
+        return targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_SANDBOX_DEPLOY :
+                targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_TEST_DEPLOY :
+                        BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_PRODUCT_DEPLOY;
+    }
+
     private String generateDeployInfo(Integer targetStatus, ExamRequest examRequest, String username) {
-        return username + "完成了" + WorkOrderStatusRules.STATUS_DEPLOY_ENV_RULES.get(targetStatus) + "环境部署，实际部署日期：" + examRequest.getDeployTime() + "、备注：" + examRequest.getMessage() + "、部署安装包：" + examRequest.getAttachmentName();
+        return username + "完成了" + WorkOrderStatusRules.STATUS_VARIFY_ENV_RULES.get(targetStatus) + "环境部署，实际部署日期：" + examRequest.getDeployTime() + "、备注：" + examRequest.getMessage() + "、部署安装包：" + examRequest.getAttachmentName();
 
     }
 
