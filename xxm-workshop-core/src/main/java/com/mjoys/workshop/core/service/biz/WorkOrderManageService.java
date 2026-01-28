@@ -3,13 +3,11 @@ package com.mjoys.workshop.core.service.biz;
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
-import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.enums.WorkOrderEnum;
 import com.mjoys.workshop.common.event.AttachmentDeleteEvent;
 import com.mjoys.workshop.common.exception.BusinessException;
-import com.mjoys.workshop.core.Application;
 import com.mjoys.workshop.core.dto.*;
 import com.mjoys.workshop.core.dto.query.WorkOrderQuery;
 import com.mjoys.workshop.core.dto.request.ExamRequest;
@@ -26,12 +24,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.LocalDate;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
@@ -48,7 +43,7 @@ public class WorkOrderManageService {
     @Autowired
     private IWorkOrderDynamicService dynamicService;
     @Autowired
-    private IWorkOrderVoiceResource voiceResourceService;
+    private IWorkOrderVoiceResourceService voiceResourceService;
     @Autowired
     private IWorkOrderAttachmentService attachmentService;
     @Autowired
@@ -107,8 +102,14 @@ public class WorkOrderManageService {
             WorkOrderVoiceResource voiceResource = BeanUtil.toBean(orderRequest.getVoiceResourceDTO(), WorkOrderVoiceResource.class);
             //保存工单语音资源信息
             if(voiceResource != null){
-                voiceResourceService.save(voiceResource.setWorkOrderId(workOrderId).setBankId(bankId));
-                dynamicList.add(new WorkOrderDynamic().setBankId(bankId).setWorkOrderId(workOrderId)
+                voiceResourceService.save(voiceResource.setWorkOrderId(workOrderId));
+                WorkOrderVoiceResource one = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResource.getBankId()).eq(WorkOrderVoiceResource::getWorkOrderId, null).one();
+                if(one != null){
+                    voiceResourceService.updateById(voiceResource.setId(one.getId()));
+                }else {
+                    voiceResourceService.save(voiceResource.setBankId(bankId).setWorkOrderId(null));
+                }
+                dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
                         .setOperateInfo(username + "保存了工单"+ workOrder.getOrderNumber() +"的语音资源信息"));
             }
             // 保存工单线路信息
@@ -189,9 +190,15 @@ public class WorkOrderManageService {
             //删除旧语音资源信息
             voiceResourceService.remove(new UpdateWrapper<WorkOrderVoiceResource>().lambda().eq(WorkOrderVoiceResource::getWorkOrderId, workOrderId));
             if (voiceResourceDTO != null) {
-                voiceResourceService.save(BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class)
-                        .setBankId(workOrderDTO.getBankId())
+                WorkOrderVoiceResource voiceResource = BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class);
+                voiceResourceService.save(voiceResource
                         .setWorkOrderId(workOrderId));
+                WorkOrderVoiceResource one = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResource.getBankId()).eq(WorkOrderVoiceResource::getWorkOrderId, null).one();
+                if(one != null){
+                    voiceResourceService.updateById(voiceResource.setId(one.getId()));
+                }else {
+                    voiceResourceService.save(voiceResource.setBankId(workOrder.getBankId()).setWorkOrderId(null));
+                }
                 dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
                         .setOperateInfo(username + "更新了工单的语音资源信息"));
             }
@@ -302,8 +309,10 @@ public class WorkOrderManageService {
         return dynamicService.save(new WorkOrderDynamic().setWorkOrderId(id).setOperateInfo(username + "添加了备注：" + remark));
     }
 
-    public PageDTO<WorkOrderDynamicVO> getWorkOrderDynamic(PageQuery pageQuery, Integer id) {
-        Page<WorkOrderDynamic> page = dynamicService.lambdaQuery().eq(WorkOrderDynamic::getWorkOrderId, id)
+    public PageDTO<WorkOrderDynamicVO> getWorkOrderDynamic(PageQuery pageQuery, Integer workOrderId, Integer bankId) {
+        Page<WorkOrderDynamic> page = dynamicService.lambdaQuery()
+                .eq(workOrderId != null, WorkOrderDynamic::getWorkOrderId, workOrderId)
+                .eq(bankId != null, WorkOrderDynamic::getBankId, bankId)
                 .page(pageQuery.toMpPage("operate_time", false));
         return PageDTO.of(page,WorkOrderDynamicVO.class);
     }

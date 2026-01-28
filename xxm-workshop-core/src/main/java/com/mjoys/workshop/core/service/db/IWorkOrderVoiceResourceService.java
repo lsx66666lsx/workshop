@@ -1,7 +1,6 @@
 package com.mjoys.workshop.core.service.db;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.mjoys.workshop.core.entity.WorkOrder;
 import com.mjoys.workshop.core.entity.WorkOrderVoiceResource;
 
 /**
@@ -12,6 +11,6 @@ import com.mjoys.workshop.core.entity.WorkOrderVoiceResource;
  * @author lsx
  * @since 2025-12-03
  */
-public interface IWorkOrderVoiceResource extends IService<WorkOrderVoiceResource> {
+public interface IWorkOrderVoiceResourceService extends IService<WorkOrderVoiceResource> {
 
 }

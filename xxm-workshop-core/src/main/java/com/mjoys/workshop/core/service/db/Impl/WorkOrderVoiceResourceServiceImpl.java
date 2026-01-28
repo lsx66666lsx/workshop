@@ -1,12 +1,9 @@
 package com.mjoys.workshop.core.service.db.Impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.mjoys.workshop.core.entity.WorkOrder;
 import com.mjoys.workshop.core.entity.WorkOrderVoiceResource;
-import com.mjoys.workshop.core.mapper.WorkOrderMapper;
 import com.mjoys.workshop.core.mapper.WorkOrderVoiceResourceMapper;
-import com.mjoys.workshop.core.service.db.IWorkOrderService;
-import com.mjoys.workshop.core.service.db.IWorkOrderVoiceResource;
+import com.mjoys.workshop.core.service.db.IWorkOrderVoiceResourceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +17,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class WorkOrderVoiceResourceServiceImpl extends ServiceImpl<WorkOrderVoiceResourceMapper, WorkOrderVoiceResource> implements IWorkOrderVoiceResource {
+public class WorkOrderVoiceResourceServiceImpl extends ServiceImpl<WorkOrderVoiceResourceMapper, WorkOrderVoiceResource> implements IWorkOrderVoiceResourceService {
 
 }

@@ -12,8 +12,7 @@ import com.mjoys.workshop.core.entity.WorkOrderVoiceResource;
 import com.mjoys.workshop.core.service.db.INetworkService;
 import com.mjoys.workshop.core.service.db.IWorkOrderLineResourceService;
 import com.mjoys.workshop.core.service.db.IWorkOrderServerDeviceService;
-import com.mjoys.workshop.core.service.db.IWorkOrderVoiceResource;
-import org.checkerframework.checker.units.qual.A;
+import com.mjoys.workshop.core.service.db.IWorkOrderVoiceResourceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,7 +27,7 @@ public class RecordManageService {
     @Autowired
     private INetworkService networkService;
     @Autowired
-    private IWorkOrderVoiceResource voiceResource;
+    private IWorkOrderVoiceResourceService voiceResourceService;
 
     public boolean addDevice(WorkOrderServerDeviceDTO serverDeviceDTO) {
         return serverDeviceService.save(BeanUtil.toBean(serverDeviceDTO, WorkOrderServerDevice.class));
@@ -79,18 +78,22 @@ public class RecordManageService {
     }
 
     public boolean addVoiceResource(WorkOrderVoiceResourceDTO voiceResourceDTO) {
-        return voiceResource.save(BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class));
+        WorkOrderVoiceResource voiceResource = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResourceDTO.getBankId()).eq(WorkOrderVoiceResource::getWorkOrderId, null).one();
+        if (voiceResource != null){
+            voiceResourceService.updateById(BeanUtil.toBean(voiceResourceDTO, voiceResource.getClass()).setId(voiceResource.getId()));
+        }
+        return voiceResourceService.save(BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class));
     }
 
     public boolean deleteVoiceResource(Integer id) {
-        return voiceResource.removeById(id);
+        return voiceResourceService.removeById(id);
     }
 
     public boolean updateVoiceResource(WorkOrderVoiceResourceDTO voiceResourceDTO) {
-        return voiceResource.updateById(BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class));
+        return voiceResourceService.updateById(BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class));
     }
 
-    public List<WorkOrderVoiceResource> getVoiceResourceList(Integer bankId) {
-        return voiceResource.list(new LambdaQueryWrapper<WorkOrderVoiceResource>().eq(WorkOrderVoiceResource::getBankId, bankId));
+    public WorkOrderVoiceResource getVoiceResourceList(Integer bankId) {
+        return voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, bankId).eq(WorkOrderVoiceResource::getWorkOrderId, null).one();
     }
 }

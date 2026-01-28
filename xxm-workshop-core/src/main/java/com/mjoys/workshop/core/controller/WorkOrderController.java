@@ -167,12 +167,12 @@ public class WorkOrderController {
      */
     @GetMapping("/getWorkOrderDynamic")
     public MessageBeanT getWorkOrderDynamic(PageQuery pageQuery,
-                                           @RequestParam("workOrderId") Integer id){
-        boolean exist = workOrderManageService.isWorkOrderExist(id);
-        if(!exist){
+                                           @RequestParam(name = "workOrderId", required = false) Integer workOrderId,
+                                            @RequestParam(name = "bankId", required = false) Integer bankId){
+        if(workOrderId != null && !workOrderManageService.isWorkOrderExist(workOrderId)){
             return MessageBeanT.fail("工单不存在");
         }
-        PageDTO<WorkOrderDynamicVO> page = workOrderManageService.getWorkOrderDynamic(pageQuery, id);
+        PageDTO<WorkOrderDynamicVO> page = workOrderManageService.getWorkOrderDynamic(pageQuery, workOrderId, bankId);
         return new MessageBeanT<>(CodeEnum.SUCCESS.getCode(), CodeEnum.SUCCESS.getDesc(), page.getList(),page.getTotal());
     }
 
