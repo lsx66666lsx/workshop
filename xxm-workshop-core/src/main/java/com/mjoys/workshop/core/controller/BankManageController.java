@@ -5,12 +5,15 @@ import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.BankInfoDto;
 import com.mjoys.workshop.core.dto.request.BankRequest;
+import com.mjoys.workshop.core.entity.WorkOrderDynamic;
 import com.mjoys.workshop.core.service.biz.BankInfoManageService;
+import com.mjoys.workshop.core.service.db.IWorkOrderDynamicService;
 import com.mjoys.workshop.core.vo.BankDetailVo;
 import com.mjoys.workshop.core.vo.BankInfoVo;
 import com.mjoys.workshop.core.vo.BankResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,9 +24,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/bank/manage")
 public class BankManageController {
-
     @Resource
     private BankInfoManageService bankInfoManageService;
+    @Autowired
+    private IWorkOrderDynamicService dynamicService;
 
     @PostMapping("/getBankDetailList")
     public MessageBeanT<List<BankDetailVo>> getBankDetailList(@RequestBody BankInfoDto bankInfoDto) {
@@ -119,6 +123,10 @@ public class BankManageController {
         //删除银行、联系人、合同信息、文件信息以及存储的文件（等功能实现,逻辑删除）
         bankInfoManageService.delBankInfo(id);
         log.info("用户{}删除银行信息成功{}", mjoysUser.getUsername(), bankInfo.getBankName());
+        dynamicService.save(new WorkOrderDynamic().
+                setBankId(id)
+                .setOperateInfo(mjoysUser.getUsername() + "删除了银行" + id + " " + bankInfo.getBankName())
+        );
         return MessageBeanT.success();
     }
 

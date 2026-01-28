@@ -8,16 +8,19 @@ import com.mjoys.workshop.core.entity.*;
 import com.mjoys.workshop.core.service.db.*;
 import com.mjoys.workshop.core.vo.*;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class BankInfoManageService {
+    private static final Logger log = LoggerFactory.getLogger(BankInfoManageService.class);
     @Resource
     private IBankInfoService bankInfoService;
 
@@ -30,6 +33,8 @@ public class BankInfoManageService {
     private IContactInfoService contactInfoService;
     @Resource
     private IContractInfoService contractInfoService;
+    @Autowired
+    private IWorkOrderDynamicService dynamicService;
 
     public BankResponse getBankBasicInfo(Integer id) {
         BankInfoVo bankInfo = bankInfoService.getBankInfo(new BankInfoDto().setId(id));
@@ -64,11 +69,14 @@ public class BankInfoManageService {
             boolean save1 = fileService.save(fileDto.toEntity());
             if (!save1) return false;
         }
+        dynamicService.save(new WorkOrderDynamic().setBankId(bankInfoEntity.getId()).setOperateInfo(userName + "创建了银行" + bankInfoEntity.getId() + " " + bankInfoEntity.getBankName()));
         return save;
     }
 
     @Transactional
     public Boolean updateBankInfo(BankInfoDto bankInfoDto, List<FileDto> fileDtoList, String userName) {
+        // 获取原银行信息
+        BankInfoEntity oldEntity = bankInfoService.getById(bankInfoDto.getId());
         boolean result = bankInfoService.updateById(bankInfoDto.toEntity());
         fileService.delByBankId(bankInfoDto.getId());
         if (fileDtoList==null|| fileDtoList.isEmpty()) return result;
@@ -81,7 +89,78 @@ public class BankInfoManageService {
             boolean save1 = fileService.save(fileDto.toEntity());
             if (!save1) return false;
         }
+        // 生成并记录日志
+        dynamicService.save(new WorkOrderDynamic().setBankId(bankInfoDto.getId()).setOperateInfo(generateUpdateLog(userName, bankInfoDto, oldEntity)));
         return result;
+    }
+    
+    /**
+     * 生成银行信息更新日志
+     */
+    private String generateUpdateLog(String userName, BankInfoDto newBankInfo, BankInfoEntity oldBankInfo) {
+        StringBuilder logBuilder = new StringBuilder();
+        logBuilder.append(userName).append("编辑了银行").append(newBankInfo.getId()).append(" ").append(newBankInfo.getBankName());
+        
+        int fieldCount = 0;
+
+        // 比较银行名称
+        if (!equals(newBankInfo.getBankName(), oldBankInfo.getBankName())) {
+            fieldCount++;
+            logBuilder.append(";编辑字段").append(fieldCount).append("银行名称，从").append(oldBankInfo.getBankName()).append("修改为").append(newBankInfo.getBankName());
+        }
+        //人员id
+        Set<Integer> userIdSet = new HashSet<>();
+
+        userIdSet.add(Integer.valueOf(newBankInfo.getAreaDirectorId()));
+        userIdSet.add(Integer.valueOf(newBankInfo.getOperationManagerId()));
+        userIdSet.add(Integer.valueOf(oldBankInfo.getAreaDirectorId()));
+        userIdSet.add(Integer.valueOf(oldBankInfo.getOperationManagerId()));
+
+        List<UserEntity> userEntities = userService.listByIds(userIdSet);
+        Map<Integer, String> userEntityMap = userEntities.stream().collect(Collectors.toMap(UserEntity::getId, UserEntity::getName));
+        // 比较大区负责人ID
+        if (!equals(newBankInfo.getAreaDirectorId(), oldBankInfo.getAreaDirectorId())) {
+            fieldCount++;
+            logBuilder.append(";编辑字段")
+                    .append(fieldCount).append("大区负责人从")
+                    .append(userEntityMap.getOrDefault(Integer.valueOf(oldBankInfo.getAreaDirectorId()), ""))
+                    .append("修改为").append(userEntityMap.getOrDefault(Integer.valueOf(newBankInfo.getAreaDirectorId()), ""));
+        }
+        
+        // 比较运营经理ID
+        if (!equals(newBankInfo.getOperationManagerId(), oldBankInfo.getOperationManagerId())) {
+            fieldCount++;
+            logBuilder.append(";编辑字段")
+                    .append(fieldCount).append("运营经理，从")
+                    .append(userEntityMap.getOrDefault(Integer.valueOf(oldBankInfo.getOperationManagerId()), ""))
+                    .append("修改为").append(userEntityMap.getOrDefault(Integer.valueOf(newBankInfo.getOperationManagerId()), ""));
+        }
+        
+        // 比较备注信息
+        if (!equals(newBankInfo.getComment(), oldBankInfo.getComment())) {
+            fieldCount++;
+            logBuilder.append(";编辑字段").append(fieldCount).append("备注信息，从").append(oldBankInfo.getComment()).append("修改为").append(newBankInfo.getComment());
+        }
+
+        // 比较发布版本
+        if (!equals(newBankInfo.getReleaseVersion(), oldBankInfo.getReleaseVersion())) {
+            fieldCount++;
+            logBuilder.append(";编辑字段").append(fieldCount).append("发布版本，从").append(oldBankInfo.getReleaseVersion()).append("修改为").append(newBankInfo.getReleaseVersion());
+        }
+        return logBuilder.toString();
+    }
+    
+    /**
+     * 比较两个对象是否相等，处理null值情况
+     */
+    private boolean equals(Object obj1, Object obj2) {
+        if (obj1 == null && obj2 == null) {
+            return true;
+        }
+        if (obj1 == null || obj2 == null) {
+            return false;
+        }
+        return obj1.equals(obj2);
     }
 
     public List<BankDetailVo> getBankDetailList(BankInfoDto bankInfoDto) {

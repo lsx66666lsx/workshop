@@ -1,15 +1,21 @@
 package com.mjoys.workshop.core.controller;
 
 
+import cn.hutool.core.bean.BeanUtil;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.ContactInfoDto;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
+import com.mjoys.workshop.core.entity.ContactInfoEntity;
+import com.mjoys.workshop.core.entity.WorkOrderDynamic;
+import com.mjoys.workshop.core.mapper.BankInfoMapper;
 import com.mjoys.workshop.core.service.biz.ContactInfoManageService;
+import com.mjoys.workshop.core.service.db.IWorkOrderDynamicService;
 import com.mjoys.workshop.core.vo.ContactInfoVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,6 +27,10 @@ import java.util.List;
 public class ContactManageController  {
     @Resource
     private ContactInfoManageService contactInfoManageService;
+    @Autowired
+    private IWorkOrderDynamicService dynamicService;
+    @Autowired
+    private BankInfoMapper bankInfoMapper;
     /**
      * 获取联系人列表
      * @return
@@ -39,13 +49,14 @@ public class ContactManageController  {
     @PostMapping("/addContactInfo")
     public MessageBeanT addContactInfo(@RequestBody ContactInfoDto contactInfoDto,
                                        @AuthenticationPrincipal MjoysUser mjoysUser) {
-        if(contactInfoDto.getBankId()==null|| StringUtils.isBlank(contactInfoDto.getContact()) ||StringUtils.isBlank(contactInfoDto.getPhone())||
+        Integer bankId = contactInfoDto.getBankId();
+        if(bankId==null|| StringUtils.isBlank(contactInfoDto.getContact()) ||StringUtils.isBlank(contactInfoDto.getPhone())||
                 StringUtils.isBlank(contactInfoDto.getAddress())||StringUtils.isBlank(contactInfoDto.getAddressInfo())){
             log.error("参数中存在null值");
             return MessageBeanT.fail("参数中存在null值");
         }
         ContactInfoVo contactInfo = contactInfoManageService.getContactInfo(new ContactInfoDto()
-                .setBankId(contactInfoDto.getBankId())
+                .setBankId(bankId)
                 .setContact(contactInfoDto.getContact()));
         if (contactInfo != null){
             log.error("联系人已存在");
@@ -55,6 +66,9 @@ public class ContactManageController  {
         contactInfoDto.setStatus(BusinessConstants.ContactInfo.ENABLED);
         Boolean result=contactInfoManageService.addContactInfo(contactInfoDto);
         log.info("用户{}添加联系人{}成功",mjoysUser.getUsername(),contactInfoDto.getContact());
+        dynamicService.save(new WorkOrderDynamic()
+                .setBankId(bankId)
+                .setOperateInfo(mjoysUser.getUsername() + "创建了银行" + bankId + " " + bankInfoMapper.selectById(bankId) + "的联系人" + contactInfoDto.getContact() + " " + contactInfoDto.getPhone()));
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
 
@@ -75,6 +89,9 @@ public class ContactManageController  {
         }
         Boolean result=contactInfoManageService.updateContactInfo(contactInfoDto);
         log.info("用户{}更新联系人{}成功",mjoysUser.getUsername(),contactInfoDto.getContact());
+        dynamicService.save(new WorkOrderDynamic()
+                .setBankId(contactInfoDto.getBankId())
+                .setOperateInfo(contactInfoManageService.generateUpdateLog(mjoysUser.getUsername(), contactInfoDto, BeanUtil.toBean(contactInfo, ContactInfoEntity.class))));
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
     @GetMapping("/delContactInfo")
@@ -91,6 +108,9 @@ public class ContactManageController  {
         }
         Boolean result=contactInfoManageService.delContactInfo(id);
         log.info("用户{}删除联系人{}成功",mjoysUser.getUsername(),contactInfo.getContact());
+        dynamicService.save(new WorkOrderDynamic()
+                .setBankId(contactInfo.getBankId())
+                .setOperateInfo(mjoysUser.getUsername() + "删除了银行" + contactInfo.getBankId() + " " + bankInfoMapper.selectById(contactInfo.getBankId()) + "的联系人" + contactInfo.getContact()));
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
     @PostMapping("/defaultContact")
