@@ -33,7 +33,7 @@ public class RecordController {
     }
 
     @PostMapping("/updateDevice")
-    public MessageBeanT updateDevice(WorkOrderServerDeviceDTO serverDeviceDTO){
+    public MessageBeanT updateDevice(@RequestBody WorkOrderServerDeviceDTO serverDeviceDTO){
         boolean result = recordManageService.updateDevice(serverDeviceDTO);
         return result? MessageBeanT.success() : MessageBeanT.fail();
     }
