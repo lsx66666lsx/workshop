@@ -103,7 +103,7 @@ public class WorkOrderManageService {
             //保存工单语音资源信息
             if(voiceResource != null){
                 voiceResourceService.save(voiceResource.setWorkOrderId(workOrderId));
-                WorkOrderVoiceResource one = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResource.getBankId()).eq(WorkOrderVoiceResource::getWorkOrderId, null).one();
+                WorkOrderVoiceResource one = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResource.getBankId()).isNull(WorkOrderVoiceResource::getWorkOrderId).one();
                 if(one != null){
                     voiceResourceService.updateById(voiceResource.setId(one.getId()));
                 }else {
@@ -193,7 +193,7 @@ public class WorkOrderManageService {
                 WorkOrderVoiceResource voiceResource = BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class);
                 voiceResourceService.save(voiceResource
                         .setWorkOrderId(workOrderId));
-                WorkOrderVoiceResource one = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResource.getBankId()).eq(WorkOrderVoiceResource::getWorkOrderId, null).one();
+                WorkOrderVoiceResource one = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResource.getBankId()).isNull(WorkOrderVoiceResource::getWorkOrderId).one();
                 if(one != null){
                     voiceResourceService.updateById(voiceResource.setId(one.getId()));
                 }else {
