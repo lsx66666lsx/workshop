@@ -107,7 +107,7 @@ public class WorkOrderManageService {
                 if(one != null){
                     voiceResourceService.updateById(voiceResource.setId(one.getId()));
                 }else {
-                    voiceResourceService.save(voiceResource.setBankId(bankId).setWorkOrderId(null));
+                    voiceResourceService.save(voiceResource.setBankId(bankId).setWorkOrderId(null).setId(null));
                 }
                 dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
                         .setOperateInfo(username + "保存了工单"+ workOrder.getOrderNumber() +"的语音资源信息"));
