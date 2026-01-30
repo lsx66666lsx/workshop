@@ -23,4 +23,24 @@ public class WorkOrderVoiceResourceVO {
      * TTS并发数
      */
     private Integer ttsConcurrency;
+
+    /**
+     * 是否需要提供耳麦
+     */
+    private Integer isHeadset;
+
+    /**
+     * 耳麦说明
+     */
+    private String headsetDesc;
+
+    /**
+     * 电话类型：1-Linphone,2-MicroSIP,3-小象通，4-硬电话
+     */
+    private Integer phoneType;
+
+    /**
+     * 备注
+     */
+    private String remark;
 }
