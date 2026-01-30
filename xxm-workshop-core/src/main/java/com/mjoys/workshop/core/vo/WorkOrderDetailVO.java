@@ -40,6 +40,4 @@ public class WorkOrderDetailVO extends WorkOrderVO {
     private String originalFileName;
     //服务器需求
     private String server;
-    //是否需要耳麦
-    private Integer isHeadset;
 }

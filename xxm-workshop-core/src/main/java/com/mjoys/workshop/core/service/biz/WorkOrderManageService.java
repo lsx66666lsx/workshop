@@ -280,8 +280,6 @@ public class WorkOrderManageService {
         }
         //场景名称
         workOrderDetailVO.setBizName(robotManageService.getBizName(workOrder.getBizId()));
-        //是否需要耳麦
-        workOrderDetailVO.setIsHeadset(voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getWorkOrderId, id).one().getIsHeadset());
         return workOrderDetailVO;
     }
 
