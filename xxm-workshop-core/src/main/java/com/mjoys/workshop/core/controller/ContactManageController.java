@@ -68,7 +68,7 @@ public class ContactManageController  {
         log.info("用户{}添加联系人{}成功",mjoysUser.getUsername(),contactInfoDto.getContact());
         dynamicService.save(new WorkOrderDynamic()
                 .setBankId(bankId)
-                .setOperateInfo(mjoysUser.getUsername() + "创建了银行" + bankId + " " + bankInfoMapper.selectById(bankId) + "的联系人" + contactInfoDto.getContact() + " " + contactInfoDto.getPhone()));
+                .setOperateInfo(mjoysUser.getUsername() + "创建了银行" + bankId + " " + bankInfoMapper.selectById(bankId).getBankName() + "的联系人" + contactInfoDto.getContact() + " " + contactInfoDto.getPhone()));
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
 
@@ -110,7 +110,7 @@ public class ContactManageController  {
         log.info("用户{}删除联系人{}成功",mjoysUser.getUsername(),contactInfo.getContact());
         dynamicService.save(new WorkOrderDynamic()
                 .setBankId(contactInfo.getBankId())
-                .setOperateInfo(mjoysUser.getUsername() + "删除了银行" + contactInfo.getBankId() + " " + bankInfoMapper.selectById(contactInfo.getBankId()) + "的联系人" + contactInfo.getContact()));
+                .setOperateInfo(mjoysUser.getUsername() + "删除了银行" + contactInfo.getBankId() + " " + bankInfoMapper.selectById(contactInfo.getBankId()).getBankName() + "的联系人" + contactInfo.getContact()));
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
     @PostMapping("/defaultContact")
@@ -129,6 +129,9 @@ public class ContactManageController  {
         Boolean result = contactInfoManageService.updateContactInfo(new ContactInfoDto().setId(contactInfoDto.getId()).
                 setStatus(BusinessConstants.ContactInfo.DEFAULT));
         log.info("用户{}设置联系人{}为默认联系人成功",mjoysUser.getUsername(),contactInfoDto.getContact());
+        dynamicService.save(new WorkOrderDynamic()
+                .setBankId(contactInfoDto.getBankId())
+                .setOperateInfo(mjoysUser.getUsername() + "编辑了银行" + contactInfoDto.getBankId() + " " + bankInfoMapper.selectById(contactInfoDto.getBankId()).getBankName() + "默认联系人" + contactInfoDto.getContact()));
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
 }
