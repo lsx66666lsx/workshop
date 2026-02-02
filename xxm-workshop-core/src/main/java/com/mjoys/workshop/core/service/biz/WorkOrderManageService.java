@@ -384,6 +384,9 @@ public class WorkOrderManageService {
             if(isDeployTest == 0 && acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX)){
                 return BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY;
             }
+            if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
+                return BusinessConstants.WorkOrder.ORDER_COMPLETED;
+            }
             return currentStatus + 2;
         }
     }
