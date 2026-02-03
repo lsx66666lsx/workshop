@@ -112,11 +112,7 @@ public class ContractManageController {
             File targetFile = new File(targetFilePath);
             file.transferTo(targetFile);
             //保存信息到数据库
-            int attachmentId = workOrderManageService.saveContractFileInfo(originalFileName, targetFilePath,bankId, type.getCode());
-            dynamicService.save(new WorkOrderDynamic()
-                    .setBankId(bankId)
-                    .setOperateInfo(mjoysUser.getUsername() + "上传了银行" + bankId + bankInfoMapper.selectById(bankId).getBankName() +"的合同附件" + originalFileName)
-            );
+            int attachmentId = workOrderManageService.saveContractFileInfo(mjoysUser.getUsername(), originalFileName, targetFilePath,bankId, type.getCode());
             return MessageBeanT.success(attachmentId);
         } catch (IOException e) {
             return MessageBeanT.fail("文件上传失败" + e.getMessage());
@@ -145,6 +141,7 @@ public class ContractManageController {
         log.info("用户{}修改合同{}成功", mjoysUser.getUsername(), contractInfo.getContractNumber());
         dynamicService.save(new WorkOrderDynamic()
                 .setBankId(contractInfoDto.getBankId())
+                .setAttachmentId(contractInfoDto.getAttachmentId())
                 .setOperateInfo(mjoysUser.getUsername() + "修改了银行" + contractInfoDto.getBankId() + " " +bankInfoMapper.selectById(contractInfoDto.getBankId()).getBankName()  + "的合同" + contractInfoDto.getContractNumber() + "的附件")
         );
         return result?MessageBeanT.success():MessageBeanT.fail();
@@ -169,6 +166,10 @@ public class ContractManageController {
         contractInfoDto.setStatus(BusinessConstants.ContractInfo.DISABLED).setUpdateBy(mjoysUser.getUsername());
         Boolean result=contractInfoManageService.delContractInfo(contractInfoDto);
         log.info("用户{}删除合同{}成功",mjoysUser.getUsername(),contractInfo.getContractNumber());
+        dynamicService.save(new WorkOrderDynamic()
+                .setBankId(contractInfoDto.getBankId())
+                .setOperateInfo(mjoysUser.getUsername() + "删除了银行" + contractInfoDto.getBankId() + " " +bankInfoMapper.selectById(contractInfoDto.getBankId()).getBankName()  + "的合同" + contractInfoDto.getContractNumber())
+        );
         return result?MessageBeanT.success():MessageBeanT.fail();
     }
     public Boolean JudgeParam(ContractInfoDto contractInfoDto){
