@@ -38,6 +38,7 @@ public class WorkOrderEnum {
         TEST_PACKAGE(3, "/testPackage", "测试环境部署安装包"),
         PRODUCTION_PACKAGE(4, "/productionPackage", "生产环境部署安装包"),
         ACCOUNT_LIST(5, "/accountList", "账号清单"),
+        CONTRACT_LIST(6, "/contractList", "合同附件"),
         ;
         private final int code;
         private final String path;

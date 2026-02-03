@@ -126,5 +126,6 @@ public class RolePageApiCheckFilter implements Filter {
         api_patterns.add("/api/record/deleteVoiceResource");
         api_patterns.add("/api/record/updateVoiceResource");
         api_patterns.add("/api/record/getVoiceResourceList");
+        api_patterns.add("/api/contract/manage/uploadContractFile");
     }
 }

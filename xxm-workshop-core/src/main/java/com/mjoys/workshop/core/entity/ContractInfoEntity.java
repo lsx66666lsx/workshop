@@ -166,6 +166,10 @@ public class ContractInfoEntity {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime modifiedTime;
 
+
+    @TableField(value = "attachment_id")
+    private Integer attachmentId;
+
     public ContractInfoVo toVo() {
         return new ContractInfoVo()
                 .setId(id)
@@ -190,6 +194,7 @@ public class ContractInfoEntity {
                 .setCreatedBy(createdBy)
                 .setCreatedTime(createdTime)
                 .setUpdateBy(updateBy)
-                .setModified_time(modifiedTime);
+                .setModified_time(modifiedTime)
+                .setAttachmentId(attachmentId);
     }
 }

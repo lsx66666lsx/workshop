@@ -137,6 +137,12 @@ public class ContractInfoDto extends PageInfo {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime modifiedTime;
 
+    /**
+     * 附件id
+     * @return
+     */
+    private Integer attachmentId;
+
     public ContractInfoEntity toEntity() {
         return new ContractInfoEntity().setId(this.id)
                 .setBankId(this.bankId)
@@ -160,7 +166,8 @@ public class ContractInfoDto extends PageInfo {
                 .setCreatedBy(this.createdBy)
                 .setCreatedTime(this.createdTime)
                 .setUpdateBy(this.updateBy)
-                .setModifiedTime(this.modifiedTime);
+                .setModifiedTime(this.modifiedTime)
+                .setAttachmentId(this.attachmentId);
 
     }
 }

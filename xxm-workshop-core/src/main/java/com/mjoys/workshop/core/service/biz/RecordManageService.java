@@ -98,6 +98,7 @@ public class RecordManageService {
                 .eq(WorkOrderVoiceResource::getBankId, bankId)
                 .isNull(WorkOrderVoiceResource::getWorkOrderId)
                 .orderBy(true, false, WorkOrderVoiceResource::getId)
+                .last("limit 1")
                 .one();
     }
 }

@@ -133,4 +133,11 @@ public class ContractInfoVo {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime modified_time;
+
+    /**
+     * 附件id
+     */
+    private Integer attachmentId;
+
+    private String attachmentName;
 }
