@@ -40,6 +40,11 @@ public class WorkOrderAttachment implements Serializable {
     private Integer workOrderId;
 
     /**
+     * 银行id
+     */
+    private Integer bankId;
+
+    /**
      * 附件类型：1-普通附件，2-沙箱部署安装包，3-测试部署安装包，4-生产部署安装包，5-清单文件
      */
     private Integer attachmentType;

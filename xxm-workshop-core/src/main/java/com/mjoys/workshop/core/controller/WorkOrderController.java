@@ -112,10 +112,11 @@ public class WorkOrderController {
     @PostMapping("/uploadAttachment")
     public MessageBeanT uploadListFile(@RequestParam("file") MultipartFile file,
                                        @RequestParam(name = "workOrderId", required = false) Integer workOrderId,
+                                       @RequestParam(name = "bankId", required = false) Integer bankId,
                                        @RequestParam("fileType") Integer fileType,
                                        @AuthenticationPrincipal MjoysUser user){
         try{
-            if(file.isEmpty() || fileType == null || (fileType.equals(BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_NORMAL) && workOrderId == null)){
+            if(file.isEmpty() || fileType == null || (fileType.equals(BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_NORMAL) && (workOrderId == null || bankId == null))){
                 return MessageBeanT.fail("参数不正确");
             }
             WorkOrderEnum.AttachmentType type = WorkOrderEnum.AttachmentType.getByCode(fileType);
@@ -141,7 +142,7 @@ public class WorkOrderController {
             file.transferTo(targetFile);
 
             //保存信息到数据库
-            int attachmentId = workOrderManageService.saveFileInfo(originalFileName, targetFilePath, workOrderId, type.getCode(), user.getUsername());
+            int attachmentId = workOrderManageService.saveFileInfo(originalFileName, targetFilePath, workOrderId, bankId, type.getCode(), user.getUsername());
             return MessageBeanT.success(attachmentId);
         } catch (Exception e) {
             return MessageBeanT.fail("文件上传失败" + e.getMessage());
@@ -152,13 +153,14 @@ public class WorkOrderController {
      * 填写工单备注
      */
     @PostMapping("/addRemark")
-    public MessageBeanT addRemark(@RequestParam("workOrderId") Integer workOrderId,
+    public MessageBeanT addRemark(@RequestParam(name = "workOrderId", required = false) Integer workOrderId,
+                                  @RequestParam(name = "bankId", required = false) Integer bankId,
                                   @RequestParam("remark") String remark,
                                   @AuthenticationPrincipal MjoysUser user){
         if(StringUtils.isBlank(remark)){
             return MessageBeanT.fail("请填写工单备注");
         }
-        boolean success = workOrderManageService.addRemark(workOrderId, remark, user.getUsername());
+        boolean success = workOrderManageService.addRemark(workOrderId, bankId, remark, user.getUsername());
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
 

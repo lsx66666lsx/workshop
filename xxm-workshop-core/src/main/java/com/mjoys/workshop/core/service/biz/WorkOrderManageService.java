@@ -232,15 +232,16 @@ public class WorkOrderManageService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public int saveFileInfo(String fileName, String filePath, Integer workOrderId, Integer fileType, String username) {
+    public int saveFileInfo(String fileName, String filePath, Integer workOrderId, Integer bankId, Integer fileType, String username) {
         WorkOrderAttachment attachment = new WorkOrderAttachment();
         attachment.setFileName(fileName);
         attachment.setFilePath(filePath);
-        attachment.setWorkOrderId(fileType.equals(BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_NORMAL) ? workOrderId : 0);
+        attachment.setWorkOrderId(workOrderId != null && fileType.equals(BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_NORMAL) ? workOrderId : null);
+        attachment.setBankId(bankId);
         attachment.setAttachmentType(fileType);
         attachment.setStatus(fileType.equals(BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_NORMAL) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE : BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_NOT_USE);
         attachmentService.save(attachment);
-        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId != null ? workOrderId : 0).setAttachmentId(attachment.getId()).setOperateInfo(username + "上传了" +WorkOrderEnum.AttachmentType.getByCode(fileType).getDesc() + "：" + fileName));
+        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setBankId(bankId).setAttachmentId(attachment.getId()).setOperateInfo(username + "上传了" +WorkOrderEnum.AttachmentType.getByCode(fileType).getDesc() + "：" + fileName));
         return attachment.getId();
     }
 
@@ -303,8 +304,8 @@ public class WorkOrderManageService {
         return workOrderOtherVO;
     }
 
-    public boolean addRemark(Integer id, String remark, String username) {
-        return dynamicService.save(new WorkOrderDynamic().setWorkOrderId(id).setOperateInfo(username + "添加了备注：" + remark));
+    public boolean addRemark(Integer workOrderId, Integer bankId, String remark, String username) {
+        return dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setBankId(bankId).setOperateInfo(username + "添加了备注：" + remark));
     }
 
     public PageDTO<WorkOrderDynamicVO> getWorkOrderDynamic(PageQuery pageQuery, Integer workOrderId, Integer bankId) {
