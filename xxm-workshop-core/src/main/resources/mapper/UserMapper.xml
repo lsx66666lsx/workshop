@@ -41,6 +41,9 @@
             <if test="userEntity.phone != null and userEntity.phone != ''">
                 AND phone LIKE CONCAT('%', #{userEntity.phone}, '%')
             </if>
+            <if test="userEntity.wxUserId != null and userEntity.wxUserId != ''">
+                AND wx_user_id = #{userEntity.wxUserId}
+            </if>
             <choose>
                 <when test="userEntity.status != null">
                     AND a.status = #{userEntity.status}

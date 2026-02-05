@@ -69,6 +69,12 @@ public class UserEntity  implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime modifiedTime;
 
+    /**
+     * 微信用户ID
+     */
+    @TableField("wx_user_id")
+    private String wxUserId;
+
     public UserVo toVo() {
         return new UserVo()
                 .setId(this.id)

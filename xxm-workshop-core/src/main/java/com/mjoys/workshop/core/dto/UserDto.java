@@ -51,6 +51,11 @@ public class UserDto extends PageInfo{
     private List<Integer> roleIds;
 
     /**
+     * 微信用户id
+     */
+    private String wxUserId;
+
+    /**
      * 创建时间
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -74,6 +79,7 @@ public class UserDto extends PageInfo{
         entity.setStatus(this.status);
         entity.setCreatedTime(this.createdTime);
         entity.setModifiedTime(this.modifiedTime);
+        entity.setWxUserId(this.wxUserId);
         return entity;
     }
 }

@@ -4,6 +4,7 @@ import com.mjoys.workshop.common.constants.Constants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.UserDto;
+import com.mjoys.workshop.core.entity.UserEntity;
 import com.mjoys.workshop.core.service.biz.WecomService;
 import com.mjoys.workshop.core.service.db.IUserService;
 import com.mjoys.workshop.core.vo.UserVo;
@@ -104,43 +105,25 @@ public class AuthController {
         if (userInfo == null) {
             return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "获取企业微信用户信息失败");
         }
-        
         String userId = userInfo.getStr("UserId");
         if (StringUtils.isBlank(userId)) {
             return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "未获取到企业微信用户ID");
         }
+        UserEntity user = userService.getUserInfo(new UserDto().setWxUserId(userId));
         
-        // 获取用户详细信息
+/*        // 获取用户详细信息
         JSONObject userDetail = wecomService.getUserDetail(userId);
         if (userDetail == null) {
             return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "获取企业微信用户详细信息失败");
-        }
-        
-        // 构建用户信息
-        String username = userDetail.getStr("userid");
-        String name = userDetail.getStr("name");
-        String email = userDetail.getStr("email");
-        
-        // 检查用户是否存在，不存在则创建
-        UserDto userDto = new UserDto();
-        userDto.setUser(username);
-        UserVo existingUser = userService.getUserRoleInfo(userDto);
-        if (existingUser == null) {
-            // 创建新用户
-            UserDto newUser = new UserDto();
-            newUser.setUser(username);
-            newUser.setPassword("123456"); // 默认密码
-            newUser.setName(name);
+        }*/
+        if(user == null){
+            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "获取企业微信用户对应装配间账号详细信息失败");
         }
         
         // 生成 JWT Token
-        UserDto loginUser = new UserDto();
-        loginUser.setUser(username);
-        loginUser.setPassword("123456"); // 默认密码
-        
         try {
             // 触发认证流程
-            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(loginUser.getUser(), loginUser.getPassword());
+            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(user.getUser(), user.getPassword());
             Authentication authentication = authenticationManager.authenticate(token);
             
             // 生成 JWT Token
