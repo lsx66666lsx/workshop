@@ -134,7 +134,7 @@ public class AuthController {
             redissonClient.getBucket(Constants.redis_user_token_pre + userDetails.getUsername()).set(jwt, Constants.redis_user_token_time, TimeUnit.MINUTES);
             redissonClient.getBucket(Constants.redis_user_info_pre + userDetails.getUsername()).delete();
             response.setHeader("Authorization", jwt);
-            response.sendRedirect("http://workshop.mjoys.com");
+            response.sendRedirect("http://workshop.mjoys.com/api/release/manage/getReleaseVersionList");
             return MessageBeanT.success(jwt);
         } catch (Exception e) {
             log.error("企业微信登录失败: {}", e);
