@@ -147,6 +147,9 @@ public class AuthController {
      */
     @GetMapping("/wecom/token")
     public MessageBeanT wecomGetToken(String userId) {
+        if(StringUtils.isBlank(userId)){
+            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "未获取到用户id");
+        }
         UserEntity user = userService.getUserInfo(new UserDto().setWxUserId(userId));
         if(user == null){
             return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "获取企业微信用户对应装配间账号信息失败");
