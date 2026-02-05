@@ -73,6 +73,7 @@ public class RolePageApiCheckFilter implements Filter {
         api_patterns.add("/v1/auth/login");
 
         api_patterns.add("/api/v1/auth/wecom/token");
+        api_patterns.add("/api/v1/auth/wecom/login");
         api_patterns.add("/api/v1/auth/wecom/callback");
 //        api_patterns.add("/api/workOrderManage/addWorkOrder");
 //        api_patterns.add("/workOrderManage/getWorkOrderOtherInfo");
