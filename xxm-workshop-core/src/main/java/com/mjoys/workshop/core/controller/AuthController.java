@@ -42,11 +42,12 @@ public class AuthController {
     private RedissonClient redissonClient;
     @Resource
     private WecomService wecomService;
+
     @PostMapping("/login")
     public MessageBeanT login(@RequestBody UserDto loginRequest) {
         // 1. 构建未认证的 Token
         UsernamePasswordAuthenticationToken token =
-            new UsernamePasswordAuthenticationToken(loginRequest.getUser(), loginRequest.getPassword());
+                new UsernamePasswordAuthenticationToken(loginRequest.getUser(), loginRequest.getPassword());
         // 2. 触发认证流程（会调用 loadUserByUsername + 密码校验）
         Authentication authentication = authenticationManager.authenticate(token);
 
@@ -54,9 +55,9 @@ public class AuthController {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String jwt = jwtUtil.generateToken(userDetails);
         //4、将生成的token进行存储到redis
-        redissonClient.getBucket(Constants.redis_user_token_pre+userDetails.getUsername()).set(jwt,Constants.redis_user_token_time, TimeUnit.MINUTES);
+        redissonClient.getBucket(Constants.redis_user_token_pre + userDetails.getUsername()).set(jwt, Constants.redis_user_token_time, TimeUnit.MINUTES);
         //5、重复登录时，消除redis中的用户信息
-        redissonClient.getBucket(Constants.redis_user_info_pre+userDetails.getUsername()).delete();
+        redissonClient.getBucket(Constants.redis_user_info_pre + userDetails.getUsername()).delete();
         return MessageBeanT.success(jwt);
     }
 
@@ -75,8 +76,9 @@ public class AuthController {
 
     /**
      * 企业微信授权登录重定向
+     *
      * @param response HttpServletResponse
-     * @param state 状态参数
+     * @param state    状态参数
      * @throws IOException IOException
      */
     @GetMapping("/wecom/login")
@@ -89,10 +91,6 @@ public class AuthController {
         }
     }
 
-    /**
-     * 企业微信授权回调
-     * @return 登录结果
-     */
     @GetMapping("/wecom/callback")
     public MessageBeanT wecomCallback(HttpServletRequest request, HttpServletResponse response) {
         // 获取 code 参数
@@ -100,43 +98,70 @@ public class AuthController {
         if (StringUtils.isBlank(code)) {
             return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "未获取到授权码");
         }
+
         // 获取企业微信用户信息
         JSONObject userInfo = wecomService.getUserInfoByCode(code);
         if (userInfo == null) {
             return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "获取企业微信用户信息失败");
         }
+
         String userId = userInfo.getStr("UserId");
         if (StringUtils.isBlank(userId)) {
             return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "未获取到企业微信用户ID");
         }
+
         UserEntity user = userService.getUserInfo(new UserDto().setWxUserId(userId));
-        
-/*        // 获取用户详细信息
-        JSONObject userDetail = wecomService.getUserDetail(userId);
-        if (userDetail == null) {
-            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "获取企业微信用户详细信息失败");
-        }*/
-        if(user == null){
-            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "获取企业微信用户对应装配间账号详细信息失败");
+        if (user == null) {
+            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "未找到该用户");
         }
-        
+
         // 生成 JWT Token
         try {
             // 触发认证流程
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(user.getUser(), user.getPassword());
             Authentication authentication = authenticationManager.authenticate(token);
-            
+
             // 生成 JWT Token
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             String jwt = jwtUtil.generateToken(userDetails);
-            
+
             // 存储到 Redis
             redissonClient.getBucket(Constants.redis_user_token_pre + userDetails.getUsername()).set(jwt, Constants.redis_user_token_time, TimeUnit.MINUTES);
             redissonClient.getBucket(Constants.redis_user_info_pre + userDetails.getUsername()).delete();
-            return MessageBeanT.success(jwt);
         } catch (Exception e) {
             log.error("企业微信登录失败: {}", e);
             return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "企业微信登录失败");
+        }
+        // 成功时重定向
+        try {
+            response.sendRedirect("http://workshop.mjoys.com?" + "userId=" + userId);
+            return MessageBeanT.success(); // 返回成功响应
+        } catch (IOException e) {
+            log.error("重定向失败: {}", e.getMessage());
+            return MessageBeanT.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "重定向失败");
+        }
+    }
+
+    /**
+     * 企业微信用户id获取token
+     */
+    @GetMapping("/wecom/token")
+    public MessageBeanT wecomGetToken(String userId) {
+        UserEntity user = userService.getUserInfo(new UserDto().setWxUserId(userId));
+        if(user == null){
+            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "获取企业微信用户对应装配间账号信息失败");
+        }
+        //获取 JWT Token
+        try {
+            //从Redis获取
+            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(user.getUser(), user.getPassword());
+            Authentication authentication = authenticationManager.authenticate(token);
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+            String jwt = (String)redissonClient.getBucket(Constants.redis_user_token_pre + userDetails.getUsername()).get();
+            return MessageBeanT.success(jwt);
+        } catch (Exception e) {
+            log.error("获取token失败: {}", e);
+            return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "获取token失败");
         }
     }
 
