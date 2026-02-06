@@ -27,7 +27,7 @@ public interface ManageFeignClient {
     /**
      *导出任务列表
      */
-    @GetMapping("/manage/v1/robot/export_job/internal/submit_task")
+    @PostMapping("/manage/v1/robot/export_job/internal/submit_task")
     MessageBeanT exportJobList(@RequestBody PageData pageData,
                                @RequestParam("userId") Integer uerId);
 

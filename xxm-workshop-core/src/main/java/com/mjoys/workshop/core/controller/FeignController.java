@@ -38,7 +38,7 @@ public class FeignController {
                 userId);
     }
 
-    @GetMapping("/export_job_list")
+    @PostMapping("/export_job_list")
     public MessageBeanT exportJobList(
             @RequestBody PageData pageData,
             @RequestParam Integer userId) {
