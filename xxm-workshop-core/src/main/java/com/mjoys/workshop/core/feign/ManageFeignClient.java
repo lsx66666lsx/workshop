@@ -18,7 +18,7 @@ public interface ManageFeignClient {
     /*
      *导出场景
      */
-    @GetMapping("/v1/oper/export_biz")
+    @GetMapping("/manage/v1/oper/export_biz")
     MessageBeanT exportBiz(
             @RequestParam(name = "biz_id") Integer biz_id,
             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
@@ -27,14 +27,14 @@ public interface ManageFeignClient {
     /**
      *导出任务列表
      */
-    @GetMapping("/v1/robot/export_jobinternal/submit_task")
+    @GetMapping("/manage/v1/robot/export_job/internal/submit_task")
     MessageBeanT exportJobList(@RequestBody PageData pageData,
                                @RequestParam("userId") Integer uerId);
 
     /**
      * 下载任务数据
      */
-    @GetMapping("/v1/robot/export_job/download")
+    @GetMapping("/manage/v1/robot/export_job/download")
     void downloadJobData(@RequestParam(name = "task_id", required = false) Integer task_id,
                          @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
                          @RequestParam(name = "userId", required = false) Integer userId);
@@ -42,7 +42,7 @@ public interface ManageFeignClient {
     /**
      * 导出机构
      */
-    @GetMapping("v1/bank/export")
+    @GetMapping("/manage/v1/bank/export")
     MessageBeanT exportBank(@RequestParam(name = "account_id") Integer account_id,
                             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
                             @RequestParam("userId") Integer userId);
