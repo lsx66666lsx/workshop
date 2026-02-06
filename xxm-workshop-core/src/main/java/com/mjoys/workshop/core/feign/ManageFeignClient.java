@@ -24,12 +24,12 @@ public interface ManageFeignClient {
             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
             @RequestParam("userId") Integer uerId); // 新增用户信息请求头
 
-    /**
-     *导出任务列表
-     */
-    @PostMapping("/manage/v1/robot/export_job/internal/submit_task")
-    MessageBeanT exportJobList(@RequestBody PageData pageData,
-                               @RequestParam("userId") Integer uerId);
+//    /**
+//     *导出任务列表
+//     */
+//    @PostMapping("/manage/v1/robot/export_job/internal/submit_task")
+//    MessageBeanT exportJobList(@RequestBody PageData pageData,
+//                               @RequestParam("userId") Integer uerId);
 
     /**
      * 下载任务数据
@@ -46,4 +46,12 @@ public interface ManageFeignClient {
     MessageBeanT exportBank(@RequestParam(name = "account_id") Integer account_id,
                             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
                             @RequestParam("userId") Integer userId);
+
+    /**
+     * 创建下载任务(内部调用)
+     */
+    @PostMapping("/manage/v1/robot/export_job/internal/submit_task")
+    MessageBeanT internalSubmitTask(@RequestBody Object exportTask,
+                                   @RequestParam("userId") Integer userId,
+                                   @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from);
 }

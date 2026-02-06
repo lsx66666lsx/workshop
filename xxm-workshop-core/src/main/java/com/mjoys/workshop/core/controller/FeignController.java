@@ -38,14 +38,14 @@ public class FeignController {
                 userId);
     }
 
-    @PostMapping("/export_job_list")
-    public MessageBeanT exportJobList(
-            @RequestBody PageData pageData,
-            @RequestParam Integer userId) {
-        return manageFeignClient.exportJobList(
-                pageData,
-                userId);
-    }
+//    @PostMapping("/export_job_list")
+//    public MessageBeanT exportJobList(
+//            @RequestBody PageData pageData,
+//            @RequestParam Integer userId) {
+//        return manageFeignClient.exportJobList(
+//                pageData,
+//                userId);
+//    }
     @GetMapping("/export_job_download")
     public void exportJobDownload(
             @RequestParam(name = "task_id", required = false) Integer task_id,
@@ -76,6 +76,19 @@ public class FeignController {
                 account_id,
                 BusinessConstants.SecurityConstants.FROM_IN,
                 userId);
+    }
+
+    /**
+     * 创建下载任务(内部调用)
+     */
+    @PostMapping("/export_job_list")
+    public MessageBeanT internalSubmitTask(
+            @RequestBody Object exportTask,
+            @RequestParam Integer userId) {
+        return manageFeignClient.internalSubmitTask(
+                exportTask,
+                userId,
+                BusinessConstants.SecurityConstants.FROM_IN);
     }
 
 }
