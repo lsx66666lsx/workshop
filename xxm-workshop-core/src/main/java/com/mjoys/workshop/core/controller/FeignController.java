@@ -38,21 +38,14 @@ public class FeignController {
                 userId);
     }
 
-//    @GetMapping("/export_job_list")
-//    public MessageBeanT exportJobList(
-//            @RequestParam(name = "page" , required = false) Integer page,
-//            @RequestParam(name = "pageSize" , required = false) Integer pageSize,
-//            @RequestParam(name = "orderBy" , required = false) String orderBy,
-//            @AuthenticationPrincipal MjoysUser currentUser) {
-//        Integer userId = null;
-//
-//        if (currentUser != null) {
-//            userId = currentUser.getId();
-//        }
-//        return manageFeignClient.exportJobList(page,pageSize,orderBy,
-//                BusinessConstants.SecurityConstants.FROM_IN,
-//                userId);
-//    }
+    @GetMapping("/export_job_list")
+    public MessageBeanT exportJobList(
+            @RequestBody PageData pageData,
+            @RequestParam Integer userId) {
+        return manageFeignClient.exportJobList(
+                pageData,
+                userId);
+    }
     @GetMapping("/export_job_download")
     public void exportJobDownload(
             @RequestParam(name = "task_id", required = false) Integer task_id,

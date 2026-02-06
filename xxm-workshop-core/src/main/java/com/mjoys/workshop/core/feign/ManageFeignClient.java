@@ -24,15 +24,12 @@ public interface ManageFeignClient {
             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
             @RequestParam("userId") Integer uerId); // 新增用户信息请求头
 
-//    /**
-//     *导出任务列表
-//     */
-//    @GetMapping("/v1/robot/export_job/list")
-//    MessageBeanT exportJobList(@RequestParam(name = "page" , required = false) Integer page,
-//                               @RequestParam(name = "pageSize" , required = false) Integer pageSize,
-//                               @RequestParam(name = "orderBy" , required = false) String orderBy,
-//                               @RequestHeader(BusinessConstants.SecurityConstants.FROM) String from,
-//                               @RequestParam("userId") Integer uerId);
+    /**
+     *导出任务列表
+     */
+    @GetMapping("/v1/robot/export_jobinternal/submit_task")
+    MessageBeanT exportJobList(@RequestBody PageData pageData,
+                               @RequestParam("userId") Integer uerId);
 
     /**
      * 下载任务数据
