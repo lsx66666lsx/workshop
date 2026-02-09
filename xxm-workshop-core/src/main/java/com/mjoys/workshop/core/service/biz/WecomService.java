@@ -134,7 +134,7 @@ public class WecomService {
      * @param content 消息内容
      * @return 是否发送成功
      */
-    public boolean sendTextMessage(String toUser, String bankName,String orderType, String content) {
+    public boolean sendTextMessage(String orderType,String bankName, String toUser, String content) {
         String accessToken = getAccessToken();
         if (StringUtils.isBlank(accessToken)) {
             return false;
