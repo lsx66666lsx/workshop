@@ -64,7 +64,7 @@ public class WorkOrderController {
      */
     @PostMapping("/addWorkOrder")
     public MessageBeanT addWorkOrder(@Valid @RequestBody OrderRequest orderRequest, @AuthenticationPrincipal MjoysUser user){
-        boolean success = workOrderManageService.addWorkOrder(orderRequest, user.getUsername());
+        boolean success = workOrderManageService.addWorkOrder(orderRequest, user.getId(), user.getUsername());
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }
     /**

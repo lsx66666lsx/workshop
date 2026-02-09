@@ -13,6 +13,7 @@ import com.mjoys.workshop.core.dto.query.WorkOrderQuery;
 import com.mjoys.workshop.core.dto.request.ExamRequest;
 import com.mjoys.workshop.core.dto.request.OrderRequest;
 import com.mjoys.workshop.core.entity.*;
+import com.mjoys.workshop.core.service.async.AsyncWecomService;
 import com.mjoys.workshop.core.service.db.*;
 import com.mjoys.workshop.core.util.WorkOrderNumberGenenator;
 import com.mjoys.workshop.core.util.WorkOrderStatusRules;
@@ -20,6 +21,7 @@ import com.mjoys.workshop.core.util.domain.query.PageQuery;
 import com.mjoys.workshop.core.vo.*;
 import jodd.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -58,14 +60,15 @@ public class WorkOrderManageService {
     private RobotManageService robotManageService;
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
+    @Autowired
+    private AsyncWecomService asyncWecomService;
 
 
     @Transactional(rollbackFor = Exception.class)
-    public boolean addWorkOrder(OrderRequest orderRequest, String username) {
+    public boolean addWorkOrder(OrderRequest orderRequest, Integer userId, String username) {
         try {
             // 工单基本信息
             WorkOrder workOrder = BeanUtil.toBean(orderRequest.getWorkOrderDTO(), WorkOrder.class);
-
             // 工单动态信息
             List<WorkOrderDynamic> dynamicList = new ArrayList<>();
 
@@ -83,6 +86,7 @@ public class WorkOrderManageService {
 
             workOrder.setStatus(BusinessConstants.WorkOrder.ORDER_PENDING_APPROVAL)
                     .setCreator(username)
+                    .setCreatorId(userId)
                     .setUpdater(username)
                     .setBankManagerId(Integer.valueOf(bankInfo.getOperationManagerId()))
                     .setDirectorId(BusinessConstants.WorkOrder.FIRST_DEPLOY_ORDER_DEFAULT_USER_ID);
@@ -124,6 +128,29 @@ public class WorkOrderManageService {
 
             // 记录日志到工单状态表
             dynamicService.saveBatch(dynamicList);
+
+            // 发送企业微信消息通知负责人
+            try {
+                // 获取银行名称
+                String bankName = bankInfo.getBankName();
+                // 获取工单编号
+                String orderNumber = workOrder.getOrderNumber();
+                // 获取负责人ID
+//                Integer directorId = workOrder.getDirectorId();
+                Integer directorId = 3;
+                // 获取负责人信息
+                UserEntity director = userService.getUserInfo(new UserDto().setId(directorId));
+                if (director != null && StringUtils.isNotBlank(director.getWxUserId())) {
+                    // 构建消息内容
+                    String content = "您有一个" + bankName + "首次部署工单需要审批，请审批并安排工程人员；工单编号：" + orderNumber;
+                    // 异步发送消息
+                    asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, director.getWxUserId(), content);
+                    log.info("已提交异步任务发送企业微信消息，工单编号：{}", orderNumber);
+                }
+            } catch (Exception e) {
+                log.error("发送企业微信消息异常: {}", e.getMessage(), e);
+                // 发送消息失败不影响工单创建
+            }
 
             return true;
         } catch (Exception e) {
@@ -352,9 +379,13 @@ public class WorkOrderManageService {
                 throw new BusinessException("工单状态异常：验收类型与工单状态不匹配");
             }
             //更新工单状态
-            boolean update = workOrderService.updateById(workOrder.setStatus(generateOrderStatus(pass, acceptType, workOrder.getStatus(),workOrder.getIsDeployTest()))
+            Integer currentStatus = workOrder.getStatus();
+            Integer targetStatus = generateOrderStatus(pass, acceptType, workOrder.getStatus(), workOrder.getIsDeployTest());
+
+            Integer directorId = generateDirector(acceptDTO.getAcceptType(), pass, workOrder);
+            boolean update = workOrderService.updateById(workOrder.setStatus(targetStatus)
                     .setUpdater(username)
-                    .setDirectorId(generateDirector(acceptDTO.getAcceptType(), pass, workOrder)));
+                    .setDirectorId(directorId));
             if(!update){
                 throw new BusinessException("工单状态更新失败");
             }
@@ -371,6 +402,42 @@ public class WorkOrderManageService {
             acceptDTO.getItemList().forEach(item -> itemList.add(new AcceptItem().setAcceptFormId(acceptForm.getId()).setItemIndex(item.getItemIndex()).setItemResult(item.getItemResult()).setItemRemark(item.getItemRemark())));
             acceptItemService.saveBatch(itemList);
             String operateInfo = generateDynamic(username, acceptDTO.getAcceptType(), pass);
+
+            //发送企微消息
+            // 发送企业微信消息通知负责人
+            try {
+                // 获取银行名称
+                String bankName = bankInfoService.getBankInfo(new BankInfoDto().setId(workOrder.getBankId())).getBankName();
+                // 获取工单编号
+                String orderNumber = workOrder.getOrderNumber();
+
+                String wxUserId = null;
+                // 获取企业微信人员信息
+                if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_COMPLETED)){
+                    List<UserEntity> userInfoByIdList = userService.getUserInfoByIdList(Arrays.asList(directorId, workOrder.getCreatorId(),
+                            BusinessConstants.WorkOrder.FIRST_DEPLOY_ORDER_DEFAULT_USER_ID,
+                            BusinessConstants.WorkOrder.TEST_ORDER_DEFAULT_USER_ID));
+                    wxUserId = generateWxUserIdStr(userInfoByIdList.stream().map(UserEntity::getWxUserId).collect(Collectors.toList()));
+                }else {
+                    wxUserId = userService.getUserInfo(new UserDto().setId(directorId)).getWxUserId();
+                }
+
+                if (StringUtils.isNotBlank(wxUserId)) {
+                    // 构建消息内容
+                    String content = generateWxMessageStr(currentStatus, targetStatus , bankName, orderNumber, acceptDTO.getOverallRemark());
+                    // 发送消息
+                    if(StringUtils.isNotBlank(content)){
+                        asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, wxUserId, content);
+                    }else{
+                        log.error("企业微信消息内容为空");
+                    }
+                }else{
+                    log.error("企业微信人员信息为空");
+                }
+            } catch (Exception e) {
+                log.error("发送企业微信消息异常: {}", e.getMessage(), e);
+                // 发送消息失败不影响工单创建
+            }
             return dynamicService.save(new WorkOrderDynamic().setWorkOrderId(acceptDTO.getWorkOrderId()).setOperateInfo(operateInfo).setAcceptFormId(acceptForm.getId()));
         } catch (Exception e) {
             log.error("验收失败", e);
@@ -474,7 +541,75 @@ public class WorkOrderManageService {
         //保存动态
         dynamicService.save(new WorkOrderDynamic().setWorkOrderId(examRequest.getWorkOrderId()).setOperateInfo(operateInfo));
 
+        // 发送企业微信消息通知负责人
+        try {
+            // 获取银行名称
+            String bankName = bankInfoService.getBankInfo(new BankInfoDto().setId(workOrder.getBankId())).getBankName();
+            // 获取工单编号
+            String orderNumber = workOrder.getOrderNumber();
+            // 获取负责人ID
+            Integer directId =targetStatus.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED) ? workOrder.getCreatorId() : workOrder.getDirectorId();
+            // 获取企业微信人员信息
+            UserEntity director = userService.getUserInfo(new UserDto().setId(directId));
+            if (director != null && StringUtils.isNotBlank(director.getWxUserId())) {
+                // 构建消息内容
+                String content = generateWxMessageStr(-1, targetStatus , bankName, orderNumber, examRequest.getMessage());
+                // 发送消息
+                asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, director.getWxUserId(), content);
+            }else{
+                log.error("企业微信人员信息为空");
+            }
+        } catch (Exception e) {
+            log.error("发送企业微信消息异常: {}", e.getMessage(), e);
+            // 发送消息失败不影响工单创建
+        }
         return true;
+    }
+
+    private String generateWxMessageStr(Integer currentStatus, Integer targetStatus, String bankName, String orderNumber, String message) {
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_APPROVAL)){
+            return "您有一个" + bankName + "首次部署工单需要审批，请审批并安排工程人员；工单编号：" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED)){
+            return "您提交的" + bankName + "首次部署工单审批不通过，备注：" + message + "，工单编号：" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY)){
+            return "您有一个" + bankName + "首次部署工单需要沙箱环境部署，请及时处理；工单编号" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY)){
+            return bankName + "首次部署工单需要您进行沙箱环境验收，请及时处理；工单编号" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)){
+            return bankName + "首次部署工单需要您进行测试环境验收，请及时处理；工单编号" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY)){
+            return bankName + "首次部署工单需要您进行生产环境验收，请及时处理；工单编号" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY)){
+            return bankName + "首次部署工单，沙箱环境验收已通过，请在行内测试环境进行部署，工单编号" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY) && currentStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY)){
+            return bankName + "首次部署工单，测试环境验收已通过，请在生产环境进行部署，工单编号" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY)){
+            return bankName + "首次部署工单，沙箱环境验收已通过，请在生产环境进行部署，工单编号" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_SANDBOX_VERIFY_REJECTED)){
+            return bankName + "首次部署工单，沙箱环境验收未通过，备注" + message + "，请即使处理，工单编号" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_TEST_VERIFY_REJECTED)){
+            return bankName + "首次部署工单，测试环境验收未通过，备注" + message + "，请即使处理，工单编号" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PROD_VERIFY_REJECTED)){
+            return bankName + "首次部署工单，生产环境验收未通过，备注" + message + "，请即使处理，工单编号" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_COMPLETED)){
+            return bankName + "首次部署工单，已完成，请悉知，工单编号：" + orderNumber;
+        }
+        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_CANCELLED)){
+            return bankName + "首次部署工单，已取消，请悉知，工单编号：" + orderNumber;
+        }
+        return null;
     }
 
     private Integer getfileType(Integer targetStatus) {
@@ -585,8 +720,27 @@ public class WorkOrderManageService {
 
     @Transactional(rollbackFor = Exception.class)
     public boolean cancel(Integer workOrderId, String message, String username) {
-        workOrderService.updateById(new WorkOrder().setId(workOrderId).setStatus(BusinessConstants.WorkOrder.ORDER_CANCELLED));
-        return dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setOperateInfo(username + "取消了工单，审批意见：" + message));
+        WorkOrder workOrder = workOrderService.getById(workOrderId);
+
+        workOrderService.updateById(workOrder.setStatus(BusinessConstants.WorkOrder.ORDER_CANCELLED));
+
+        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setOperateInfo(username + "取消了工单，审批意见：" + message));
+
+        try {
+            String bankName = bankInfoService.getById(workOrder.getBankId()).getBankName();
+
+            //获取wxUserId
+            List<UserEntity> userInfoByIdList = userService.getUserInfoByIdList(Arrays.asList(workOrder.getEngineerId(), workOrder.getCreatorId(),
+                    BusinessConstants.WorkOrder.FIRST_DEPLOY_ORDER_DEFAULT_USER_ID,
+                    BusinessConstants.WorkOrder.TEST_ORDER_DEFAULT_USER_ID));
+            String wxUserId = generateWxUserIdStr(userInfoByIdList.stream().map(UserEntity::getWxUserId).collect(Collectors.toList()));
+            //构建消息
+            String wxMessageStr = generateWxMessageStr(-1, BusinessConstants.WorkOrder.ORDER_CANCELLED, bankName, workOrder.getOrderNumber(), "");
+            asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, wxUserId, wxMessageStr);
+        } catch (Exception e) {
+            log.error("取消工单发送微信消息失败", e);
+        }
+        return true;
     }
 
     public AcceptVO getAcceptItems(Integer acceptFormId) {
@@ -596,5 +750,15 @@ public class WorkOrderManageService {
             throw new BusinessException("验收单不存在");
         }
         return new AcceptVO().setAcceptItems(BeanUtil.copyToList(itemList, AcceptItemVO.class)).setOverallRemark(acceptForm.getOverallRemark());
+    }
+    private String generateWxUserIdStr(List<String> userIds) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < userIds.size(); i++) {
+            sb.append(userIds.get(i));
+            if (i < userIds.size() - 1) {
+                sb.append("|");
+            }
+        }
+        return sb.toString();
     }
 }

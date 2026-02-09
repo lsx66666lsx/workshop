@@ -127,4 +127,69 @@ public class WecomService {
         }
         return null;
     }
+    
+    /**
+     * 发送企业微信文本消息
+     * @param toUser 接收人用户ID列表，多个用|分隔
+     * @param content 消息内容
+     * @return 是否发送成功
+     */
+    public boolean sendTextMessage(String toUser, String bankName,String orderType, String content) {
+        String accessToken = getAccessToken();
+        if (StringUtils.isBlank(accessToken)) {
+            return false;
+        }
+        
+        try {
+            JSONObject message = new JSONObject();
+            message.put("touser", toUser);//接收者
+            message.put("msgtype", "template_card");//消息类型
+            message.put("agentid", wecomConfig.getAgentId());//应用id
+
+            JSONObject template_card = new JSONObject();
+            template_card.put("card_type", "text_notice");
+
+            JSONObject source = new JSONObject();//来源
+            source.put("desc", "象小秘装配间");
+            source.put("desc_color", 1);
+//            JSONObject action_menu = new JSONObject();
+//            action_menu.put("text", "");
+//            action_menu.put("key", "");
+//            message.put("action_menu.action_list", action_menu);//操作列表
+//            message.put("horizontal_content_list.keyname","");//二级标题
+            JSONObject main_title = new JSONObject();
+            main_title.put("main_title", bankName + orderType);//一级标题
+            template_card.put("main_title", main_title);
+
+            JSONObject vertical_content_list = new JSONObject();//二级普通文本
+            vertical_content_list.put("title", content);
+            template_card.put("vertical_content_list", vertical_content_list);
+//            message.put("quote_area", "");//引用文本
+            JSONObject jump_list = new JSONObject();//跳转指引
+            jump_list.put("type", 1);
+            jump_list.put("title", "查看工单详情");
+            jump_list.put("url", "http://192.168.187.113:89/api/v1/auth/wecom/login");
+            template_card.put("jump_list",jump_list);
+
+            message.put("template_card", template_card);//卡片类型
+
+            // 发送消息
+            String url = WecomConstants.WECOM_SEND_MESSAGE_URL + "?access_token=" + accessToken;
+            HttpResponse response = HttpRequest.post(url)
+                    .body(message.toString())
+                    .execute();
+            
+            if (response.isOk()) {
+                JSONObject result = JSONUtil.parseObj(response.body());
+                if (result.getInt("errcode") == 0) {
+                    return true;
+                } else {
+                    log.error("发送企业微信消息失败: {}", result);
+                }
+            }
+        } catch (Exception e) {
+            log.error("发送企业微信消息异常: {}", e);
+        }
+        return false;
+    }
 }

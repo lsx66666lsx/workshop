@@ -168,6 +168,12 @@ public class WorkOrder implements Serializable {
     private String creator;
 
     /**
+     * 创建人id
+     */
+    @TableField("creator_id")
+    private Integer creatorId;
+
+    /**
      * 创建时间
      */
     @TableField("create_time")
