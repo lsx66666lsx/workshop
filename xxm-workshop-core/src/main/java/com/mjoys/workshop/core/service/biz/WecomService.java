@@ -152,6 +152,7 @@ public class WecomService {
             JSONObject source = new JSONObject();//来源
             source.put("desc", "象小秘装配间");
             source.put("desc_color", 1);
+            template_card.put("source", source);
 //            JSONObject action_menu = new JSONObject();
 //            action_menu.put("text", "");
 //            action_menu.put("key", "");
@@ -172,6 +173,7 @@ public class WecomService {
             JSONObject card_action = new JSONObject();//整体卡片跳转事件
             card_action.put("type", 1);
             card_action.put("url", "http://192.168.187.113:89/api/v1/auth/wecom/login");
+            template_card.put("card_action", card_action);
 
             message.put("template_card", template_card);//卡片类型
 
