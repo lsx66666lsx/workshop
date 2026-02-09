@@ -158,18 +158,20 @@ public class WecomService {
 //            message.put("action_menu.action_list", action_menu);//操作列表
 //            message.put("horizontal_content_list.keyname","");//二级标题
             JSONObject main_title = new JSONObject();
-            main_title.put("main_title", bankName + orderType);//一级标题
+            main_title.put("title", bankName + orderType);//一级标题
             template_card.put("main_title", main_title);
 
-            JSONObject vertical_content_list = new JSONObject();//二级普通文本
-            vertical_content_list.put("title", content);
-            template_card.put("vertical_content_list", vertical_content_list);
+            template_card.put("sub_title_text", content);//二级普通文本
 //            message.put("quote_area", "");//引用文本
             JSONObject jump_list = new JSONObject();//跳转指引
             jump_list.put("type", 1);
             jump_list.put("title", "查看工单详情");
             jump_list.put("url", "http://192.168.187.113:89/api/v1/auth/wecom/login");
             template_card.put("jump_list",jump_list);
+
+            JSONObject card_action = new JSONObject();//整体卡片跳转事件
+            card_action.put("type", 1);
+            card_action.put("url", "http://192.168.187.113:89/api/v1/auth/wecom/login");
 
             message.put("template_card", template_card);//卡片类型
 
