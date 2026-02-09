@@ -26,7 +26,7 @@
         GROUP BY a.user
     </select>
     <select id="getUserInfo" resultType="com.mjoys.workshop.core.entity.UserEntity">
-        select a.id,a.user,a.password, a.name, a.phone,a.status,a.created_time,a.modified_time
+        select a.id,a.user,a.password, a.name, a.phone,a.status,a.created_time,a.modified_time,a.wx_user_id
         from t_user a
         <where>
             <if test="userEntity.id != null">
