@@ -137,7 +137,13 @@ public class AuthController {
         }
         // 成功时重定向
         try {
-            response.sendRedirect(WecomConstants.WORKSHOP_URL + "?userId=" + userId + "&orderId=" + state);
+            if(state.contains("orderId")){
+                String order = state.split("&")[0];
+                String orderId = order.split("=")[1];
+                response.sendRedirect("https://workshop.mjoys.com/manage/order/list/" + orderId +"?" + "userId=" + userId);
+            }else{
+                response.sendRedirect(WecomConstants.WORKSHOP_URL + "?userId=" + userId);
+            }
             return MessageBeanT.success(); // 返回成功响应
         } catch (IOException e) {
             log.error("重定向失败: {}", e.getMessage());

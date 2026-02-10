@@ -167,12 +167,12 @@ public class WecomService {
             JSONObject jump_list = new JSONObject();//跳转指引
             jump_list.put("type", 1);
             jump_list.put("title", "查看工单详情");
-            jump_list.put("url", WecomConstants.LOGIN_URL + "?state=" + orderId);
+            jump_list.put("url", WecomConstants.LOGIN_URL + "?state=" + "orderId=" + orderId);
             template_card.put("jump_list",jump_list);
 
             JSONObject card_action = new JSONObject();//整体卡片跳转事件
             card_action.put("type", 1);
-            card_action.put("url", WecomConstants.LOGIN_URL + "?state=" + orderId);
+            card_action.put("url", WecomConstants.LOGIN_URL + "?state=" + "orderId=" + orderId);
             template_card.put("card_action", card_action);
 
             message.put("template_card", template_card);//卡片类型
