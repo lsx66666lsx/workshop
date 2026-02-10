@@ -16,7 +16,7 @@ public class FeignController {
     @Autowired
     private ManageFeignClient manageFeignClient;
 
-    @GetMapping("export_biz")
+    @GetMapping("/export_biz")
     public MessageBeanT exportBiz(
             @RequestParam(name = "biz_id") Integer biz_id,
             @AuthenticationPrincipal MjoysUser user) {
