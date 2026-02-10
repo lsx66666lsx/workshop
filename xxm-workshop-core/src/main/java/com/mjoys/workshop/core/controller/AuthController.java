@@ -140,7 +140,7 @@ public class AuthController {
             if(state.contains("orderId")){
                 String order = state.split("&")[0];
                 String orderId = order.split("=")[1];
-                response.sendRedirect("https://workshop.mjoys.com/manage/order/list/" + orderId +"?" + "userId=" + userId);
+                response.sendRedirect(WecomConstants.JUMP_ORDER_DETAIL + "/" + orderId +"?" + "userId=" + userId);
             }else{
                 response.sendRedirect(WecomConstants.WORKSHOP_URL + "?userId=" + userId);
             }
