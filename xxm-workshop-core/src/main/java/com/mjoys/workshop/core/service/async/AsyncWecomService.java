@@ -22,9 +22,9 @@ public class AsyncWecomService {
      * @param content 消息内容
      */
     @Async
-    public void sendTextMessageAsync(String ordertype, String bankName, String toUser, String content) {
+    public void sendTextMessageAsync(String ordertype, String bankName, String toUser, String content, Integer orderId) {
         try {
-            boolean sendSuccess = wecomService.sendTextMessage(ordertype,bankName, toUser, content);
+            boolean sendSuccess = wecomService.sendTextMessage(ordertype,bankName, toUser, content, orderId);
             if (sendSuccess) {
                 log.info("异步发送企业微信消息成功");
             } else {

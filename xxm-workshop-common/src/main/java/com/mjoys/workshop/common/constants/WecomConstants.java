@@ -22,4 +22,14 @@ public class WecomConstants {
     
     // 企业微信配置前缀
     public static final String WECOM_CONFIG_PREFIX = "wecom";
+
+
+    // 装配间url
+    public static final String WORKSHOP_URL = "http://workshop.mjoys.com";
+    //登录地址
+    public static final String LOGIN_URL = "http://workshop.mjoys.com/api/v1/auth/wecom/login";
+    //默认回调地址
+    public static final String DEFAULT_REDIRECT_URI = "http://workshop.mjoys.com/api/v1/auth/wecom/callback";
+    //跳转工单详情
+    public static final String JUMP_ORDER_DETAIL = "https://workshop.mjoys.com/manage/order/list";
 }

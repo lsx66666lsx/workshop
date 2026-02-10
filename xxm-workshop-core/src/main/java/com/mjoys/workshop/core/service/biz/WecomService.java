@@ -64,7 +64,7 @@ public class WecomService {
      */
     public String buildAuthUrl(String state) {
         String redirectUri = StringUtils.isNotBlank(wecomConfig.getRedirectUri()) ? 
-            wecomConfig.getRedirectUri() : "http://workshop.mjoys.com/api/v1/auth/wecom/callback";
+            wecomConfig.getRedirectUri() : WecomConstants.DEFAULT_REDIRECT_URI;
         
         try {
             return WecomConstants.WECOM_OAUTH2_AUTHORIZE_URL + "?appid=" + wecomConfig.getCorpid() + 
@@ -134,7 +134,7 @@ public class WecomService {
      * @param content 消息内容
      * @return 是否发送成功
      */
-    public boolean sendTextMessage(String orderType,String bankName, String toUser, String content) {
+    public boolean sendTextMessage(String orderType,String bankName, String toUser, String content, Integer orderId) {
         String accessToken = getAccessToken();
         if (StringUtils.isBlank(accessToken)) {
             return false;
@@ -167,12 +167,12 @@ public class WecomService {
             JSONObject jump_list = new JSONObject();//跳转指引
             jump_list.put("type", 1);
             jump_list.put("title", "查看工单详情");
-            jump_list.put("url", "http://192.168.187.113:89/api/v1/auth/wecom/login");
+            jump_list.put("url", WecomConstants.LOGIN_URL + "?state=" + orderId);
             template_card.put("jump_list",jump_list);
 
             JSONObject card_action = new JSONObject();//整体卡片跳转事件
             card_action.put("type", 1);
-            card_action.put("url", "http://192.168.187.113:89/api/v1/auth/wecom/login");
+            card_action.put("url", WecomConstants.LOGIN_URL + "?state=" + orderId);
             template_card.put("card_action", card_action);
 
             message.put("template_card", template_card);//卡片类型

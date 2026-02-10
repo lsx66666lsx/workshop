@@ -136,15 +136,14 @@ public class WorkOrderManageService {
                 // 获取工单编号
                 String orderNumber = workOrder.getOrderNumber();
                 // 获取负责人ID
-//                Integer directorId = workOrder.getDirectorId();
-                Integer directorId = 3;
+                Integer directorId = workOrder.getDirectorId();
                 // 获取负责人信息
                 UserEntity director = userService.getUserInfo(new UserDto().setId(directorId));
                 if (director != null && StringUtils.isNotBlank(director.getWxUserId())) {
                     // 构建消息内容
                     String content = "您有一个" + bankName + "首次部署工单需要审批，请审批并安排工程人员；工单编号：" + orderNumber;
                     // 异步发送消息
-                    asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, director.getWxUserId(), content);
+                    asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, director.getWxUserId(), content, workOrderId);
                     log.info("已提交异步任务发送企业微信消息，工单编号：{}", orderNumber);
                 }
             } catch (Exception e) {
@@ -427,7 +426,7 @@ public class WorkOrderManageService {
                     String content = generateWxMessageStr(currentStatus, targetStatus , bankName, orderNumber, acceptDTO.getOverallRemark());
                     // 发送消息
                     if(StringUtils.isNotBlank(content)){
-                        asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, wxUserId, content);
+                        asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, wxUserId, content, workOrder.getId());
                     }else{
                         log.error("企业微信消息内容为空");
                     }
@@ -555,7 +554,7 @@ public class WorkOrderManageService {
                 // 构建消息内容
                 String content = generateWxMessageStr(-1, targetStatus , bankName, orderNumber, examRequest.getMessage());
                 // 发送消息
-                asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, director.getWxUserId(), content);
+                asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, director.getWxUserId(), content, workOrder.getId());
             }else{
                 log.error("企业微信人员信息为空");
             }
@@ -736,7 +735,7 @@ public class WorkOrderManageService {
             String wxUserId = generateWxUserIdStr(userInfoByIdList.stream().map(UserEntity::getWxUserId).collect(Collectors.toList()));
             //构建消息
             String wxMessageStr = generateWxMessageStr(-1, BusinessConstants.WorkOrder.ORDER_CANCELLED, bankName, workOrder.getOrderNumber(), "");
-            asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, wxUserId, wxMessageStr);
+            asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, wxUserId, wxMessageStr, workOrderId);
         } catch (Exception e) {
             log.error("取消工单发送微信消息失败", e);
         }

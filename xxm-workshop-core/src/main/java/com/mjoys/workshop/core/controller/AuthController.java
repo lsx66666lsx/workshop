@@ -1,7 +1,9 @@
 package com.mjoys.workshop.core.controller;
 
+import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.Constants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
+import com.mjoys.workshop.common.constants.WecomConstants;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.UserDto;
 import com.mjoys.workshop.core.entity.UserEntity;
@@ -95,6 +97,7 @@ public class AuthController {
     public MessageBeanT wecomCallback(HttpServletRequest request, HttpServletResponse response) {
         // 获取 code 参数
         String code = request.getParameter("code");
+        String state = request.getParameter("state");
         if (StringUtils.isBlank(code)) {
             return MessageBeanT.fail(HttpStatus.UNAUTHORIZED.value(), "未获取到授权码");
         }
@@ -134,7 +137,7 @@ public class AuthController {
         }
         // 成功时重定向
         try {
-            response.sendRedirect("http://workshop.mjoys.com?" + "userId=" + userId);
+            response.sendRedirect(WecomConstants.WORKSHOP_URL + "?userId=" + userId + "&orderId=" + state);
             return MessageBeanT.success(); // 返回成功响应
         } catch (IOException e) {
             log.error("重定向失败: {}", e.getMessage());
