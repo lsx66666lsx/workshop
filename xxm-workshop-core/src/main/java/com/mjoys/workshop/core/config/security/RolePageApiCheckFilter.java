@@ -71,64 +71,9 @@ public class RolePageApiCheckFilter implements Filter {
         api_patterns.add("/api/v1/auth/logout");
         api_patterns.add("/api/v1/auth/token");
         api_patterns.add("/v1/auth/login");
-
         api_patterns.add("/api/v1/auth/wecom/token");
         api_patterns.add("/api/v1/auth/wecom/login");
         api_patterns.add("/api/v1/auth/wecom/callback");
-//        api_patterns.add("/api/workOrderManage/addWorkOrder");
-//        api_patterns.add("/workOrderManage/getWorkOrderOtherInfo");
-//        api_patterns.add("/workOrderManage/getWorkOrderDetail");
-//        api_patterns.add("/workOrderManage/addRemark");
-//        api_patterns.add("/workOrderManage/getWorkOrderDynamic");
-//        api_patterns.add("/workOrderManage/uploadAttachment");
-//        api_patterns.add("/workOrderManage/downloadAttachment");
-//        api_patterns.add("/workOrderManage/updateWorkOrder");
-//        api_patterns.add("/workOrderManage/accept");
-//        api_patterns.add("/workOrderManage/updateStatus");
-//        api_patterns.add("/v1/user/getUserIdAndName");
-//        api_patterns.add("/bank/manage/getBankIdAndNameList");
-//        api_patterns.add("/api/workOrderManage/getWorkOrderList");
-//        api_patterns.add("/workOrderManage/cancel");
-//        api_patterns.add("/v1/role/getRoleUserList");
-//        api_patterns.add("/workOrderManage/getAcceptItems");
-//        api_patterns.add("/release/manage/delReleaseVersion");
-//        api_patterns.add("/robot/getBankList");
-//        api_patterns.add("/robot/getBusiness");
-        api_patterns.add("/api/feignManage/export_biz");
-        api_patterns.add("/api/feignManage/export_job_download");
-        api_patterns.add("/api/feignManage/bank/export");
-        api_patterns.add("/api/feignManage/bank/export_download");
 
-        api_patterns.add("/workOrderManage/addWorkOrder");
-        api_patterns.add("/workOrderManage/updateWorkOrder");
-        api_patterns.add("/workOrderManage/getWorkOrderList");
-        api_patterns.add("/workOrderManage/getWorkOrderDetail");
-        api_patterns.add("/workOrderManage/getWorkOrderOtherInfo");
-        api_patterns.add("/workOrderManage/getWorkOrderDynamic");
-        api_patterns.add("/workOrderManage/updateStatus");
-        api_patterns.add("/workOrderManage/cancel");
-        api_patterns.add("/workOrderManage/uploadAttachment");
-        api_patterns.add("/workOrderManage/downloadAttachment");
-        api_patterns.add("/workOrderManage/accept");
-        api_patterns.add("/workOrderManage/getAcceptItems");
-
-        //局点档案
-        api_patterns.add("/api/record/addDevice");
-        api_patterns.add("/api/record/deleteDevice");
-        api_patterns.add("/api/record/updateDevice");
-        api_patterns.add("/api/record/getDeviceList");
-        api_patterns.add("/api/record/addNetwork");
-        api_patterns.add("/api/record/deleteNetwork");
-        api_patterns.add("/api/record/updateNetwork");
-        api_patterns.add("/api/record/getNetworkList");
-        api_patterns.add("/api/record/addLineResource");
-        api_patterns.add("/api/record/deleteLineResource");
-        api_patterns.add("/api/record/updateLineResource");
-        api_patterns.add("/api/record/getLineResourceList");
-        api_patterns.add("/api/record/addVoiceResource");
-        api_patterns.add("/api/record/deleteVoiceResource");
-        api_patterns.add("/api/record/updateVoiceResource");
-        api_patterns.add("/api/record/getVoiceResourceList");
-        api_patterns.add("/api/contract/manage/uploadContractFile");
     }
 }

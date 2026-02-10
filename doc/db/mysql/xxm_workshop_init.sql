@@ -24,27 +24,27 @@ use xxm_workshop;
 -- Table structure for t_bank_info
 -- ----------------------------
 DROP TABLE IF EXISTS t_bank_info;
-CREATE TABLE t_bank_info
+create table if not exists xxm_workshop.t_bank_info
 (
-    id                     int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    bank_number          int                                                             NOT NULL COMMENT '银行编号',
-    bank_name            varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '银行名称',
-    area_director_id     int                                                           NOT NULL COMMENT '大区负责人ID',
-    operation_manager_id int                                                           NOT NULL COMMENT '运营经理ID',
-    comment              text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci         NULL COMMENT '备注信息',
-    operation_status     tinyint                                                       NOT NULL COMMENT '0-接入中、1-POC中、2-运营中、3-暂时失败、4-已失败、5-已失败待回款、6-复活中',
-    release_version      varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '当前系统的发布版本',
-    use_status           tinyint                                                       NOT NULL DEFAULT 1 COMMENT '0-已删除，1-正常使用',
-    created_by           varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '创建人',
-    created_time         datetime                                                      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_by            varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '更新人',
-    modified_time        datetime                                                      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
-    PRIMARY KEY (id) USING BTREE,
-    UNIQUE INDEX uk_bank_number (bank_number ASC) USING BTREE
-) ENGINE = InnoDB
-  CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_unicode_ci COMMENT = '银行信息表'
-  ROW_FORMAT = Dynamic;
+    id                   int auto_increment comment '主键ID'
+    primary key,
+    bank_number          int                                not null comment '银行编号',
+    bank_name            varchar(128)                       not null comment '银行名称',
+    area_director_id     int                                not null comment '大区负责人ID',
+    operation_manager_id int                                not null comment '运营经理ID',
+    comment              text                               null comment '备注信息',
+    operation_status     tinyint                            not null comment '0-接入中、1-POC中、2-运营中、3-暂时失败、4-已失败、5-已失败待回款、6-复活中',
+    release_version      varchar(128)                       not null comment '当前系统的发布版本',
+    use_status           tinyint  default 1                 not null comment '0-已删除，1-正常使用',
+    created_by           varchar(64)                        not null comment '创建人',
+    created_time         datetime default CURRENT_TIMESTAMP not null comment '创建时间',
+    update_by            varchar(64)                        not null comment '更新人',
+    modified_time        datetime default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '修改时间',
+    constraint uk_bank_number_name
+    unique (bank_number, bank_name)
+    )
+    comment '银行信息表' collate = utf8mb4_unicode_ci
+    row_format = DYNAMIC;
 
 -- ----------------------------
 -- Records of t_bank_info
@@ -54,23 +54,24 @@ CREATE TABLE t_bank_info
 -- Table structure for t_contact_info
 -- ----------------------------
 DROP TABLE IF EXISTS t_contact_info;
-CREATE TABLE t_contact_info
+create table xxm_workshop.t_contact_info
 (
-    id           int                                                          NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    bank_id      int                                                          NOT NULL COMMENT '银行ID',
-    contact      varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '联系人',
-    phone        varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '联系电话',
-    address      text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci        NOT NULL COMMENT '地址',
-    address_info text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci        NOT NULL COMMENT '详细地址补充信息',
-    status       tinyint                                                      NOT NULL DEFAULT 1 COMMENT '状态 0-停用,1-普通联系人,2-默认联系人',
-    comment      text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci        NULL COMMENT '联系人说明',
-    created_by   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '创建人',
-    created_time datetime                                                     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    PRIMARY KEY (id) USING BTREE
-) ENGINE = InnoDB
-  CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_unicode_ci COMMENT = '联系人管理表'
-  ROW_FORMAT = Dynamic;
+    id           int auto_increment comment '主键ID'
+        primary key,
+    bank_id      int                                not null comment '银行ID',
+    contact      varchar(64)                        not null comment '联系人',
+    phone        varchar(32)                        not null comment '联系电话',
+    address      text                               not null comment '地址',
+    address_info text                               not null comment '详细地址补充信息',
+    status       tinyint  default 1                 not null comment '状态 0-停用,1-普通联系人,2-默认联系人',
+    comment      text                               null comment '联系人说明',
+    created_by   varchar(64)                        not null comment '创建人',
+    created_time datetime default CURRENT_TIMESTAMP not null comment '创建时间'
+)
+    comment '联系人管理表' collate = utf8mb4_unicode_ci
+                           row_format = DYNAMIC;
+
+
 
 -- ----------------------------
 -- Records of t_contact_info
@@ -80,36 +81,38 @@ CREATE TABLE t_contact_info
 -- Table structure for t_contract_info
 -- ----------------------------
 DROP TABLE IF EXISTS t_contract_info;
-CREATE TABLE t_contract_info
+create table xxm_workshop.t_contract_info
 (
-    id                   int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    bank_id              int                                                           NOT NULL COMMENT '银行ID',
-    contract_number      varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '合同编号',
-    contract_name        varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '合同名称',
-    contract_party       varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '合同签约方',
-    contract_sign_date   date                                                          NOT NULL COMMENT '合同签约时间',
-    settlement_mode      varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '合同约定结算模式',
-    amount_mode          varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '合同预定金额模式',
-    actual_amount        decimal(18, 2)                                                NOT NULL COMMENT '实际合同金额',
-    sign_target          decimal(18, 2)                                                NOT NULL COMMENT '签约目标',
-    is_archived          tinyint(1)                                                    NOT NULL DEFAULT 0 COMMENT '合同纸质原件是否已归档（0-否，1-是）',
-    settlement_frequency varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '结算频率',
-    business_terms       text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci         NOT NULL COMMENT '详细商务条款',
-    warranty_info        text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci         NOT NULL COMMENT '质保金情况',
-    service_start_date   date                                                          NOT NULL COMMENT '项目服务开始时间',
-    contract_start_date  date                                                          NOT NULL COMMENT '合同开始时间',
-    contract_end_date    date                                                          NOT NULL COMMENT '合同结束时间',
-    robot_count          int                                                           NOT NULL COMMENT '机器人数量',
-    status               tinyint                                                       NOT NULL DEFAULT 1 COMMENT '合同状态 0-停用，1-正常使用',
-    created_by           varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '创建人',
-    create_time          datetime                                                      NULL     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    modified_time        datetime                                                      NULL     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    PRIMARY KEY (id) USING BTREE,
-    UNIQUE INDEX uk_contract_number (contract_number ASC) USING BTREE
-) ENGINE = InnoDB
-  CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_unicode_ci COMMENT = '合同信息表'
-  ROW_FORMAT = Dynamic;
+    id                   int auto_increment comment '主键ID'
+        primary key,
+    bank_id              int                                   not null comment '银行ID',
+    contract_number      varchar(64)                           not null comment '合同编号',
+    contract_name        varchar(255)                          not null comment '合同名称',
+    contract_party       varchar(255)                          not null comment '合同签约方',
+    contract_sign_date   date                                  not null comment '合同签约时间',
+    settlement_mode      varchar(100)                          not null comment '合同约定结算模式',
+    amount_mode          varchar(100)                          not null comment '合同预定金额模式',
+    actual_amount        decimal(18, 2)                        not null comment '实际合同金额',
+    sign_target          decimal(18, 2)                        not null comment '签约目标',
+    is_archived          tinyint(1)  default 0                 not null comment '合同纸质原件是否已归档（0-否，1-是）',
+    settlement_frequency varchar(50)                           not null comment '结算频率',
+    business_terms       text                                  not null comment '详细商务条款',
+    warranty_info        text                                  not null comment '质保金情况',
+    service_start_date   date                                  not null comment '项目服务开始时间',
+    contract_start_date  date                                  not null comment '合同开始时间',
+    contract_end_date    date                                  not null comment '合同结束时间',
+    robot_count          int                                   not null comment '机器人数量',
+    status               tinyint     default 1                 not null comment '合同状态 0-停用，1-正常使用',
+    created_by           varchar(64)                           not null comment '创建人',
+    update_by            varchar(64) default ''                not null comment '更新人',
+    create_time          datetime    default CURRENT_TIMESTAMP null comment '创建时间',
+    modified_time        datetime    default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
+    attachment_id        int                                   null comment '附件id',
+    constraint uk_contract_number
+        unique (contract_number)
+)
+    comment '合同信息表' collate = utf8mb4_unicode_ci
+                         row_format = DYNAMIC;
 
 -- ----------------------------
 -- Records of t_contract_info
@@ -119,21 +122,22 @@ CREATE TABLE t_contract_info
 -- Table structure for t_file
 -- ----------------------------
 DROP TABLE IF EXISTS t_file;
-CREATE TABLE t_file
+create table xxm_workshop.t_file
 (
-    id          int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    bank_id     int                                                           NOT NULL COMMENT '银行ID',
-    file_name   varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件名称',
-    file_path   varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件存储路径',
-    file_type   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '文件类型',
-    status      tinyint                                                       NOT NULL DEFAULT 1 COMMENT '状态 0-未使用，1-使用',
-    create_by   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '创建人',
-    create_time datetime                                                      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    PRIMARY KEY (id) USING BTREE
-) ENGINE = InnoDB
-  CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_unicode_ci COMMENT = '文件管理表'
-  ROW_FORMAT = Dynamic;
+    id          int auto_increment comment '主键ID'
+        primary key,
+    bank_id     int                                not null comment '银行ID',
+    file_name   varchar(128)                       not null comment '文件名称',
+    file_path   varchar(256)                       not null comment '文件存储路径',
+    file_type   varchar(64)                        not null comment '文件类型',
+    status      tinyint  default 1                 not null comment '状态 0-未使用，1-使用',
+    create_by   varchar(64)                        not null comment '创建人',
+    create_time datetime default CURRENT_TIMESTAMP not null comment '创建时间'
+)
+    comment '文件管理表' collate = utf8mb4_unicode_ci
+                         row_format = DYNAMIC;
+
+
 
 -- ----------------------------
 -- Records of t_file
@@ -534,23 +538,27 @@ VALUES (10, 'V1.9.7.4.0', 'xxm-record-adapter', 'xxm-record-adapter的74版本',
 -- Table structure for t_user
 -- ----------------------------
 DROP TABLE IF EXISTS t_user;
-CREATE TABLE t_user
+create table xxm_workshop.t_user
 (
-    id            int                                                           NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    user          varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '登录账号',
-    password      varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '密码',
-    name          varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户名称',
-    phone         varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '电话号码',
-    status        tinyint                                                       NOT NULL COMMENT '状态 -1 已删除 0 停用 1  正常',
-    created_time  datetime                                                      NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    modified_time datetime                                                      NULL DEFAULT CURRENT_TIMESTAMP COMMENT '修改时间',
-    PRIMARY KEY (id) USING BTREE,
-    UNIQUE INDEX uniq_user (user ASC) USING BTREE
-) ENGINE = InnoDB
-  AUTO_INCREMENT = 5
-  CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_unicode_ci COMMENT = '用户表'
-  ROW_FORMAT = DYNAMIC;
+    id            int auto_increment comment '主键ID'
+        primary key,
+    user          varchar(128)                       not null comment '登录账号',
+    password      varchar(128)                       not null comment '密码',
+    name          varchar(128)                       null comment '用户名称',
+    phone         varchar(128)                       null comment '电话号码',
+    status        tinyint                            not null comment '状态 -1 已删除 0 停用 1  正常',
+    created_time  datetime default CURRENT_TIMESTAMP null comment '创建时间',
+    modified_time datetime default CURRENT_TIMESTAMP null comment '修改时间',
+    wx_user_id    varchar(32)                        null comment '微信userId',
+    constraint uniq_user
+        unique (user),
+    constraint uniq_wx_user
+        unique (wx_user_id)
+)
+    comment '用户表' collate = utf8mb4_unicode_ci
+                     row_format = DYNAMIC;
+
+
 
 -- ----------------------------
 -- Records of t_user
@@ -654,154 +662,232 @@ CREATE TABLE t_version_service
 SET FOREIGN_KEY_CHECKS = 1;
 
 DROP TABLE IF EXISTS t_accept_form;
-CREATE TABLE t_accept_form
+create table xxm_workshop.t_accept_form
 (
     id             int auto_increment comment '主键ID'
-    primary key,
+        primary key,
     work_order_id  int                                not null comment '关联的工单ID',
-    accept_type    tinyint                            not null comment '验收类型：1-沙箱环境验收，2-生产环境验收',
+    accept_type    tinyint                            not null comment '验收类型：1-沙箱环境验收，2-测试环境验收，3-生产环境验收',
     acceptor       varchar(64)                        null comment '验收人',
     overall_remark text                               null comment '整体备注',
     overall_result tinyint                            not null comment '整体验收结果：1-通过，0-不通过',
     created_time   datetime default CURRENT_TIMESTAMP null comment '创建时间',
     updated_time   datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间'
-) ENGINE = InnoDB
-  CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_unicode_ci COMMENT '生产环境验收单'
-  ROW_FORMAT = DYNAMIC;
+)
+    comment '生产环境验收单' collate = utf8mb4_unicode_ci
+                             row_format = DYNAMIC;
+
+
 
 DROP TABLE IF EXISTS t_accept_item;
-CREATE TABLE t_accept_item
+create table xxm_workshop.t_accept_item
 (
     id             int auto_increment comment '主键ID'
-    primary key,
+        primary key,
     accept_form_id int          not null comment '关联的验收单ID',
     item_index     int          not null comment '验收项序号 (1-16)',
     item_result    tinyint      not null comment '单项结果: 1=通过, 0=不通过, -1=不涉及',
-    item_remark    varchar(255) null comment '单项备注',
-    INDEX idx_accept_form_id (accept_form_id ASC) USING BTREE
-) ENGINE = InnoDB
-  CHARACTER SET = utf8mb4
-  COLLATE = utf8mb4_unicode_ci COMMENT '验收项明细表'
-  ROW_FORMAT = DYNAMIC;
+    item_remark    varchar(255) null comment '单项备注'
+)
+    comment '验收项明细表' collate = utf8mb4_unicode_ci
+                           row_format = DYNAMIC;
+
+create index idx_accept_form_id
+    on xxm_workshop.t_accept_item (accept_form_id);
+
+
 
 
 DROP TABLE IF EXISTS t_work_order;
-CREATE TABLE t_work_order
+create table xxm_workshop.t_work_order
 (
-    id                 int auto_increment comment 'ID，主键'
-    primary key,
-    order_number       char(16)                           not null comment '工单编号',
-    type               tinyint                            not null comment '工单类型：1-首次部署, 2-版本升级, 3-场景制作',
-    bank_id            int                                not null comment '银行id',
-    status             tinyint                            not null comment '工单状态:-1-已取消,0-审批未通过,1-待审批,2-待沙箱环境部署, 3-待沙箱环境验收,  4-待生产环境部署, 5-待生产环境验收, 6-已完成',
-    creator            varchar(64)                        null comment '创建人',
-    create_time        datetime default CURRENT_TIMESTAMP null comment '创建时间',
-    updater            varchar(64)                        null comment '更新人',
-    update_time        datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
-    engineer_id        int                                not null comment '摸象工程人员id',
-    bank_contact       varchar(64)                        not null comment '行方技术对接人',
-    bank_contact_phone varchar(32)                        not null comment '行方技术对接人手机号',
-    deploy_address     varchar(256)                       not null comment '部署实施地址',
-    deploy_time        date                               not null comment '部署实施日期',
-    test_scene         varchar(64)                        not null comment '测试场景',
-    attachment_id      int                                null comment '账号清单文件id',
-    remark             text                               null comment '工单备注',
-    director_id        int                                not null comment '工单负责人id',
-    bank_manager_id    int                                not null comment '银行运营经理id',
-    biz_id             int                                null comment '场景id',
-    UNIQUE INDEX idx_order_number (order_number ASC) USING BTREE,
-    INDEX idx_status (status ASC) USING BTREE
-)   ENGINE = InnoDB
-    CHARACTER SET = utf8mb4
-    COLLATE = utf8mb4_unicode_ci COMMENT '工单基本信息表'
-    ROW_FORMAT = DYNAMIC;
+    id                  int auto_increment comment 'ID，主键'
+        primary key,
+    order_number        char(16)                           not null comment '工单编号',
+    type                tinyint                            not null comment '工单类型：1-首次部署, 2-版本升级, 3-场景制作',
+    bank_id             int                                not null comment '银行ID',
+    bank_contact        varchar(64)                        not null comment '行方联系人',
+    bank_contact_phone  varchar(32)                        not null comment '行方联系人电话',
+    bank_manager_id     int                                not null comment '银行运营经理ID',
+    director_id         int                                not null comment '工单负责人ID',
+    biz_id              int                                null comment '场景id',
+    engineer_id         int                                null comment '摸象工程人员',
+    deploy_address      varchar(256)                       not null comment '部署实施地址',
+    plan_deploy_time    date                               not null comment '计划部署日期',
+    sandbox_deploy_time date                               null comment '沙箱实际部署日期',
+    test_deploy_time    date                               null comment '测试实际部署日期',
+    product_deploy_time date                               null comment '生产实际部署日期',
+    is_deploy_test      tinyint                            not null comment '是否部署测试场景,0-否,1-是',
+    remark              text                               null comment '工单备注',
+    attachment_id       int                                null comment '账号清单文件id',
+    server              text                               null comment '服务器需求',
+    status              tinyint                            not null comment '工单状态:0-已取消，1-已完成，2-待审批，3-审批未通过，4-待沙箱环境部署，5-待沙箱环境验收，6-沙箱环境验收未通过，7-待测试环境部署，8-待测试环境验收，9-测试环境验收未通过，10-待生产环境部署，11-待生产环境验收，12-生产环境验收未通过',
+    creator             varchar(64)                        null comment '创建人',
+    create_time         datetime default CURRENT_TIMESTAMP null comment '创建时间',
+    updater             varchar(64)                        null comment '更新人',
+    update_time         datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
+    creator_id          int                                null comment '创建人id',
+    constraint idx_order_number
+        unique (order_number)
+)
+    comment '工单基本信息表' collate = utf8mb4_unicode_ci
+                             row_format = DYNAMIC;
 
-DROP TABLE IF EXISTS t_work_order_attachment;
-CREATE TABLE t_work_order_attachment
+create index idx_status
+    on xxm_workshop.t_work_order (status);
+
+
+
+DROP TABLE IF EXISTS t_attachment;
+create table xxm_workshop.t_attachment
 (
     id              int auto_increment comment '主键ID'
-    primary key,
-    work_order_id   int                                not null comment '工单ID,为0则表示是临时清单文件',
-    attachment_type tinyint                            not null comment '附件类型：1-上传附件，2-沙箱环境部署安装包，3-生产环境部署安装包，4-清单文件',
+        primary key,
+    bank_id         int                                null comment '银行id',
+    work_order_id   int                                null comment '工单ID,为0则表示是临时文件',
+    attachment_type tinyint                            not null comment '附件类型：1-普通附件，2-沙箱部署安装包，3-测试部署安装包，4-生产部署安装包，5-清单文件，6-合同附件',
     file_name       varchar(255)                       not null comment '文件名',
     file_path       varchar(255)                       not null comment '文件存储路径',
     create_time     datetime default CURRENT_TIMESTAMP null comment '创建时间',
-    status          tinyint  default 0                 not null comment '状态：0-未使用，1-使用中',
-    update_time     datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
-    INDEX idx_work_order_id (work_order_id ASC) USING BTREE
-)   ENGINE = InnoDB
-    CHARACTER SET = utf8mb4
-    COLLATE = utf8mb4_unicode_ci COMMENT '工单附件表'
-    ROW_FORMAT = DYNAMIC;
+    status          tinyint                            not null comment '状态：0-未使用，1-使用中',
+    update_time     datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间'
+)
+    comment '工单附件表' collate = utf8mb4_unicode_ci
+                         row_format = DYNAMIC;
 
-DROP TABLE IF EXISTS t_work_order_dynamic;
-CREATE TABLE t_work_order_dynamic
-(
-    id            int auto_increment comment '主键'
-    primary key,
-    work_order_id int                                not null comment '工单id',
-    operate_time  datetime default CURRENT_TIMESTAMP null comment '操作时间',
-    attachment_id int                                null comment '上传附件的id',
-    operate_info  varchar(255)                       null comment '操作信息',
-    accept_form_id int                               null comment '验收单id',
-    INDEX idx_work_order_id (work_order_id ASC) USING BTREE
-)   ENGINE = InnoDB
-    CHARACTER SET = utf8mb4
-    COLLATE = utf8mb4_unicode_ci COMMENT '工单状态记录表'
-    ROW_FORMAT = DYNAMIC;
+create index idx_work_order_id
+    on xxm_workshop.t_attachment (work_order_id);
 
-DROP TABLE IF EXISTS t_work_order_line_resource;
-CREATE TABLE t_work_order_line_resource
+
+
+DROP TABLE IF EXISTS t_dynamic;
+create table xxm_workshop.t_dynamic
 (
     id             int auto_increment comment '主键'
-    primary key,
-    work_order_id  int          not null comment '关联的工单ID',
+        primary key,
+    bank_id        int                                null comment '银行id',
+    work_order_id  int                                null comment '工单ID',
+    operate_time   datetime default CURRENT_TIMESTAMP null comment '操作时间',
+    attachment_id  int                                null comment '上传附件的id',
+    operate_info   varchar(500)                       null comment '操作信息',
+    accept_form_id int                                null comment '验收单id'
+)
+    comment '动态表' collate = utf8mb4_unicode_ci
+                     row_format = DYNAMIC;
+
+create index idx_bank_id
+    on xxm_workshop.t_dynamic (bank_id);
+
+create index idx_work_order_id
+    on xxm_workshop.t_dynamic (work_order_id);
+
+
+
+DROP TABLE IF EXISTS t_line_resource;
+create table xxm_workshop.t_line_resource
+(
+    id             int auto_increment comment '主键'
+        primary key,
+    bank_id        int          null comment '银行id',
+    work_order_id  int          null comment '关联的工单ID',
     display_number varchar(32)  null comment '外显号码',
     line_type      varchar(32)  not null comment '线路类型',
     concurrency    int          not null comment '线路并发数',
-    remark         varchar(255) null comment '备注信息',
-    INDEX idx_work_order_id (work_order_id ASC) USING BTREE
-)   ENGINE = InnoDB
-    CHARACTER SET = utf8mb4
-    COLLATE = utf8mb4_unicode_ci COMMENT '线路资源表'
-    ROW_FORMAT = DYNAMIC;
+    remark         varchar(255) null comment '备注信息'
+)
+    comment '线路资源表' collate = utf8mb4_unicode_ci
+                         row_format = DYNAMIC;
 
-DROP TABLE IF EXISTS t_work_order_server_device;
-CREATE TABLE t_work_order_server_device
+create index idx_work_order_id
+    on xxm_workshop.t_line_resource (work_order_id);
+
+
+
+DROP TABLE IF EXISTS t_server_device;
+create table xxm_workshop.t_server_device
 (
-    id            int auto_increment comment '主键'
-    primary key,
-    work_order_id int          not null comment '关联的工单ID',
-    device_name   varchar(128) not null comment '设备名称',
-    ip_address    varchar(128)  not null comment 'IP地址',
-    purpose       varchar(128) null comment '设备用途',
-    cpu           varchar(128) not null comment 'CPU',
-    gpu           varchar(128) null comment 'GPU',
-    memory        varchar(128)  not null comment '内存',
-    disk          varchar(100) not null comment '硬盘',
-    username      varchar(64)  null comment '用户名',
-    password      varchar(64) null comment '密码',
-    login_method  varchar(32)  null comment '登录方式',
-    remark        varchar(255) null comment '备注信息',
-    INDEX idx_work_order_id (work_order_id ASC) USING BTREE
-)   ENGINE = InnoDB
-    CHARACTER SET = utf8mb4
-    COLLATE = utf8mb4_unicode_ci COMMENT '服务器设备表'
-    ROW_FORMAT = DYNAMIC;
+    id           int auto_increment comment '主键'
+        primary key,
+    bank_id      int          not null comment '关联的银行ID',
+    device_name  varchar(128) not null comment '设备名称',
+    ip_address   varchar(128) not null comment 'IP地址',
+    purpose      varchar(128) null comment '设备用途',
+    cpu          varchar(128) not null comment 'CPU',
+    gpu          varchar(128) null comment 'GPU',
+    memory       varchar(128) not null comment '内存',
+    disk         varchar(100) not null comment '硬盘',
+    username     varchar(64)  null comment '用户名',
+    password     varchar(64)  null comment '密码',
+    login_method varchar(32)  null comment '登录方式',
+    remark       varchar(255) null comment '备注信息'
+)
+    comment '服务器设备表' collate = utf8mb4_unicode_ci
+                           row_format = DYNAMIC;
 
-DROP TABLE IF EXISTS t_work_order_voice_resource;
-CREATE TABLE t_work_order_voice_resource
+create index idx_work_order_id
+    on xxm_workshop.t_server_device (bank_id);
+
+
+
+DROP TABLE IF EXISTS t_voice_resource;
+create table xxm_workshop.t_voice_resource
 (
     id              int auto_increment comment '主键ID'
-    primary key,
-    work_order_id   int     not null comment '关联的工单ID',
-    asr_vendor      tinyint not null comment 'ASR厂商：1-思必驰, 2-科大讯飞, 3-摸象',
-    asr_concurrency int     not null comment 'ASR并发数',
-    tts_vendor      tinyint not null comment 'TTS厂商：1-思必驰, 2-科大讯飞, 3-摸象',
-    tts_concurrency int     not null comment 'TTS并发数',
-    INDEX idx_work_order_id (work_order_id ASC) USING BTREE
-)   ENGINE = InnoDB
-    CHARACTER SET = utf8mb4
-    COLLATE = utf8mb4_unicode_ci COMMENT '语音资源表'
-    ROW_FORMAT = DYNAMIC;
+        primary key,
+    bank_id         int         null comment '银行id',
+    work_order_id   int         null comment '关联的工单ID',
+    asr_vendor      tinyint     not null comment 'ASR厂商：1-思必驰, 2-科大讯飞, 3-摸象',
+    asr_concurrency int         not null comment 'ASR并发数',
+    tts_vendor      tinyint     not null comment 'TTS厂商：0-不需要，1-思必驰, 2-科大讯飞, 3-摸象',
+    tts_concurrency int         not null comment 'TTS并发数',
+    is_gpu          tinyint     null comment '是否拥有GPU：0-否，1-是',
+    is_headset      tinyint     not null comment '是否需要提供耳麦：0-否，1-是',
+    headset_desc    varchar(64) null comment '耳麦说明',
+    phone_type      tinyint     not null comment '电话类型：1-Linphone,2-MicroSIP,3-小象通，4-硬电话',
+    remark          text        null comment '局点备注'
+)
+    comment '语音资源表' collate = utf8mb4_unicode_ci
+                         row_format = DYNAMIC;
+
+create index idx_bank_id
+    on xxm_workshop.t_voice_resource (bank_id);
+
+create index idx_work_order_id
+    on xxm_workshop.t_voice_resource (work_order_id);
+
+DROP TABLE IF EXISTS t_network;
+create table xxm_workshop.t_network
+(
+    id          int auto_increment comment '主键'
+        primary key,
+    bank_id     int         not null comment '关联的银行ID',
+    ip_source   varchar(32) not null comment '源ip',
+    port_source varchar(32) not null comment '源端口',
+    nat_before  varchar(32) not null comment 'NAT前',
+    ip_target   varchar(32) not null comment '目的ip',
+    port_target varchar(32) not null comment '目的端口',
+    nat_after   varchar(32) not null comment 'NAT后',
+    func        text        null comment '作用'
+)
+    comment '网络表' collate = utf8mb4_unicode_ci
+                     row_format = DYNAMIC;
+
+create index idx_work_order_id
+    on xxm_workshop.t_network (bank_id);
+
+DROP TABLE IF EXISTS t_path_variable;
+create table xxm_workshop.t_path_variable
+(
+    id                 int auto_increment comment '主键ID'
+        primary key,
+    release_version_id int                                not null comment '发布版本ID',
+    field              varchar(64)                        not null comment '变量字段',
+    value              text                               not null comment '匹配值',
+    create_time        datetime default CURRENT_TIMESTAMP null comment '创建时间',
+    update_time        datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间'
+)
+    comment '环境变量表' collate = utf8mb4_unicode_ci;
+
+create index idx_release_version_id
+    on xxm_workshop.t_path_variable (release_version_id);
+

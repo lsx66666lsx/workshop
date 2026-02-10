@@ -18,19 +18,19 @@ public interface ManageFeignClient {
     @GetMapping("/manage/v1/oper/export_biz")
     MessageBeanT exportBiz(
             @RequestParam(name = "biz_id") Integer biz_id,
-            @RequestHeader(HttpHeaders.AUTHORIZATION) String token); // 新增用户信息请求头
+            @RequestParam(name = "userId") Integer userId); // 新增用户信息请求头
 
     /**
      * 下载任务数据
      */
     @GetMapping("/manage/v1/robot/export_job/download")
     void downloadJobData(@RequestParam(name = "task_id", required = false) Integer task_id,
-                         @RequestHeader(HttpHeaders.AUTHORIZATION) String token);
+                         @RequestParam(name = "userId") Integer userId);
 
     /**
      * 导出机构
      */
     @GetMapping("/manage/v1/bank/export")
     MessageBeanT exportBank(@RequestParam(name = "account_id") Integer account_id,
-                            @RequestHeader(HttpHeaders.AUTHORIZATION) String token);
+                            @RequestParam(name = "userId") Integer userId);
 }
