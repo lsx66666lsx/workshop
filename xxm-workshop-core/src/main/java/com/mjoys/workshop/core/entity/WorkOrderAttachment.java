@@ -23,7 +23,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@TableName("t_work_order_attachment")
+@TableName("t_attachment")
 public class WorkOrderAttachment implements Serializable {
 
     private static final long serialVersionUID = 1L;
