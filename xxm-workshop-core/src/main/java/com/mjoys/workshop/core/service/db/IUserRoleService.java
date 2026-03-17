@@ -17,4 +17,6 @@ public interface IUserRoleService extends IService<UserRoleEntity> {
     void addUserRoleInfo(UserEntity entity, List<Integer> roleIds);
 
     List<Integer> getUserIdListByRoleId(Integer roleId);
+
+    List<Integer> getUserIds(Integer status);
 }

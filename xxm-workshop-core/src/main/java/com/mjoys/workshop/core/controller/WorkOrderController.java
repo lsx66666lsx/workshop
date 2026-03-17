@@ -107,7 +107,7 @@ public class WorkOrderController {
     }
 
     /**
-     * 上传附件（普通附件、沙箱环境、测试环境、生产环境部署安装包、清单文件）
+     * 上传附件（普通附件、测试环境、生产环境部署安装包、清单文件）
      */
     @PostMapping("/uploadAttachment")
     public MessageBeanT uploadListFile(@RequestParam("file") MultipartFile file,
@@ -248,7 +248,7 @@ public class WorkOrderController {
     }
 
     /**
-     * 沙箱环境/测试/生产环境验收
+     * 测试/生产环境验收
      */
     @PostMapping("/accept")
     public MessageBeanT accept(@Valid @RequestBody AcceptCreateDTO acceptDTO,
@@ -262,15 +262,11 @@ public class WorkOrderController {
     }
 
     /**
-     * 审批通过、未通过/重新提交审批/沙箱环境部署完成/测试环境部署完成/生产环境部署完成
+     * 审批通过、未通过/重新提交审批/测试环境部署完成/生产环境部署完成
      */
     @PostMapping("/updateStatus")
     public MessageBeanT updateStatus(@Valid @RequestBody ExamRequest examRequest,
                                      @AuthenticationPrincipal MjoysUser user){
-        //如果当前状态为待审批，必须指定工程人员
-        if(examRequest.getTargetStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY) && examRequest.getEngineerId() == null){
-            return MessageBeanT.fail("请指定摸象工程人员");
-        }
         boolean success = workOrderManageService.updateStatus(examRequest, user.getUsername());
         return success ? MessageBeanT.success():MessageBeanT.fail();
     }

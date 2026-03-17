@@ -1,5 +1,6 @@
 package com.mjoys.workshop.core.dto;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -100,7 +101,17 @@ public class WorkOrderDTO implements Serializable {
      */
     private String server;
 
+    //象小秘系统版本id
+    private Integer xxmVersionId;
 
+    //QA模型版本id
+    private Integer qaVersionId;
+
+    //ASR模型版本id
+    private Integer asrVersionId;
+
+    //TTS模型版本id
+    private Integer ttsVersionId;
 
     /**
      * 工单备注

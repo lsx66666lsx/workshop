@@ -1,5 +1,6 @@
 package com.mjoys.workshop.core.dto;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mjoys.workshop.common.constants.PageInfo;
 import com.mjoys.workshop.core.entity.ReleaseVersionEntity;
@@ -19,6 +20,11 @@ public class ReleaseVersionDto extends PageInfo {
     private Integer id;
 
     /**
+     * 发版模块：1-象小秘，2-QA模型，3-ASR,4-TTS
+     */
+    private Integer releaseVersionModule;
+
+    /**
      * 发布版本
      */
     private String releaseVersion;
@@ -29,7 +35,12 @@ public class ReleaseVersionDto extends PageInfo {
     private String versionInfo;
 
     /**
-     * 0:开发服务打包，1：已发版
+     * 安装包地址
+     */
+    private String packageAddr;
+
+    /**
+     * 开发服务打包，1：沙箱环境部署，2-沙箱环境验收，3-沙箱环境验收不通过，4-已发版
      */
     private Integer status;
 

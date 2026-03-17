@@ -369,12 +369,10 @@ public class WorkOrderManageService {
                 throw new BusinessException("工单不存在");
             }
             Integer acceptType = acceptDTO.getAcceptType();
-            if ((acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX) &&
-                    !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY)) ||
-                    (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST) &&
+            if ((acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST) &&
                             !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)) ||
                     (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT) &&
-                            !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY))) {
+                            !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY))){
                 throw new BusinessException("工单状态异常：验收类型与工单状态不匹配");
             }
             //更新工单状态
@@ -448,7 +446,7 @@ public class WorkOrderManageService {
         if(!pass){
             return currentStatus + 1;
         }else {
-            if(isDeployTest == 0 && acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX)){
+            if(isDeployTest == 0){
                 return BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY;
             }
             if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
@@ -459,7 +457,7 @@ public class WorkOrderManageService {
     }
 
     private Integer generateDirector(Integer acceptType, boolean pass, WorkOrder workOrder) {
-        if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX) || acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST)){
+        if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST)){
             return workOrder.getEngineerId();
         }else if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
             return pass ? workOrder.getBankManagerId(): workOrder.getEngineerId();
@@ -470,9 +468,7 @@ public class WorkOrderManageService {
     private String generateDynamic(String username, Integer acceptType, boolean pass) {
         String isPass = pass ? "通过" : "不通过";
         String acceptString = null;
-        if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_SANDBOX)){
-            acceptString = "在沙箱环境";
-        }else if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST)){
+        if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST)){
             acceptString = "在测试环境";
         }else if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
             acceptString = "在生产环境";
@@ -509,29 +505,15 @@ public class WorkOrderManageService {
                     "到" + WorkOrderEnum.OrderStatus.getByCode(targetStatus).getDesc());
         }
         Integer engineerId = workOrder.getEngineerId();
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY)){
-            engineerId = examRequest.getEngineerId();
-            workOrder.setEngineerId(engineerId);
-        }
-
         //4.计算下一个负责人
         Integer directorId = calculateNextDirector(engineerId, workOrder.getBankManagerId(), targetStatus);
 
         String operateInfo = null;
 
         //设置实际部署时间及日志信息
-        if(Arrays.asList(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY, BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY, BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY).contains(targetStatus)){
+        if(Arrays.asList( BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY, BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY).contains(targetStatus)){
             setDeployTime(workOrder, targetStatus, examRequest.getDeployTime());
             operateInfo = generateDeployInfo(targetStatus, examRequest, username);
-            attachmentService.updateById(new WorkOrderAttachment().setId(examRequest.getAttachmentId()).setWorkOrderId(workOrder.getId()).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
-            //TODO 删除旧的部署安装包
-            List<WorkOrderAttachment> attachmentList = attachmentService.lambdaQuery().eq(WorkOrderAttachment::getWorkOrderId, workOrder.getId()).eq(WorkOrderAttachment::getAttachmentType, getfileType(targetStatus)).ne(WorkOrderAttachment::getId, examRequest.getAttachmentId()).list();
-            List<Integer> attachmentIdList = attachmentList.stream().map(WorkOrderAttachment::getId).collect(Collectors.toList());
-            List<String> filePathList = attachmentList.stream().map(WorkOrderAttachment::getFilePath).collect(Collectors.toList());
-            if(!attachmentList.isEmpty()){
-                applicationEventPublisher.publishEvent(new AttachmentDeleteEvent(filePathList));
-                attachmentService.removeByIds(attachmentIdList);
-            }
         }else {
             //生成操作日志信息
             operateInfo = generateOperateInfo(targetStatus, username, examRequest.getMessage());
@@ -572,12 +554,6 @@ public class WorkOrderManageService {
         if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED)){
             return "您提交的" + bankName + "首次部署工单审批不通过，备注：" + message + "，工单编号：" + orderNumber;
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY)){
-            return "您有一个" + bankName + "首次部署工单需要沙箱环境部署，请及时处理；工单编号" + orderNumber;
-        }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY)){
-            return bankName + "首次部署工单需要您进行沙箱环境验收，请及时处理；工单编号" + orderNumber;
-        }
         if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)){
             return bankName + "首次部署工单需要您进行测试环境验收，请及时处理；工单编号" + orderNumber;
         }
@@ -592,9 +568,6 @@ public class WorkOrderManageService {
         }
         if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY)){
             return bankName + "首次部署工单，沙箱环境验收已通过，请在生产环境进行部署，工单编号" + orderNumber;
-        }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_SANDBOX_VERIFY_REJECTED)){
-            return bankName + "首次部署工单，沙箱环境验收未通过，备注" + message + "，请即使处理，工单编号" + orderNumber;
         }
         if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_TEST_VERIFY_REJECTED)){
             return bankName + "首次部署工单，测试环境验收未通过，备注" + message + "，请即使处理，工单编号" + orderNumber;
@@ -612,8 +585,7 @@ public class WorkOrderManageService {
     }
 
     private Integer getfileType(Integer targetStatus) {
-        return targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_SANDBOX_DEPLOY :
-                targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_TEST_DEPLOY :
+        return targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_TEST_DEPLOY :
                         BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_PRODUCT_DEPLOY;
     }
 
@@ -623,9 +595,6 @@ public class WorkOrderManageService {
     }
 
     private void setDeployTime(WorkOrder workOrder, Integer targetStatus, LocalDate deployTime) {
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY)){
-            workOrder.setSandboxDeployTime(deployTime);
-        }
         if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)){
             workOrder.setTestDeployTime(deployTime);
         }
@@ -647,10 +616,6 @@ public class WorkOrderManageService {
         //审批不通过，默认负责人依然是车财德
         if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED)){
             return BusinessConstants.WorkOrder.FIRST_DEPLOY_ORDER_DEFAULT_USER_ID;
-        }
-        //沙箱环境验收
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_VERIFY)){
-            return BusinessConstants.WorkOrder.TEST_ORDER_DEFAULT_USER_ID;
         }
         //测试环境验收、生产环境验收返回银行运营经理
         return bankManagerId;

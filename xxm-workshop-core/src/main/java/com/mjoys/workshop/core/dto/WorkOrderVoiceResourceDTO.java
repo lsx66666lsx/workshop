@@ -67,6 +67,18 @@ public class WorkOrderVoiceResourceDTO {
     @NotNull
     private Integer phoneType;
 
+    //象小秘系统版本id
+    private Integer xxmVersionId;
+
+    //QA模型版本id
+    private Integer qaVersionId;
+
+    //ASR模型版本id
+    private Integer asrVersionId;
+
+    //TTS模型版本id
+    private Integer ttsVersionId;
+
     /**
      * 备注
      */

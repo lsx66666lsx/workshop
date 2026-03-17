@@ -23,6 +23,12 @@ public class ExamRequest {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate deployTime;
-    //部署安装包id
-    private Integer attachmentId;
+    //象小秘系统版本id
+    private Integer xxmVersionId;
+    //QA模型版本id
+    private Integer qaVersionId;
+    //ASR模型版本id
+    private Integer asrVersionId;
+    //TTS模型版本id
+    private Integer ttsVersionId;
 }

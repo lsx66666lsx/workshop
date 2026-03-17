@@ -1,5 +1,6 @@
 package com.mjoys.workshop.core.vo;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -18,6 +19,11 @@ public class ReleaseVersionVo {
     private Integer id;
 
     /**
+     * 发版模块：1-象小秘，2-QA模型，3-ASR,4-TTS
+     */
+    private Integer releaseVersionModule;
+
+    /**
      * 发布版本
      */
     private String releaseVersion;
@@ -27,6 +33,10 @@ public class ReleaseVersionVo {
      */
     private String versionInfo;
 
+    /**
+     * 安装包地址
+     */
+    private String packageAddr;
 
     /**
      * 0:开发服务打包，1：已发版

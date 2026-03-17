@@ -34,4 +34,18 @@ public class AsyncWecomService {
             log.error("异步发送企业微信消息异常: {}", e.getMessage(), e);
         }
     }
+
+    @Async
+    public void sendTextMessageAsync(String toUser, String content) {
+        try {
+            boolean sendSuccess = wecomService.sendTextMessage(toUser, content);
+            if (sendSuccess) {
+                log.info("异步发送企业微信消息成功");
+            } else {
+                log.error("异步发送企业微信消息失败");
+            }
+        } catch (Exception e) {
+            log.error("异步发送企业微信消息异常: {}", e.getMessage(), e);
+        }
+    }
 }

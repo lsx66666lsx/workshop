@@ -34,11 +34,10 @@ public class WorkOrderEnum {
     @Getter
     public enum AttachmentType{
         COMMON_ATTACHMENT(1, "/commonAttachment", "普通附件"),
-        SANDBOX_PACKAGE(2, "/sandboxPackage", "沙箱环境部署安装包"),
-        TEST_PACKAGE(3, "/testPackage", "测试环境部署安装包"),
-        PRODUCTION_PACKAGE(4, "/productionPackage", "生产环境部署安装包"),
-        ACCOUNT_LIST(5, "/accountList", "账号清单"),
-        CONTRACT_LIST(6, "/contractList", "合同附件"),
+        TEST_PACKAGE(2, "/testPackage", "测试环境部署安装包"),
+        PRODUCTION_PACKAGE(3, "/productionPackage", "生产环境部署安装包"),
+        ACCOUNT_LIST(4, "/accountList", "账号清单"),
+        CONTRACT_LIST(5, "/contractList", "合同附件"),
         ;
         private final int code;
         private final String path;
@@ -68,15 +67,12 @@ public class WorkOrderEnum {
         COMPLETED(1, "已完成"),
         PENDING_APPROVAL(2, "待审批"),
         APPROVAL_REJECTED(3, "审批未通过"),
-        PENDING_SANDBOX_DEPLOY(4, "待沙箱环境部署"),
-        PENDING_SANDBOX_VERIFY(5, "待沙箱环境验收"),
-        SANDBOX_VERIFY_REJECTED(6, "沙箱环境验收未通过"),
-        PENDING_TEST_DEPLOY(7, "待测试环境部署"),
-        PENDING_TEST_VERIFY(8, "待测试环境验收"),
-        TEST_VERIFY_REJECTED(9, "测试环境验收未通过"),
-        PENDING_PROD_DEPLOY(10, "待生产环境部署"),
-        PENDING_PROD_VERIFY(11, "待生产环境验收"),
-        PROD_VERIFY_REJECTED(12, "生产环境验收未通过");
+        PENDING_TEST_DEPLOY(4, "待测试环境部署"),
+        PENDING_TEST_VERIFY(5, "待测试环境验收"),
+        TEST_VERIFY_REJECTED(6, "测试环境验收未通过"),
+        PENDING_PROD_DEPLOY(7, "待生产环境部署"),
+        PENDING_PROD_VERIFY(8, "待生产环境验收"),
+        PROD_VERIFY_REJECTED(9, "生产环境验收未通过");
 
         private final int status;
         private final String desc;
@@ -114,12 +110,7 @@ public class WorkOrderEnum {
         /**
          * 审批通过
          */
-        APPROVE_PASS(BusinessConstants.WorkOrder.ORDER_PENDING_SANDBOX_DEPLOY, "审批通过了工单，审批意见："),
-
-        /**
-         * 完成沙箱环境部署
-         */
-        SANDBOX_DEPLOY_FINISH(3, "完成沙箱环境部署"),
+        APPROVE_PASS(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY, "审批通过了工单，审批意见："),
 
         /**
          * 完成测试环境部署

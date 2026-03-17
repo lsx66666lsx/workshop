@@ -2,20 +2,31 @@ package com.mjoys.workshop.core.controller;
 
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
+import com.mjoys.workshop.common.exception.BusinessException;
 import com.mjoys.workshop.core.config.security.MjoysUser;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.entity.BankInfoEntity;
+import com.mjoys.workshop.core.entity.UserEntity;
+import com.mjoys.workshop.core.entity.WorkOrder;
+import com.mjoys.workshop.core.mapper.UserRoleMapper;
+import com.mjoys.workshop.core.service.async.AsyncWecomService;
 import com.mjoys.workshop.core.service.biz.ReleaseVersionManageService;
+import com.mjoys.workshop.core.service.biz.UserRoleManageService;
+import com.mjoys.workshop.core.service.biz.WecomService;
 import com.mjoys.workshop.core.service.db.IBankInfoService;
+import com.mjoys.workshop.core.service.db.IUserRoleService;
+import com.mjoys.workshop.core.service.db.IUserService;
 import com.mjoys.workshop.core.vo.ReleaseVersionVo;
+import com.sun.org.apache.bcel.internal.generic.SWITCH;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
@@ -25,6 +36,10 @@ public class ReleaseVersionManageController {
     private ReleaseVersionManageService releaseVersionManageService;
     @Resource
     private IBankInfoService bankInfoService;
+    @Autowired AsyncWecomService asyncWecomService;
+    @Autowired IUserService userService;
+    @Autowired
+    private IUserRoleService userRoleService;
 
     /**
      * 查询所有的版本名称
@@ -67,7 +82,8 @@ public class ReleaseVersionManageController {
     @PostMapping("/addReleaseVersion")
     public MessageBeanT addReleaseVersion(@RequestBody ReleaseVersionDto releaseVersionDto,
                                           @AuthenticationPrincipal MjoysUser mjoysUser) {
-        if (StringUtils.isAnyBlank(releaseVersionDto.getReleaseVersion(), releaseVersionDto.getVersionInfo())) {
+        if (StringUtils.isAnyBlank(releaseVersionDto.getReleaseVersion(), releaseVersionDto.getVersionInfo(), releaseVersionDto.getPackageAddr())
+                || releaseVersionDto.getReleaseVersionModule() == null) {
             log.error("添加发布版本失败，参数为空");
             return MessageBeanT.fail("添加发布版本失败，参数为空");
         }
@@ -79,7 +95,64 @@ public class ReleaseVersionManageController {
         releaseVersionDto.setCreatedBy(mjoysUser.getUsername()).setUpdateBy(mjoysUser.getUsername());
         ReleaseVersionVo versionInfoVo = releaseVersionManageService.addReleaseVersion(releaseVersionDto);
         log.info("用户：{} 添加发布版本：{}", mjoysUser.getUsername(), versionInfoVo.getReleaseVersion());
+        //发送企微消息
+        asyncWecomService.sendTextMessageAsync(generateWxUserIdStr(releaseVersionDto.getReleaseVersionModule()),
+                generateWxInfo(releaseVersionDto.getReleaseVersionModule(),releaseVersionDto.getReleaseVersion()));
         return MessageBeanT.success(versionInfoVo);
+    }
+
+    private String generateWxInfo(Integer releaseModule, String releaseVersion){
+        String module = null;
+        if(releaseModule == 1){
+            module = "象小秘";
+        }else if(releaseModule == 2){
+            module = "QA模型";
+        }else if(releaseModule == 3){
+            module = "TTS模型";
+        }else if(releaseModule == 4){
+            module = "ASR模型";
+        }else {
+            throw new BusinessException("没有对应的发版模块");
+        }
+        return "系统已创建" + module + "新版本“" + releaseVersion + "”，请及时维护版本服务信息！\n" +
+                "\n" +
+                "操作步骤说明：\n" +
+                "\n" +
+                "1、在【服务版本管理】中添加自己的新增服务模块，填写更新的内容；\n" +
+                "\n" +
+                "2、在【系统版本管理】找到" + module + releaseModule + "详情中，找到自己负责的服务，选择对应的服务版本！";
+    }
+
+    private String generateWxUserIdStr(Integer module) {
+        List<Integer> userIds = new ArrayList<>();
+        switch (module){
+            case 1 :
+                userIds = Arrays.asList(12);
+                break;
+            case 2 :
+                userIds = Arrays.asList(15,16);
+                break;
+            case 3 :
+                userIds = Arrays.asList(15,16);
+                break;
+            case 4 :
+                userIds = Arrays.asList(2,10,11,14,16,17,41);
+                break;
+            default : return "";
+        }
+        List<String> userList = new ArrayList<>();
+        if(!userIds.isEmpty()){
+            List<UserEntity> userEntities = userService.getBaseMapper().selectBatchIds(userIds);
+            userList = userEntities.stream().map(UserEntity::getWxUserId).collect(Collectors.toList());
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < userList.size(); i++) {
+            sb.append(userList.get(i));
+            if (i < userList.size() - 1) {
+                sb.append("|");
+            }
+        }
+        return sb.toString();
     }
 
     /**
@@ -103,8 +176,30 @@ public class ReleaseVersionManageController {
         }
         releaseVersionDto.setUpdateBy(mjoysUser.getUsername());
         Boolean result = releaseVersionManageService.updateReleaseVersion(releaseVersionDto);
+        List<Integer> userIds = userRoleService.getUserIds(releaseVersionDto.getStatus());
+        List<UserEntity> userEntities = userService.listByIds(userIds);
+        if(!userEntities.isEmpty()){
+            List<String> userList = userEntities.stream().map(UserEntity::getWxUserId).collect(Collectors.toList());
+            asyncWecomService.sendTextMessageAsync(String.join("|", userList), generateWxUserIdStrByStatus(releaseVersionDto));
+        }
         log.info("用户：{} 更新发布版本：{}", mjoysUser.getUsername(), releaseInfoVo.getReleaseVersion());
         return result ? MessageBeanT.success() : MessageBeanT.fail();
+    }
+
+    private String generateWxUserIdStrByStatus(ReleaseVersionDto releaseVersionDto) {
+        Integer releaseVersionModule = releaseVersionDto.getReleaseVersionModule();
+        String module = releaseVersionModule == 1 ? "象小秘" : releaseVersionModule == 2 ? "QA模型" : releaseVersionModule == 3 ? "TTS模型" : releaseVersionModule == 4 ? "ASR模型" : "";
+        switch (releaseVersionDto.getStatus()){
+            case 1 :
+                return module + releaseVersionDto.getReleaseVersion() + "版本开发打包完毕，请进行沙箱环境部署";
+            case 2 :
+                return module + releaseVersionDto.getReleaseVersion() + "版本沙箱环境部署完成，请进行验收";
+            case 3 :
+                return module + releaseVersionDto.getReleaseVersion() + "版本沙箱环境验收不通过，请重新部署";
+            case 4 :
+                return module + releaseVersionDto.getReleaseVersion() + "版本发布成功！";
+            default : return "";
+        }
     }
 
     /**

@@ -47,6 +47,11 @@ public class ContactInfoEntity {
     private String phone;
 
     /**
+     * 部门
+     */
+    @TableField(value = "department")
+    private String department;
+    /**
      * 地址
      */
     @TableField(value = "address")
@@ -90,6 +95,7 @@ public class ContactInfoEntity {
             .setBankId(bankId)
             .setContact(contact)
             .setPhone(phone)
+            .setDepartment(department)
             .setAddress(address)
             .setAddressInfo(addressInfo)
             .setStatus(status)

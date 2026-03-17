@@ -34,6 +34,11 @@ public class ContactInfoDto extends PageInfo {
     private String phone;
 
     /**
+     * 部门
+     */
+    private String department;
+
+    /**
      * 地址
      */
     private String address;

@@ -97,4 +97,20 @@ public class WorkOrderVoiceResource implements Serializable {
      */
     @TableField("remark")
     private String remark;
+
+    //象小秘系统版本id
+    @TableField("xxm_version_id")
+    private Integer xxmVersionId;
+
+    //QA模型版本id
+    @TableField("qa_version_id")
+    private Integer qaVersionId;
+
+    //ASR模型版本id
+    @TableField("asr_version_id")
+    private Integer asrVersionId;
+
+    //TTS模型版本id
+    @TableField("tts_version_id")
+    private Integer ttsVersionId;
 }

@@ -10,6 +10,7 @@ import com.mjoys.workshop.core.entity.UserRoleEntity;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -49,6 +50,19 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRoleEnt
     public List<Integer> getUserIdListByRoleId(Integer roleId) {
         List<Integer> userIdList=userRoleMapper.getUserIdListByRoleId(roleId);
         return userIdList;
+    }
+
+    @Override
+    public List<Integer> getUserIds(Integer status) {
+        if(status == 1){
+            return Arrays.asList(8,9,18);
+        } else if (status == 2 || status == 3) {
+            return Arrays.asList(13);
+        } else if (status == 4) {
+            return userRoleMapper.selectUserIds();
+        }else{
+            return Collections.emptyList();
+        }
     }
 
     /**

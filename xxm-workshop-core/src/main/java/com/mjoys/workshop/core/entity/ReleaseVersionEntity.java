@@ -26,7 +26,13 @@ public class ReleaseVersionEntity {
     private Integer id;
 
     /**
-     * 发布版本
+     * 发版模块：1-象小秘，2-QA模型，3-ASR,4-TTS
+     */
+    @TableField(value = "release_version_module")
+    private Integer releaseVersionModule;
+
+    /**
+     * 版本号
      */
     @TableField(value = "release_version")
     private String releaseVersion;
@@ -38,7 +44,13 @@ public class ReleaseVersionEntity {
     private String versionInfo;
 
     /**
-     * 0:开发服务打包，1：已发版
+     * 安装包地址
+     */
+    @TableField(value = "package_addr")
+    private String packageAddr;
+
+    /**
+     * 0:开发服务打包，1：沙箱环境部署，2-沙箱环境验收，3-沙箱环境验收不通过，4-已发版
      */
     @TableField(value = "status")
     private Integer status;
@@ -82,6 +94,8 @@ public class ReleaseVersionEntity {
                 .setCreatedBy(this.createdBy)
                 .setCreatedTime(this.createdTime)
                 .setUpdateBy(this.updateBy)
-                .setModifiedTime(this.modifiedTime);
+                .setModifiedTime(this.modifiedTime)
+                .setReleaseVersionModule(this.releaseVersionModule)
+                .setPackageAddr(this.packageAddr);
     }
 }
