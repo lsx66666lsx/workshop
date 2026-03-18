@@ -26,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -89,6 +90,7 @@ public class ReleaseVersionManageController {
      * 添加发布版本
      */
     @PostMapping("/addReleaseVersion")
+    @Transactional
     public MessageBeanT addReleaseVersion(@RequestBody ReleaseVersionDto releaseVersionDto,
                                           @AuthenticationPrincipal MjoysUser mjoysUser) {
         if (StringUtils.isAnyBlank(releaseVersionDto.getReleaseVersion(), releaseVersionDto.getVersionInfo(), releaseVersionDto.getPackageAddr())
