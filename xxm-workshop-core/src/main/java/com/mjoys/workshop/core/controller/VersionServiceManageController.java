@@ -117,7 +117,7 @@ public class VersionServiceManageController {
         if(!userEntities.isEmpty()){
             ReleaseVersionEntity byId = releaseVersionService.getById(releaseVersionId);
             List<String> userList = userEntities.stream().map(UserEntity::getWxUserId).collect(Collectors.toList());
-            asyncWecomService.sendTextMessageAsync(String.join("|", userList), generateWxUserIdStrByStatus(new ReleaseVersionDto().setReleaseVersion(byId.getReleaseVersion()).setReleaseVersionModule(byId.getReleaseVersionModule())));
+            asyncWecomService.sendTextMessageAsync(String.join("|", userList), generateWxUserIdStrByStatus(new ReleaseVersionDto().setReleaseVersion(byId.getReleaseVersion()).setReleaseVersionModule(byId.getReleaseVersionModule()).setStatus(request.getStatus())));
         }
         log.info("用户：{} 更新发布版本：{}的服务类型版本", mjoysUser.getUsername(), releaseVersionId);
         return MessageBeanT.success();
