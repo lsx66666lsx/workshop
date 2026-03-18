@@ -526,13 +526,28 @@ public class WorkOrderManageService {
                     .setTtsVersionId(examRequest.getTtsVersionId());
 
             //更新局点档案中的版本信息
-            voiceResourceService.saveOrUpdate(new WorkOrderVoiceResource()
+            // 先查询是否存在
+            WorkOrderVoiceResource existing = voiceResourceService.lambdaQuery()
+                    .eq(WorkOrderVoiceResource::getBankId, workOrder.getBankId())
+                    .isNull(WorkOrderVoiceResource::getWorkOrderId)
+                    .one();
+
+            WorkOrderVoiceResource entity = new WorkOrderVoiceResource()
                     .setXxmVersionId(examRequest.getXxmVersionId())
                     .setQaVersionId(examRequest.getQaVersionId())
                     .setAsrVersionId(examRequest.getAsrVersionId())
-                    .setTtsVersionId(examRequest.getTtsVersionId()),
-                    new LambdaUpdateWrapper<WorkOrderVoiceResource>()
-                    .eq(WorkOrderVoiceResource::getBankId, workOrder.getBankId()).eq(WorkOrderVoiceResource::getWorkOrderId, null));
+                    .setTtsVersionId(examRequest.getTtsVersionId());
+
+            if (existing != null) {
+                // 更新
+                entity.setId(existing.getId());
+                voiceResourceService.updateById(entity);
+            } else {
+                // 新增
+                voiceResourceService.save(entity
+                        .setBankId(workOrder.getBankId())
+                        .setWorkOrderId(null));
+            }
         }
         workOrderService.updateById(workOrder
                 .setStatus(targetStatus)
