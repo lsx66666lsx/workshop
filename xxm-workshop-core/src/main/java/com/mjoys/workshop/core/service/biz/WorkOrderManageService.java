@@ -532,7 +532,7 @@ public class WorkOrderManageService {
                     .setAsrVersionId(examRequest.getAsrVersionId())
                     .setTtsVersionId(examRequest.getTtsVersionId()),
                     new LambdaUpdateWrapper<WorkOrderVoiceResource>()
-                    .eq(WorkOrderVoiceResource::getBankId, workOrder.getBankId()));
+                    .eq(WorkOrderVoiceResource::getBankId, workOrder.getBankId()).eq(WorkOrderVoiceResource::getWorkOrderId, null));
         }
         workOrderService.updateById(workOrder
                 .setStatus(targetStatus)
