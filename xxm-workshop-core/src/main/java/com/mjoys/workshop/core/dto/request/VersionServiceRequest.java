@@ -12,4 +12,6 @@ public class VersionServiceRequest {
     private Integer releaseVersionId;
     private List<VersionServiceDto> versionServiceDtoList;
     private String comment;
+    //发版状态
+    private Integer status;
 }

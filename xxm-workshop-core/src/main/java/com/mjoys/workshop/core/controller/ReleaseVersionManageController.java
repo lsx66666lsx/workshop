@@ -4,8 +4,11 @@ import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.common.constants.MessageBeanT;
 import com.mjoys.workshop.common.exception.BusinessException;
 import com.mjoys.workshop.core.config.security.MjoysUser;
+import com.mjoys.workshop.core.dto.AcceptCreateDTO;
+import com.mjoys.workshop.core.dto.ReleaseVersionAcceptDTO;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.entity.BankInfoEntity;
+import com.mjoys.workshop.core.entity.ReleaseVersionEntity;
 import com.mjoys.workshop.core.entity.UserEntity;
 import com.mjoys.workshop.core.entity.WorkOrder;
 import com.mjoys.workshop.core.mapper.UserRoleMapper;
@@ -14,6 +17,7 @@ import com.mjoys.workshop.core.service.biz.ReleaseVersionManageService;
 import com.mjoys.workshop.core.service.biz.UserRoleManageService;
 import com.mjoys.workshop.core.service.biz.WecomService;
 import com.mjoys.workshop.core.service.db.IBankInfoService;
+import com.mjoys.workshop.core.service.db.IReleaseVersionService;
 import com.mjoys.workshop.core.service.db.IUserRoleService;
 import com.mjoys.workshop.core.service.db.IUserService;
 import com.mjoys.workshop.core.vo.ReleaseVersionVo;
@@ -25,6 +29,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -36,10 +41,14 @@ public class ReleaseVersionManageController {
     private ReleaseVersionManageService releaseVersionManageService;
     @Resource
     private IBankInfoService bankInfoService;
-    @Autowired AsyncWecomService asyncWecomService;
-    @Autowired IUserService userService;
+    @Autowired
+    private AsyncWecomService asyncWecomService;
+    @Autowired
+    private IUserService userService;
     @Autowired
     private IUserRoleService userRoleService;
+    @Autowired
+    private IReleaseVersionService releaseVersionService;
 
     /**
      * 查询所有的版本名称
@@ -176,12 +185,7 @@ public class ReleaseVersionManageController {
         }
         releaseVersionDto.setUpdateBy(mjoysUser.getUsername());
         Boolean result = releaseVersionManageService.updateReleaseVersion(releaseVersionDto);
-        List<Integer> userIds = userRoleService.getUserIds(releaseVersionDto.getStatus());
-        List<UserEntity> userEntities = userService.listByIds(userIds);
-        if(!userEntities.isEmpty()){
-            List<String> userList = userEntities.stream().map(UserEntity::getWxUserId).collect(Collectors.toList());
-            asyncWecomService.sendTextMessageAsync(String.join("|", userList), generateWxUserIdStrByStatus(releaseVersionDto));
-        }
+
         log.info("用户：{} 更新发布版本：{}", mjoysUser.getUsername(), releaseInfoVo.getReleaseVersion());
         return result ? MessageBeanT.success() : MessageBeanT.fail();
     }
@@ -200,6 +204,27 @@ public class ReleaseVersionManageController {
                 return module + releaseVersionDto.getReleaseVersion() + "版本发布成功！";
             default : return "";
         }
+    }
+
+    /**
+     * 验收
+     */
+    @PostMapping("/accept")
+    public MessageBeanT accept(@Valid @RequestBody ReleaseVersionAcceptDTO acceptDTO,
+                               @AuthenticationPrincipal MjoysUser user){
+        if(acceptDTO == null || acceptDTO.getItemList() == null || acceptDTO.getItemList().isEmpty()){
+            log.error("参数错误");
+            return MessageBeanT.fail("验收参数或验收项列表不能为空");
+        }
+        int status = releaseVersionManageService.accept(acceptDTO, user.getUsername());
+        List<Integer> userIds = userRoleService.getUserIds(status);
+        List<UserEntity> userEntities = userService.listByIds(userIds);
+        if(!userEntities.isEmpty()){
+            ReleaseVersionEntity byId = releaseVersionService.getById(acceptDTO.getReleaseVersionId());
+            List<String> userList = userEntities.stream().map(UserEntity::getWxUserId).collect(Collectors.toList());
+            asyncWecomService.sendTextMessageAsync(String.join("|", userList), generateWxUserIdStrByStatus(new ReleaseVersionDto().setReleaseVersion(byId.getReleaseVersion()).setReleaseVersionModule(byId.getReleaseVersionModule())));
+        }
+        return MessageBeanT.success();
     }
 
     /**

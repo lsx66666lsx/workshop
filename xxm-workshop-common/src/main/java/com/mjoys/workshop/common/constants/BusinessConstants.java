@@ -55,10 +55,25 @@ public class BusinessConstants {
          * 0:开发服务打包
          */
         public static final Integer DEVELOPING = 0;
+
         /**
-         * 1：已发版
+         * 沙箱环境部署
          */
-        public static final Integer RELEASED = 1;
+        public static final Integer SANDBOX_DEPlOY = 1;
+
+        /**
+         * 沙箱环境验收
+         */
+        public static final Integer SANDBOX_ACCEPT = 2;
+
+        /**
+         * 沙箱环境验收未通过
+         */
+        public static final Integer SANDBOX_ACCEPT_NOT_PASS = 3;
+        /**
+         * 已发版
+         */
+        public static final Integer RELEASED = 4;
     }
     public static class BankInfo {
         /**

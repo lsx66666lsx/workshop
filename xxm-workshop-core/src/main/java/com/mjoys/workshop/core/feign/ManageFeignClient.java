@@ -1,7 +1,6 @@
 package com.mjoys.workshop.core.feign;
 
 import com.mjoys.workshop.common.constants.MessageBeanT;
-import org.apache.http.HttpHeaders;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;

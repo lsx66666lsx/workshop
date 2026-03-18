@@ -1,17 +1,20 @@
 package com.mjoys.workshop.core.service.biz;
 
 import com.mjoys.workshop.common.constants.BusinessConstants;
+import com.mjoys.workshop.core.dto.ReleaseVersionAcceptDTO;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
 import com.mjoys.workshop.core.dto.VersionServiceDto;
+import com.mjoys.workshop.core.entity.AcceptForm;
+import com.mjoys.workshop.core.entity.AcceptItem;
 import com.mjoys.workshop.core.entity.ReleaseVersionEntity;
-import com.mjoys.workshop.core.service.db.IReleaseVersionService;
-import com.mjoys.workshop.core.service.db.IServiceInfoService;
-import com.mjoys.workshop.core.service.db.IVersionServiceInfoService;
+import com.mjoys.workshop.core.service.db.*;
 import com.mjoys.workshop.core.vo.ReleaseVersionVo;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -25,6 +28,12 @@ public class ReleaseVersionManageService {
 
     @Resource
     private IVersionServiceInfoService versionServiceInfoService;
+
+    @Autowired
+    private IAcceptItemService acceptItemService;
+
+    @Autowired
+    private IAcceptFormService acceptFormService;
 
     /**
      * 获取所有的发布版本
@@ -91,5 +100,28 @@ public class ReleaseVersionManageService {
         }
         List<ReleaseVersionVo> voList = list.stream().map(ReleaseVersionEntity::toVo).collect(Collectors.toList());
         return voList;
+    }
+
+    @Transactional
+    public int accept(ReleaseVersionAcceptDTO acceptDTO,String username) {
+        //遍历验收单，确定是通过还是不通过
+        boolean pass = acceptDTO.getItemList().stream()
+                .noneMatch(item -> BusinessConstants.Accept.ACCEPT_RESULT_NOT_PASS.equals(item.getItemResult()));
+
+        //保存验收单基本信息
+        AcceptForm acceptForm = new AcceptForm();
+        acceptForm.setReleaseVersionId(acceptDTO.getReleaseVersionId())
+                .setAcceptor(username)
+                .setOverallRemark(acceptDTO.getRemark())
+                .setOverallResult(pass ? BusinessConstants.Accept.ACCEPT_RESULT_PASS : BusinessConstants.Accept.ACCEPT_RESULT_NOT_PASS);
+        acceptFormService.save(acceptForm);
+        //保存验收单明细
+        List<AcceptItem> itemList = new ArrayList<>(acceptDTO.getItemList().size());
+        acceptDTO.getItemList().forEach(item -> itemList.add(new AcceptItem().setAcceptFormId(acceptForm.getId()).setItemIndex(item.getItemIndex()).setItemResult(item.getItemResult()).setItemRemark(item.getItemRemark())));
+        acceptItemService.saveBatch(itemList);
+        //更新发布版本信息
+        Integer status = pass ?  BusinessConstants.ReleaseInfo.RELEASED: BusinessConstants.ReleaseInfo.SANDBOX_ACCEPT_NOT_PASS;
+        releaseVersionService.updateById(new ReleaseVersionEntity().setId(acceptDTO.getReleaseVersionId()).setStatus(status));
+        return status;
     }
 }

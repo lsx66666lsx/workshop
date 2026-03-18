@@ -40,6 +40,11 @@ public class AcceptForm implements Serializable {
     private Integer workOrderId;
 
     /**
+     * 发布版本id
+     */
+    private Integer releaseVersionId;
+
+    /**
      * 验收类型：1-沙箱环境验收，2-测试环境验收，3-生产环境验收
      */
     private Integer acceptType;

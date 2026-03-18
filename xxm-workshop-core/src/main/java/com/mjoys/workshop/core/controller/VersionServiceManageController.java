@@ -8,17 +8,23 @@ import com.mjoys.workshop.core.dto.ServiceDto;
 import com.mjoys.workshop.core.dto.VersionServiceDto;
 import com.mjoys.workshop.core.dto.request.VersionServiceRequest;
 import com.mjoys.workshop.core.entity.ReleaseVersionEntity;
+import com.mjoys.workshop.core.entity.UserEntity;
 import com.mjoys.workshop.core.entity.VersionServiceEntity;
 import com.mjoys.workshop.core.mapper.VersionInfoMapper;
+import com.mjoys.workshop.core.service.async.AsyncWecomService;
 import com.mjoys.workshop.core.service.biz.ReleaseVersionManageService;
 import com.mjoys.workshop.core.service.biz.VersionServiceManageService;
+import com.mjoys.workshop.core.service.db.IReleaseVersionService;
 import com.mjoys.workshop.core.service.db.IServiceInfoService;
+import com.mjoys.workshop.core.service.db.IUserRoleService;
+import com.mjoys.workshop.core.service.db.IUserService;
 import com.mjoys.workshop.core.vo.ReleaseVersionVo;
 import com.mjoys.workshop.core.vo.ServiceVo;
 import com.mjoys.workshop.core.vo.VersionServiceResponse;
 import com.mjoys.workshop.core.vo.VersionServiceVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,6 +46,15 @@ public class VersionServiceManageController {
 
     @Resource
     private VersionInfoMapper versionInfoMapper;
+    @Autowired
+    private AsyncWecomService asyncWecomService;
+    @Autowired
+    private IUserService userService;
+    @Autowired
+    private IUserRoleService userRoleService;
+    @Autowired
+    private IReleaseVersionService releaseVersionService;
+
     /**
      * 查询每个服务类型的所有版本
      */
@@ -93,12 +108,37 @@ public class VersionServiceManageController {
         List<VersionServiceEntity> collect = versionServiceDtoList.stream()
                 .map(dto-> dto.toEntity().setCreatedBy(mjoysUser.getUsername()))
                 .collect(Collectors.toList());
-        boolean result = versionServiceManageService.updateServiceTypeVersion(collect,comment);
+        boolean result = versionServiceManageService.updateServiceTypeVersion(collect,comment,request.getStatus());
         if (!result){
             return MessageBeanT.fail("更新角色页面功能关系失败");
         }
+        List<Integer> userIds = userRoleService.getUserIds(request.getStatus());
+        List<UserEntity> userEntities = userService.listByIds(userIds);
+        if(!userEntities.isEmpty()){
+            ReleaseVersionEntity byId = releaseVersionService.getById(releaseVersionId);
+            List<String> userList = userEntities.stream().map(UserEntity::getWxUserId).collect(Collectors.toList());
+            asyncWecomService.sendTextMessageAsync(String.join("|", userList), generateWxUserIdStrByStatus(new ReleaseVersionDto().setReleaseVersion(byId.getReleaseVersion()).setReleaseVersionModule(byId.getReleaseVersionModule())));
+        }
         log.info("用户：{} 更新发布版本：{}的服务类型版本", mjoysUser.getUsername(), releaseVersionId);
         return MessageBeanT.success();
+    }
+
+
+
+    private String generateWxUserIdStrByStatus(ReleaseVersionDto releaseVersionDto) {
+        Integer releaseVersionModule = releaseVersionDto.getReleaseVersionModule();
+        String module = releaseVersionModule == 1 ? "象小秘" : releaseVersionModule == 2 ? "QA模型" : releaseVersionModule == 3 ? "TTS模型" : releaseVersionModule == 4 ? "ASR模型" : "";
+        switch (releaseVersionDto.getStatus()){
+            case 1 :
+                return module + releaseVersionDto.getReleaseVersion() + "版本开发打包完毕，请进行沙箱环境部署";
+            case 2 :
+                return module + releaseVersionDto.getReleaseVersion() + "版本沙箱环境部署完成，请进行验收";
+            case 3 :
+                return module + releaseVersionDto.getReleaseVersion() + "版本沙箱环境验收不通过，请重新部署";
+            case 4 :
+                return module + releaseVersionDto.getReleaseVersion() + "版本发布成功！";
+            default : return "";
+        }
     }
 
     /**
