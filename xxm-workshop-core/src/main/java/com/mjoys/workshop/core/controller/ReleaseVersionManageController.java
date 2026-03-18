@@ -223,7 +223,7 @@ public class ReleaseVersionManageController {
         if(!userEntities.isEmpty()){
             ReleaseVersionEntity byId = releaseVersionService.getById(acceptDTO.getReleaseVersionId());
             List<String> userList = userEntities.stream().map(UserEntity::getWxUserId).collect(Collectors.toList());
-            asyncWecomService.sendTextMessageAsync(String.join("|", userList), generateWxUserIdStrByStatus(new ReleaseVersionDto().setReleaseVersion(byId.getReleaseVersion()).setReleaseVersionModule(byId.getReleaseVersionModule())));
+            asyncWecomService.sendTextMessageAsync(String.join("|", userList), generateWxUserIdStrByStatus(new ReleaseVersionDto().setReleaseVersion(byId.getReleaseVersion()).setReleaseVersionModule(byId.getReleaseVersionModule()).setStatus(status)));
         }
         return MessageBeanT.success();
     }
