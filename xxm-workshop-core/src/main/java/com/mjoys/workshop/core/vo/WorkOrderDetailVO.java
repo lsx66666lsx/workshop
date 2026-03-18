@@ -40,4 +40,13 @@ public class WorkOrderDetailVO extends WorkOrderVO {
     private String originalFileName;
     //服务器需求
     private String server;
+    //象小秘系统版本
+    private String xxmVersion;
+    //QA模型版本
+    private String qaVersion;
+    //ASR模型版本
+    private String asrVersion;
+    //TTS模型版本
+    private String ttsVersion;
+
 }

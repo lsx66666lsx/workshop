@@ -63,6 +63,8 @@ public class WorkOrderManageService {
     private ApplicationEventPublisher applicationEventPublisher;
     @Autowired
     private AsyncWecomService asyncWecomService;
+    @Autowired
+    private IReleaseVersionService releaseVersionService;
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -302,7 +304,15 @@ public class WorkOrderManageService {
             workOrderDetailVO.setOriginalFileName(attachmentService.getById(workOrder.getAttachmentId()).getFileName());
             workOrderDetailVO.setAttachmentName(bankName + "账号清单");
         }
-        //场景名称
+        //版本信息
+        List<ReleaseVersionEntity> releaseVersionEntities = releaseVersionService.listByIds(new HashSet<>(Arrays.asList(workOrder.getXxmVersionId(), workOrder.getQaVersionId(), workOrder.getAsrVersionId(), workOrder.getTtsVersionId())));
+        if(!releaseVersionEntities.isEmpty()){
+            Map<Integer, String> map = releaseVersionEntities.stream().collect(Collectors.toMap(ReleaseVersionEntity::getId, ReleaseVersionEntity::getReleaseVersion));
+            workOrderDetailVO.setXxmVersion(map.getOrDefault(workOrder.getXxmVersionId(), ""));
+            workOrderDetailVO.setQaVersion(map.getOrDefault(workOrder.getQaVersionId(), ""));
+            workOrderDetailVO.setAsrVersion(map.getOrDefault(workOrder.getAsrVersionId(), ""));
+            workOrderDetailVO.setTtsVersion(map.getOrDefault(workOrder.getTtsVersionId(), ""));
+        }
         workOrderDetailVO.setBizName(robotManageService.getBizName(workOrder.getBizId()));
         return workOrderDetailVO;
     }
