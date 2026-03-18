@@ -185,7 +185,6 @@ public class ReleaseVersionManageController {
         }
         releaseVersionDto.setUpdateBy(mjoysUser.getUsername());
         Boolean result = releaseVersionManageService.updateReleaseVersion(releaseVersionDto);
-
         log.info("用户：{} 更新发布版本：{}", mjoysUser.getUsername(), releaseInfoVo.getReleaseVersion());
         return result ? MessageBeanT.success() : MessageBeanT.fail();
     }
