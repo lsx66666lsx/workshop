@@ -216,12 +216,15 @@ public class WorkOrderManageService {
 
             //删除旧语音资源信息
             voiceResourceService.remove(new UpdateWrapper<WorkOrderVoiceResource>().lambda().eq(WorkOrderVoiceResource::getBankId, voiceResourceDTO.getBankId()).or().eq(WorkOrderVoiceResource::getWorkOrderId, workOrderId));
-            WorkOrderVoiceResource voiceResource = BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class);
-            voiceResourceService.save(voiceResource
-                    .setWorkOrderId(workOrderId));
-            voiceResourceService.save(voiceResource.setBankId(workOrder.getBankId()).setWorkOrderId(null));
-            dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                    .setOperateInfo(username + "更新了工单的语音资源信息"));
+            // 保存工单语音资源信息
+            WorkOrderVoiceResource workOrderVoiceResource = BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class);
+            voiceResourceService.save(workOrderVoiceResource.setWorkOrderId(workOrderId));
+
+            // 保存局点档案语音资源信息（使用新对象）
+            WorkOrderVoiceResource bankVoiceResource = BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class);
+            voiceResourceService.save(bankVoiceResource
+                    .setBankId(workOrder.getBankId())
+                    .setWorkOrderId(null));
 
             // 5. 保存操作日志
             dynamicService.saveBatch(dynamicList);
