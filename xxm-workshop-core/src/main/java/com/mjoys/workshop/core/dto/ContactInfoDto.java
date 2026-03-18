@@ -75,6 +75,7 @@ public class ContactInfoDto extends PageInfo {
                 .setBankId(this.bankId)
                 .setContact(this.contact)
                 .setPhone(this.phone)
+                .setDepartment(this.department)
                 .setAddress(this.address)
                 .setAddressInfo(this.addressInfo)
                 .setStatus(this.status)
