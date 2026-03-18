@@ -40,7 +40,7 @@ public class ReleaseVersionDto extends PageInfo {
     private String packageAddr;
 
     /**
-     * 开发服务打包，1：沙箱环境部署，2-沙箱环境验收，3-沙箱环境验收不通过，4-已发版
+     * 0-开发服务打包，1：沙箱环境部署，2-沙箱环境验收，3-沙箱环境验收不通过，4-已发版
      */
     private Integer status;
 
@@ -72,8 +72,10 @@ public class ReleaseVersionDto extends PageInfo {
 
     public ReleaseVersionEntity toEntity() {
         return new ReleaseVersionEntity().setId(this.id)
+                .setReleaseVersionModule(this.releaseVersionModule)
                 .setReleaseVersion(this.releaseVersion)
                 .setVersionInfo(this.versionInfo)
+                .setPackageAddr(this.packageAddr)
                 .setStatus(this.status)
                 .setComment(this.comment)
                 .setCreatedBy(this.createdBy)

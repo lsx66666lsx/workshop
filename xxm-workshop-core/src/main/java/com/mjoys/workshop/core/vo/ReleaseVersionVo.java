@@ -39,7 +39,7 @@ public class ReleaseVersionVo {
     private String packageAddr;
 
     /**
-     * 0:开发服务打包，1：已发版
+     * 0:开发服务打包，1：沙箱环境部署，2-沙箱环境验收，3-沙箱环境验收不通过，4-已发版
      */
     private Integer status;
 

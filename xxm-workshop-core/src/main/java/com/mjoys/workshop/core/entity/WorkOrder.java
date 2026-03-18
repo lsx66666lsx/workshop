@@ -107,15 +107,6 @@ public class WorkOrder implements Serializable {
     private LocalDate planDeployTime;
 
     /**
-     * 沙箱实际部署日期
-     */
-    @TableField("sandbox_deploy_time")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate sandboxDeployTime;
-
-
-    /**
      * 测试实际部署日期
      */
     @TableField("test_deploy_time")
@@ -156,7 +147,7 @@ public class WorkOrder implements Serializable {
     private String server;
 
     /**
-     * 工单状态:0-已取消，1-已完成，2-待审批，3-审批未通过，4-待沙箱环境部署，5-待沙箱环境验收，6-沙箱环境验收未通过，7-待测试环境部署，8-待测试环境验收，9-测试环境验收未通过，10-待生产环境部署，11-待生产环境验收，12-生产环境验收未通过
+     * 工单状态:0-已取消，1-已完成，2-待审批，3-审批未通过,4-待测试环境部署，5-待测试环境验收，6-测试环境验收未通过，7-待生产环境部署，8-待生产环境验收，9-生产环境验收未通过
      */
     @TableField("status")
     private Integer status;
