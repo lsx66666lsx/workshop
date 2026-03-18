@@ -215,20 +215,13 @@ public class WorkOrderManageService {
             }
 
             //删除旧语音资源信息
-            voiceResourceService.remove(new UpdateWrapper<WorkOrderVoiceResource>().lambda().eq(WorkOrderVoiceResource::getWorkOrderId, workOrderId));
-            if (voiceResourceDTO != null) {
-                WorkOrderVoiceResource voiceResource = BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class);
-                voiceResourceService.save(voiceResource
-                        .setWorkOrderId(workOrderId));
-                WorkOrderVoiceResource one = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResource.getBankId()).isNull(WorkOrderVoiceResource::getWorkOrderId).one();
-                if(one != null){
-                    voiceResourceService.updateById(voiceResource.setId(one.getId()));
-                }else {
-                    voiceResourceService.save(voiceResource.setBankId(workOrder.getBankId()).setWorkOrderId(null));
-                }
-                dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                        .setOperateInfo(username + "更新了工单的语音资源信息"));
-            }
+            voiceResourceService.remove(new UpdateWrapper<WorkOrderVoiceResource>().lambda().eq(WorkOrderVoiceResource::getBankId, voiceResourceDTO.getBankId()).or().eq(WorkOrderVoiceResource::getWorkOrderId, workOrderId));
+            WorkOrderVoiceResource voiceResource = BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class);
+            voiceResourceService.save(voiceResource
+                    .setWorkOrderId(workOrderId));
+            voiceResourceService.save(voiceResource.setBankId(workOrder.getBankId()).setWorkOrderId(null));
+            dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
+                    .setOperateInfo(username + "更新了工单的语音资源信息"));
 
             // 5. 保存操作日志
             dynamicService.saveBatch(dynamicList);
