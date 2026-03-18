@@ -1,6 +1,7 @@
 package com.mjoys.workshop.core.service.biz;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -518,7 +519,26 @@ public class WorkOrderManageService {
             //生成操作日志信息
             operateInfo = generateOperateInfo(targetStatus, username, examRequest.getMessage());
         }
-        workOrderService.updateById(workOrder.setStatus(targetStatus).setUpdater(username).setDirectorId(directorId));
+        if(examRequest.getXxmVersionId() != null){
+            workOrder.setXxmVersionId(examRequest.getXxmVersionId())
+                    .setQaVersionId(examRequest.getQaVersionId())
+                    .setAsrVersionId(examRequest.getAsrVersionId())
+                    .setTtsVersionId(examRequest.getTtsVersionId());
+
+            //更新局点档案中的版本信息
+            voiceResourceService.saveOrUpdate(new WorkOrderVoiceResource()
+                    .setXxmVersionId(examRequest.getXxmVersionId())
+                    .setQaVersionId(examRequest.getQaVersionId())
+                    .setAsrVersionId(examRequest.getAsrVersionId())
+                    .setTtsVersionId(examRequest.getTtsVersionId()),
+                    new LambdaUpdateWrapper<WorkOrderVoiceResource>()
+                    .eq(WorkOrderVoiceResource::getBankId, workOrder.getBankId()));
+        }
+        workOrderService.updateById(workOrder
+                .setStatus(targetStatus)
+                .setUpdater(username)
+                .setDirectorId(directorId));
+
         //保存动态
         dynamicService.save(new WorkOrderDynamic().setWorkOrderId(examRequest.getWorkOrderId()).setOperateInfo(operateInfo));
 

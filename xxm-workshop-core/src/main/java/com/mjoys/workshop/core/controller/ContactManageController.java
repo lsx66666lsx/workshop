@@ -51,7 +51,7 @@ public class ContactManageController  {
                                        @AuthenticationPrincipal MjoysUser mjoysUser) {
         Integer bankId = contactInfoDto.getBankId();
         if(bankId==null|| StringUtils.isBlank(contactInfoDto.getContact()) ||StringUtils.isBlank(contactInfoDto.getPhone())||
-                StringUtils.isBlank(contactInfoDto.getAddress())||StringUtils.isBlank(contactInfoDto.getAddressInfo())){
+                StringUtils.isBlank(contactInfoDto.getAddress())||StringUtils.isBlank(contactInfoDto.getAddressInfo())||StringUtils.isBlank(contactInfoDto.getDepartment())){
             log.error("参数中存在null值");
             return MessageBeanT.fail("参数中存在null值");
         }

@@ -67,6 +67,7 @@ public class ReleaseVersionManageController {
         List<ReleaseVersionVo> vo = releaseVersionManageService.getReleaseVersionInfo();
         return MessageBeanT.success(vo);
     }
+
     /**
      * 获取单个版本信息
      */
