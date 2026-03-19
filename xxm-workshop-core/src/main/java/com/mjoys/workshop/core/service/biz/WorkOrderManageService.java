@@ -552,7 +552,7 @@ public class WorkOrderManageService {
                 // 新增
                 voiceResourceService.save(entity
                         .setBankId(workOrder.getBankId())
-                        .setWorkOrderId(null));
+                        .setWorkOrderId(0));
             }
         }
         workOrderService.updateById(workOrder
