@@ -226,7 +226,7 @@ public class WorkOrderManageService {
             WorkOrderVoiceResource bankVoiceResource = BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class);
             voiceResourceService.save(bankVoiceResource
                     .setBankId(workOrder.getBankId())
-                    .setWorkOrderId(null));
+                    .setWorkOrderId(0));
 
             // 5. 保存操作日志
             dynamicService.saveBatch(dynamicList);
@@ -535,7 +535,7 @@ public class WorkOrderManageService {
             // 先查询是否存在
             WorkOrderVoiceResource existing = voiceResourceService.lambdaQuery()
                     .eq(WorkOrderVoiceResource::getBankId, workOrder.getBankId())
-                    .isNull(WorkOrderVoiceResource::getWorkOrderId)
+                    .eq(WorkOrderVoiceResource::getWorkOrderId,0)
                     .one();
 
             WorkOrderVoiceResource entity = new WorkOrderVoiceResource()
