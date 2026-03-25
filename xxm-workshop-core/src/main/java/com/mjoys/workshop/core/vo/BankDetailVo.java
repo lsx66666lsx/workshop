@@ -74,6 +74,11 @@ public class BankDetailVo {
     private String createdBy;
 
     /**
+     * 是否部署智能质检：1-是，0-否
+     */
+    private Integer isDeploySmart;
+
+    /**
      * 创建时间
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")

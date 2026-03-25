@@ -36,6 +36,7 @@ create table if not exists xxm_workshop.t_bank_info
     operation_status     tinyint                            not null comment '0-接入中、1-POC中、2-运营中、3-暂时失败、4-已失败、5-已失败待回款、6-复活中',
     release_version      varchar(128)                       not null comment '当前系统的发布版本',
     use_status           tinyint  default 1                 not null comment '0-已删除，1-正常使用',
+    is_deploy_smart      tinyint                            null comment '是否部署智能质检 0-否，1-是',
     created_by           varchar(64)                        not null comment '创建人',
     created_time         datetime default CURRENT_TIMESTAMP not null comment '创建时间',
     update_by            varchar(64)                        not null comment '更新人',

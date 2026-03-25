@@ -71,6 +71,12 @@ public class BankInfoEntity {
     private String releaseVersion;
 
     /**
+     * 是否部署智能质检：1-是，0-否
+     */
+    @TableField(value = "is_deploy_smart")
+    private Integer isDeploySmart;
+
+    /**
      * 0-已删除，1-正常使用
      */
     @TableField(value = "use_status")
@@ -112,6 +118,7 @@ public class BankInfoEntity {
             .setComment(comment)
             .setOperationStatus(operationStatus)
             .setReleaseVersion(releaseVersion)
+            .setIsDeploySmart(isDeploySmart)
             .setUseStatus(useStatus)
             .setCreatedBy(createdBy)
             .setCreatedTime(createdTime)

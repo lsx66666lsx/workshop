@@ -60,6 +60,11 @@ public class BankInfoVo {
     private String releaseVersion;
 
     /**
+     * 是否部署智能质检：1-是，0-否
+     */
+    private Integer isDeploySmart;
+
+    /**
      * 0-已删除，1-正常使用
      */
     private Integer useStatus;

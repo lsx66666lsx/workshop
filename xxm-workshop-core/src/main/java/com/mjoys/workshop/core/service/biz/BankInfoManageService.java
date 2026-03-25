@@ -147,6 +147,13 @@ public class BankInfoManageService {
             fieldCount++;
             logBuilder.append(";编辑字段").append(fieldCount).append("发布版本，从").append(oldBankInfo.getReleaseVersion()).append("修改为").append(newBankInfo.getReleaseVersion());
         }
+        
+        // 比较是否部署智能质检
+        if (!equals(newBankInfo.getIsDeploySmart(), oldBankInfo.getIsDeploySmart())) {
+            fieldCount++;
+            logBuilder.append(";编辑字段").append(fieldCount).append("是否部署智能质检，从").append(oldBankInfo.getIsDeploySmart() == 1 ? "是" : "否").append("修改为").append(newBankInfo.getIsDeploySmart() == 1 ? "是" : "否");
+        }
+        
         return logBuilder.toString();
     }
     

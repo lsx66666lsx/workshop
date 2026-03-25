@@ -31,6 +31,9 @@
             <if test="entity.releaseVersion != null and entity.releaseVersion !=''">
                 and release_version = #{entity.releaseVersion}
             </if>
+            <if test="entity.isDeploySmart != null">
+                and is_deploy_smart = #{entity.isDeploySmart}
+            </if>
             <if test="entity.createdBy != null">
                 and created_by = #{entity.createdBy}
             </if>
@@ -58,6 +61,7 @@
         a.comment,
         a.operation_status,
         a.release_version,
+        a.is_deploy_smart,
         a.created_by,
         a.created_time,
         a.update_by,
