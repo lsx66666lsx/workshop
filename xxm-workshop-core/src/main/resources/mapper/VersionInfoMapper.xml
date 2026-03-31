@@ -18,6 +18,9 @@
             <if test="entity.status != null">
                 AND status = #{entity.status}
             </if>
+            <if test="entity.releaseVersionModule != null">
+                AND release_version_module = #{entity.releaseVersionModule}
+            </if>
         </where>
     </select>
     <select id="getReleaseInfoByVersion" resultType="com.mjoys.workshop.core.entity.ReleaseVersionEntity">
