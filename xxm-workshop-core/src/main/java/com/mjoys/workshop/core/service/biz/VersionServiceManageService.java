@@ -29,8 +29,8 @@ public class VersionServiceManageService {
     @Resource
     private IServiceInfoService serviceInfoService;
 
-    public Map<String, List<String>> getServiceList() {
-        return versionServiceInfoService.getServiceList();
+    public Map<String, List<String>> getServiceList(Integer releaseVersionModule) {
+        return versionServiceInfoService.getServiceList(releaseVersionModule);
     }
 
     @Transactional

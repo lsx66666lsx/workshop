@@ -648,6 +648,7 @@ CREATE TABLE t_version_service
     release_version_id int                                                           NOT NULL COMMENT '发布版本ID',
     service_version    varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '服务版本',
     service_type       varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '服务类型',
+    release_version_module  tinyint                       null comment '所属发版模块：1-象小秘系统，2-QA模型,3-ASR模型,4-TTS模型',
     created_by         varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '创建人',
     created_time       datetime                                                      NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (id) USING BTREE,

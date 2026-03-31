@@ -44,6 +44,12 @@ public class VersionServiceEntity {
     private String serviceType;
 
     /**
+     * 所属发版模块：1-象小秘系统，2-QA 模型，3-ASR 模型，4-TTS 模型
+     */
+    @TableField(value = "release_version_module")
+    private Integer releaseVersionModule;
+
+    /**
      * 创建人
      */
     @TableField(value = "created_by")
@@ -63,6 +69,7 @@ public class VersionServiceEntity {
                 .setReleaseVersionId(releaseVersionId)
                 .setServiceVersion(serviceVersion)
                 .setServiceType(serviceType)
+                .setReleaseVersionModule(releaseVersionModule)
                 .setCreatedBy(createdBy)
                 .setCreatedTime(createdTime);
     }

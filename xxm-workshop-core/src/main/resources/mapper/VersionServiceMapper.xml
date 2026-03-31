@@ -6,9 +6,9 @@
 
 
     <insert id="addBatchVersionServiceInfo">
-        insert into t_version_service(release_version_id,service_type,created_by) values
+        insert into t_version_service(release_version_id,service_type,release_version_module,created_by) values
         <foreach item="type" collection="entity.typeList" separator=",">
-            (#{entity.releaseVersionId},#{type},#{entity.createdBy})
+            (#{entity.releaseVersionId},#{type},#{entity.releaseVersionModule},#{entity.createdBy})
         </foreach>
     </insert>
 
@@ -17,6 +17,7 @@
             UPDATE t_version_service
             <set>
                 service_version = #{item.serviceVersion},
+                release_version_module = #{item.releaseVersionModule},
             </set>
             WHERE release_version_id = #{item.releaseVersionId}
             AND service_type = #{item.serviceType}
@@ -24,7 +25,8 @@
     </update>
 
     <select id="getServiceList" resultType="com.mjoys.workshop.core.entity.VersionServiceEntity">
-        select service_type,service_version
-        from t_service_info
+        select distinct service_type,service_version
+        from t_version_service
+        where release_version_module = #{releaseVersionModule}
     </select>
 </mapper>

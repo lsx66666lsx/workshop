@@ -14,4 +14,6 @@ public class VersionServiceRequest {
     private String comment;
     //发版状态
     private Integer status;
+    //所属发版模块：1-象小秘系统，2-QA 模型，3-ASR 模型，4-TTS 模型
+    private Integer releaseVersionModule;
 }

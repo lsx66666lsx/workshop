@@ -16,7 +16,7 @@ public interface IVersionServiceInfoService extends IService<VersionServiceEntit
 
     Boolean delVersionService(Integer id);
 
-    Map<String, List<String>> getServiceList();
+    Map<String, List<String>> getServiceList(Integer releaseVersionModule);
 
     Boolean batchUpdateVersionServiceInfo(List<VersionServiceEntity> versionServiceEntityList);
 

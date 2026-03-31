@@ -59,8 +59,12 @@ public class VersionServiceManageController {
      * 查询每个服务类型的所有版本
      */
     @GetMapping("/getServiceList")
-    public MessageBeanT getServiceList() {
-        return MessageBeanT.success(versionServiceManageService.getServiceList());
+    public MessageBeanT getServiceList(@RequestParam("releaseVersionModule") Integer releaseVersionModule) {
+        if (releaseVersionModule == null || releaseVersionModule == 0) {
+            log.info("参数 releaseVersionModule 不能为空");
+            return MessageBeanT.fail("参数 releaseVersionModule 不能为空");
+        }
+        return MessageBeanT.success(versionServiceManageService.getServiceList(releaseVersionModule));
     }
 
     /**
@@ -71,22 +75,29 @@ public class VersionServiceManageController {
                                                 @AuthenticationPrincipal MjoysUser mjoysUser) {
         List<VersionServiceDto> versionServiceDtoList = request.getVersionServiceDtoList();
         String comment = request.getComment();
+        Integer releaseVersionModule = request.getReleaseVersionModule();
         // 1、参数校验
         if (versionServiceDtoList==null||versionServiceDtoList.size()==0){
-            log.info("参数versionServiceDtoList不能为空");
-            return MessageBeanT.fail("参数versionServiceDtoList不能为空");
+            log.info("参数 versionServiceDtoList 不能为空");
+            return MessageBeanT.fail("参数 versionServiceDtoList 不能为空");
         }
-        // 1.1判断发布版本Id不能为空
+        // 1.1 判断发布版本 Id 不能为空
         Integer releaseVersionId = request.getReleaseVersionId();
         if (releaseVersionId==null||releaseVersionId==0){
-            log.info("参数releaseVersionId不能为空");
-            return MessageBeanT.fail("参数releaseVersionId不能为空");
+            log.info("参数 releaseVersionId 不能为空");
+            return MessageBeanT.fail("参数 releaseVersionId 不能为空");
         }
-        //2、对list中每个服务类型对应的服务版本进行校验，校验版本是否存在
+        // 1.2 判断所属发版模块不能为空
+        if (releaseVersionModule==null||releaseVersionModule==0){
+            log.info("参数 releaseVersionModule 不能为空");
+            return MessageBeanT.fail("参数 releaseVersionModule 不能为空");
+        }
+        //2、对 list 中每个服务类型对应的服务版本进行校验，校验版本是否存在
         for (VersionServiceDto versionServiceEntity : versionServiceDtoList) {
-            //2.1添加发布版本的Id
+            //2.1 添加发布版本的 Id 和所属发版模块
             versionServiceEntity.setReleaseVersionId(request.getReleaseVersionId());
-            //2.2判断服务类型和版本不能为空
+            versionServiceEntity.setReleaseVersionModule(releaseVersionModule);
+            //2.2 判断服务类型和版本不能为空
             String serviceType = versionServiceEntity.getServiceType();
             String serviceVersion = versionServiceEntity.getServiceVersion();
             if (StringUtils.isAnyBlank(serviceType, serviceVersion)){
@@ -104,7 +115,7 @@ public class VersionServiceManageController {
         if(releaseVersionVo.getStatus()== BusinessConstants.ReleaseInfo.RELEASED){
             return MessageBeanT.fail("该版本已发版");
         }
-        //4、批量转换entity
+        //4、批量转换 entity
         List<VersionServiceEntity> collect = versionServiceDtoList.stream()
                 .map(dto-> dto.toEntity().setCreatedBy(mjoysUser.getUsername()))
                 .collect(Collectors.toList());

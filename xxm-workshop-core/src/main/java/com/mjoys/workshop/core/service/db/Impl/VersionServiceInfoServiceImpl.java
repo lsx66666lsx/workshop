@@ -34,13 +34,13 @@ public class VersionServiceInfoServiceImpl extends ServiceImpl<VersionServiceMap
     }
 
     @Override
-    public Map<String, List<String>> getServiceList() {
+    public Map<String, List<String>> getServiceList(Integer releaseVersionModule) {
         //1、获取所有服务信息
-        List<VersionServiceEntity> list =versionServiceMapper.getServiceList();
+        List<VersionServiceEntity> list =versionServiceMapper.getServiceList(releaseVersionModule);
         if (list == null || list.size() == 0) {
             return null;
         }
-        //2、将list进行按照服务类型进行分组
+        //2、将 list 进行按照服务类型进行分组
         Map<String, List<String>> result = list.stream()
                 .collect(Collectors.groupingBy(
                         VersionServiceEntity::getServiceType,

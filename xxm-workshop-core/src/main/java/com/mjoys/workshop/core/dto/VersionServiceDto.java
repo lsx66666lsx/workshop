@@ -41,6 +41,11 @@ public class VersionServiceDto {
     private List<String> typeList;
 
     /**
+     * 所属发版模块：1-象小秘系统，2-QA 模型，3-ASR 模型，4-TTS 模型
+     */
+    private Integer releaseVersionModule;
+
+    /**
      * 创建人
      */
     private String createdBy;
@@ -58,6 +63,7 @@ public class VersionServiceDto {
         entity.setReleaseVersionId(this.releaseVersionId);
         entity.setServiceVersion(this.serviceVersion);
         entity.setServiceType(this.serviceType);
+        entity.setReleaseVersionModule(this.releaseVersionModule);
         entity.setCreatedBy(this.createdBy);
         entity.setCreatedTime(this.createdTime);
         return entity;

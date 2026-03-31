@@ -20,7 +20,7 @@ public interface VersionServiceMapper extends BaseMapper<VersionServiceEntity> {
 
     void addBatchVersionServiceInfo(@Param("entity")VersionServiceEntity versionServiceEntity);
 
-    List<VersionServiceEntity> getServiceList();
+    List<VersionServiceEntity> getServiceList(@Param("releaseVersionModule") Integer releaseVersionModule);
 
     Boolean batchUpdateVersionServiceInfo(@Param("list") List<VersionServiceEntity> versionServiceEntityList);
 }

@@ -37,6 +37,11 @@ public class VersionServiceVo {
     private String serviceType;
 
     /**
+     * 所属发版模块：1-象小秘系统，2-QA 模型，3-ASR 模型，4-TTS 模型
+     */
+    private Integer releaseVersionModule;
+
+    /**
      * 创建人
      */
     private String createdBy;
