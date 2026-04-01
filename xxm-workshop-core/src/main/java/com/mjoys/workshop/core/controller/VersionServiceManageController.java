@@ -114,9 +114,11 @@ public class VersionServiceManageController {
         List<VersionServiceEntity> collect = versionServiceDtoList.stream()
                 .map(dto-> dto.toEntity().setCreatedBy(mjoysUser.getUsername()))
                 .collect(Collectors.toList());
-        boolean result = versionServiceManageService.updateServiceTypeVersion(collect,comment,request.getStatus());
-        if (!result){
-            return MessageBeanT.fail("更新角色页面功能关系失败");
+        if (!collect.isEmpty()) {
+            boolean result = versionServiceManageService.updateServiceTypeVersion(collect,comment,request.getStatus());
+            if (!result){
+                return MessageBeanT.fail("更新角色页面功能关系失败");
+            }
         }
         List<Integer> userIds = userRoleService.getUserIds(request.getStatus());
         List<UserEntity> userEntities = userService.listByIds(userIds);
