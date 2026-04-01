@@ -167,6 +167,32 @@ public class ReleaseVersionManageController {
         return sb.toString();
     }
 
+    @PostMapping("/updateReleaseVersionStatus")
+    public MessageBeanT updateReleaseVersionStatus(@RequestBody ReleaseVersionDto releaseVersionDto,
+                                             @AuthenticationPrincipal MjoysUser mjoysUser) {
+        if (releaseVersionDto.getId() == null || releaseVersionDto.getStatus() == null) {
+            log.error("更新发布版本失败，参数为空");
+            return MessageBeanT.fail("更新发布版本失败，参数为空");
+        }
+        ReleaseVersionDto dto = new ReleaseVersionDto().setId(releaseVersionDto.getId());
+        ReleaseVersionVo releaseInfoVo = releaseVersionManageService.getReleaseInfo(dto);
+        if (releaseInfoVo == null) {
+            log.error("更新发布版本失败，该版本不存在");
+            return MessageBeanT.fail("更新发布版本失败，该版本不存在");
+        }
+        releaseVersionDto.setUpdateBy(mjoysUser.getUsername());
+        Boolean result = releaseVersionManageService.updateReleaseVersion(releaseVersionDto);
+        List<Integer> userIds = userRoleService.getUserIds(releaseVersionDto.getStatus());
+        List<UserEntity> userEntities = userService.listByIds(userIds);
+        if(!userEntities.isEmpty()){
+            ReleaseVersionEntity byId = releaseVersionService.getById(releaseVersionDto.getId());
+            List<String> userList = userEntities.stream().map(UserEntity::getWxUserId).collect(Collectors.toList());
+            asyncWecomService.sendTextMessageAsync(String.join("|", userList), generateWxUserIdStrByStatus(new ReleaseVersionDto().setReleaseVersion(byId.getReleaseVersion()).setReleaseVersionModule(byId.getReleaseVersionModule()).setStatus(releaseVersionDto.getStatus())));
+        }
+        log.info("用户：{} 更新发布版本：{}", mjoysUser.getUsername(), releaseInfoVo.getReleaseVersion());
+        return result ? MessageBeanT.success() : MessageBeanT.fail();
+    }
+
     /**
      * 更新发布版本信息
      */
