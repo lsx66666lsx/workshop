@@ -31,7 +31,7 @@
                 AND id = #{entity.id}
             </if>
             <if test="entity.releaseVersion != null and entity.releaseVersion != ''">
-                AND release_version LIKE CONCAT('%', #{entity.releaseVersion}, '%')
+                AND release_version = #{entity.releaseVersion}
             </if>
             <if test="entity.versionInfo != null and entity.versionInfo != ''">
                 AND version_info LIKE CONCAT('%', #{entity.versionInfo}, '%')
