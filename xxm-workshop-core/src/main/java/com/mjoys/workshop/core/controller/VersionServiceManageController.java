@@ -161,9 +161,6 @@ public class VersionServiceManageController {
         }
         //获取该发布版本的信息，并判断状态
         ReleaseVersionEntity releaseVersion = versionInfoMapper.getReleaseInfoByVersion(new ReleaseVersionEntity().setId(releaseVersionId));
-        if(releaseVersion.getStatus()!= BusinessConstants.ReleaseInfo.RELEASED){
-            return MessageBeanT.fail("该版本未发版");
-        }
         List<VersionServiceVo> versionServiceVoList =versionServiceManageService.getVersionServiceInfo(releaseVersionId);
         String comment = releaseVersion.getComment();
         VersionServiceResponse response = new VersionServiceResponse().setComment(comment).setVersionServiceVoList(versionServiceVoList);
