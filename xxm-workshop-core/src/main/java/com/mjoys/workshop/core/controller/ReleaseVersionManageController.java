@@ -57,8 +57,8 @@ public class ReleaseVersionManageController {
      * @return
      */
     @GetMapping("/getReleaseVersion")
-    public MessageBeanT getReleaseVersion() {
-        List<String> versionList = releaseVersionManageService.getReleaseVersion();
+    public MessageBeanT getReleaseVersion(@RequestParam(value = "releaseVersionModule", required = false) Integer releaseVersionModule) {
+        List<String> versionList = releaseVersionManageService.getReleaseVersion(releaseVersionModule);
         return MessageBeanT.success(versionList);
     }
 

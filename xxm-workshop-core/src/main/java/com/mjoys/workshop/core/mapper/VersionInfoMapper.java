@@ -21,7 +21,7 @@ public interface VersionInfoMapper extends BaseMapper<ReleaseVersionEntity> {
 
     ReleaseVersionEntity getReleaseInfoByVersion(@Param("entity")ReleaseVersionEntity entity);
 
-    List<String> getReleaseVersion(Integer  status);
+    List<String> getReleaseVersion(@Param("status") Integer status, @Param("releaseVersionModule") Integer releaseVersionModule);
 }
 
 

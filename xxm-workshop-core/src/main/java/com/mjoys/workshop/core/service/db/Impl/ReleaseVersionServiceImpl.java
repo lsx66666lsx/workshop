@@ -66,8 +66,8 @@ public class ReleaseVersionServiceImpl extends ServiceImpl<VersionInfoMapper, Re
     }
 
     @Override
-    public List<String> getReleaseVersion() {
-        return versionInfoMapper.getReleaseVersion(BusinessConstants.ReleaseInfo.RELEASED);
+    public List<String> getReleaseVersion(Integer releaseVersionModule) {
+        return versionInfoMapper.getReleaseVersion(BusinessConstants.ReleaseInfo.RELEASED, releaseVersionModule);
     }
 
     @Override

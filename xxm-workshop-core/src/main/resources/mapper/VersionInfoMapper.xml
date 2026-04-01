@@ -45,6 +45,9 @@
             <if test="status != null">
                 AND status = #{status}
             </if>
+            <if test="releaseVersionModule != null">
+                AND release_version_module = #{releaseVersionModule}
+            </if>
         </where>
     </select>
 </mapper>

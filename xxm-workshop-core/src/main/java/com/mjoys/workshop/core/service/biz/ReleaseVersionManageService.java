@@ -37,10 +37,11 @@ public class ReleaseVersionManageService {
 
     /**
      * 获取所有的发布版本
+     * @param releaseVersionModule 发版模块：1-象小秘系统，2-QA 模型，3-ASR 模型，4-TTS 模型
      * @return
      */
-    public List<String> getReleaseVersion() {
-        List<String> list=releaseVersionService.getReleaseVersion();
+    public List<String> getReleaseVersion(Integer releaseVersionModule) {
+        List<String> list=releaseVersionService.getReleaseVersion(releaseVersionModule);
         return list;
     }
 
