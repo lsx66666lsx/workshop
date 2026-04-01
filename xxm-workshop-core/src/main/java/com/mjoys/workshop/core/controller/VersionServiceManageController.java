@@ -76,11 +76,6 @@ public class VersionServiceManageController {
         List<VersionServiceDto> versionServiceDtoList = request.getVersionServiceDtoList();
         String comment = request.getComment();
         Integer releaseVersionModule = request.getReleaseVersionModule();
-        // 1、参数校验
-        if (versionServiceDtoList==null||versionServiceDtoList.size()==0){
-            log.info("参数 versionServiceDtoList 不能为空");
-            return MessageBeanT.fail("参数 versionServiceDtoList 不能为空");
-        }
         // 1.1 判断发布版本 Id 不能为空
         Integer releaseVersionId = request.getReleaseVersionId();
         if (releaseVersionId==null||releaseVersionId==0){
