@@ -525,7 +525,7 @@ public class WorkOrderManageService {
             //生成操作日志信息
             operateInfo = generateOperateInfo(targetStatus, username, examRequest.getMessage());
         }
-        if(examRequest.getXxmVersionId() != null){
+        if(examRequest.getXxmVersionId() != null || examRequest.getQaVersionId() != null || examRequest.getAsrVersionId() != null || examRequest.getTtsVersionId() != null){
             workOrder.setXxmVersionId(examRequest.getXxmVersionId())
                     .setQaVersionId(examRequest.getQaVersionId())
                     .setAsrVersionId(examRequest.getAsrVersionId())
