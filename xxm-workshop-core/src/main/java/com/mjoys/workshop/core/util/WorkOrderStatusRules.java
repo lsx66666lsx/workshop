@@ -17,7 +17,7 @@ public class WorkOrderStatusRules {
         STATUS_TRANSITION_RULES.put(3, createSet(2));
 
         // 待审批可以到待测试环境部署或审批未通过
-        STATUS_TRANSITION_RULES.put(2, createSet(4, 3));
+        STATUS_TRANSITION_RULES.put(2, createSet(4, 3, 7));
 
         // 待测试环境部署可以到待测试环境验收
         STATUS_TRANSITION_RULES.put(4, createSet(5));
