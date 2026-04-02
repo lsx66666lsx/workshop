@@ -43,4 +43,24 @@ public class WorkOrderVoiceResourceVO {
      * 备注
      */
     private String remark;
+
+    /**
+     * xxmVersion
+     */
+    private String xxmVersion;
+
+    /**
+     * qaVersion
+     */
+    private String qaVersion;
+
+    /**
+     * asrVersion
+     */
+    private String asrVersion;
+
+    /**
+     * ttsVersion
+     */
+    private String ttsVersion;
 }

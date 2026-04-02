@@ -5,18 +5,16 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mjoys.workshop.core.dto.WorkOrderLineResourceDTO;
 import com.mjoys.workshop.core.dto.WorkOrderServerDeviceDTO;
 import com.mjoys.workshop.core.dto.WorkOrderVoiceResourceDTO;
-import com.mjoys.workshop.core.entity.NetworkEntity;
-import com.mjoys.workshop.core.entity.WorkOrderLineResource;
-import com.mjoys.workshop.core.entity.WorkOrderServerDevice;
-import com.mjoys.workshop.core.entity.WorkOrderVoiceResource;
-import com.mjoys.workshop.core.service.db.INetworkService;
-import com.mjoys.workshop.core.service.db.IWorkOrderLineResourceService;
-import com.mjoys.workshop.core.service.db.IWorkOrderServerDeviceService;
-import com.mjoys.workshop.core.service.db.IWorkOrderVoiceResourceService;
+import com.mjoys.workshop.core.entity.*;
+import com.mjoys.workshop.core.service.db.*;
+import com.mjoys.workshop.core.vo.WorkOrderVoiceResourceVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class RecordManageService {
@@ -28,6 +26,8 @@ public class RecordManageService {
     private INetworkService networkService;
     @Autowired
     private IWorkOrderVoiceResourceService voiceResourceService;
+    @Autowired
+    private IReleaseVersionService releaseVersionService;
 
     public boolean addDevice(WorkOrderServerDeviceDTO serverDeviceDTO) {
         return serverDeviceService.save(BeanUtil.toBean(serverDeviceDTO, WorkOrderServerDevice.class));
@@ -93,12 +93,30 @@ public class RecordManageService {
         return voiceResourceService.updateById(BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class));
     }
 
-    public WorkOrderVoiceResource getVoiceResourceList(Integer bankId) {
-        return voiceResourceService.lambdaQuery()
+    public WorkOrderVoiceResourceVO getVoiceResourceList(Integer bankId) {
+        WorkOrderVoiceResource voiceResource = voiceResourceService.lambdaQuery()
                 .eq(WorkOrderVoiceResource::getBankId, bankId)
                 .isNull(WorkOrderVoiceResource::getWorkOrderId)
                 .orderBy(true, false, WorkOrderVoiceResource::getId)
                 .last("limit 1")
                 .one();
+        List<Integer> versionIds = new ArrayList<>();
+        if (voiceResource != null){
+            versionIds.add(voiceResource.getAsrVersionId());
+            versionIds.add(voiceResource.getTtsVersionId());
+            versionIds.add(voiceResource.getQaVersionId());
+            versionIds.add(voiceResource.getXxmVersionId());
+        }
+        WorkOrderVoiceResourceVO vo = BeanUtil.toBean(voiceResource, WorkOrderVoiceResourceVO.class);
+        List<ReleaseVersionEntity> list = releaseVersionService.listByIds(versionIds);
+        Map<Integer,String> map = new HashMap<>();
+        if(list != null){
+            list.forEach(item -> map.put(item.getId(), item.getReleaseVersion()));
+            vo.setXxmVersion(map.getOrDefault(voiceResource.getXxmVersionId(), ""));
+            vo.setQaVersion(map.getOrDefault(voiceResource.getQaVersionId(), ""));
+            vo.setAsrVersion(map.getOrDefault(voiceResource.getAsrVersionId(), ""));
+            vo.setTtsVersion(map.getOrDefault(voiceResource.getTtsVersionId(), ""));
+        }
+        return vo;
     }
 }
