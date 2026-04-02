@@ -80,7 +80,7 @@ public class RecordManageService {
     public boolean addVoiceResource(WorkOrderVoiceResourceDTO voiceResourceDTO) {
         WorkOrderVoiceResource voiceResource = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResourceDTO.getBankId()).isNull(WorkOrderVoiceResource::getWorkOrderId).one();
         if (voiceResource != null){
-            voiceResourceService.updateById(BeanUtil.toBean(voiceResourceDTO, voiceResource.getClass()).setId(voiceResource.getId()));
+            return voiceResourceService.updateById(BeanUtil.toBean(voiceResourceDTO, voiceResource.getClass()).setId(voiceResource.getId()));
         }
         return voiceResourceService.save(BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class));
     }

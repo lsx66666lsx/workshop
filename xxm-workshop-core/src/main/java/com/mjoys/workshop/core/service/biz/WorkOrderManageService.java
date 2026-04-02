@@ -535,7 +535,7 @@ public class WorkOrderManageService {
             // 先查询是否存在
             WorkOrderVoiceResource existing = voiceResourceService.lambdaQuery()
                     .eq(WorkOrderVoiceResource::getBankId, workOrder.getBankId())
-                    .eq(WorkOrderVoiceResource::getWorkOrderId,0)
+                    .isNull(WorkOrderVoiceResource::getWorkOrderId)
                     .one();
 
             WorkOrderVoiceResource entity = new WorkOrderVoiceResource()
@@ -551,8 +551,7 @@ public class WorkOrderManageService {
             } else {
                 // 新增
                 voiceResourceService.save(entity
-                        .setBankId(workOrder.getBankId())
-                        .setWorkOrderId(0));
+                        .setBankId(workOrder.getBankId()));
             }
         }
         workOrderService.updateById(workOrder
