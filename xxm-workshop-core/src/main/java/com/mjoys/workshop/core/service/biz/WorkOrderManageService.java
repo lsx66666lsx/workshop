@@ -109,7 +109,6 @@ public class WorkOrderManageService {
             WorkOrderVoiceResource voiceResource = BeanUtil.toBean(orderRequest.getVoiceResourceDTO(), WorkOrderVoiceResource.class);
             //保存工单语音资源信息
             if(voiceResource != null){
-                voiceResourceService.save(voiceResource.setWorkOrderId(workOrderId));
                 WorkOrderVoiceResource one = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResource.getBankId()).isNull(WorkOrderVoiceResource::getWorkOrderId).one();
                 if(one != null){
                     voiceResourceService.updateById(voiceResource.setId(one.getId()));
