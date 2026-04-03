@@ -82,7 +82,7 @@ public class WorkOrderManageService {
             //银行信息
             Integer bankId = workOrder.getBankId();
             BankInfoEntity bankInfo = bankInfoService.getById(bankId);
-            if(bankInfo == null){
+            if (bankInfo == null) {
                 log.error("工单银行信息不存在: {}", bankId);
                 throw new BusinessException("工单银行信息不存在");
             }
@@ -99,7 +99,7 @@ public class WorkOrderManageService {
             Integer workOrderId = workOrder.getId();
 
             //设置清单文件状态为使用中
-            if(workOrder.getAttachmentId() != null){
+            if (workOrder.getAttachmentId() != null) {
                 attachmentService.updateById(new WorkOrderAttachment().setId(workOrder.getAttachmentId()).setWorkOrderId(workOrderId).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
             }
 
@@ -107,19 +107,21 @@ public class WorkOrderManageService {
                     .setOperateInfo(username + "创建了工单：" + workOrder.getOrderNumber()));
 
             WorkOrderVoiceResource voiceResource = BeanUtil.toBean(orderRequest.getVoiceResourceDTO(), WorkOrderVoiceResource.class);
+            voiceResource.setBankId(bankId).setWorkOrderId(workOrderId);
             //保存工单语音资源信息
-            if(voiceResource != null){
-                WorkOrderVoiceResource one = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResource.getBankId()).isNull(WorkOrderVoiceResource::getWorkOrderId).one();
-                if(one != null){
-                    voiceResourceService.updateById(voiceResource.setId(one.getId()));
-                }else {
-                    voiceResourceService.save(voiceResource.setBankId(bankId).setWorkOrderId(null).setId(null));
-                }
-                dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
-                        .setOperateInfo(username + "保存了工单"+ workOrder.getOrderNumber() +"的语音资源信息"));
+            voiceResourceService.save(voiceResource);
+
+            WorkOrderVoiceResource bankResource = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResource.getBankId()).isNull(WorkOrderVoiceResource::getWorkOrderId).one();
+            if (bankResource != null) {
+                voiceResourceService.updateById(voiceResource.setId(bankResource.getId()));
+            } else {
+                voiceResourceService.save(voiceResource.setBankId(bankId).setWorkOrderId(null));
             }
+            dynamicList.add(new WorkOrderDynamic().setWorkOrderId(workOrderId)
+                    .setOperateInfo(username + "保存了工单" + workOrder.getOrderNumber() + "的语音资源信息"));
+
             // 保存工单线路信息
-            if(CollectionUtils.isNotEmpty(orderRequest.getLineResourceList())){
+            if (CollectionUtils.isNotEmpty(orderRequest.getLineResourceList())) {
                 lineResourceService.saveBatch(orderRequest.getLineResourceList().stream().map(lineResource -> {
                     WorkOrderLineResource workOrderLineResource = BeanUtil.toBean(lineResource, WorkOrderLineResource.class);
                     return workOrderLineResource.setWorkOrderId(workOrderId).setBankId(bankId);
@@ -168,7 +170,7 @@ public class WorkOrderManageService {
         try {
             Integer workOrderId = workOrderDTO.getId();
             WorkOrder old = workOrderService.getById(workOrderId);
-            if(old == null){
+            if (old == null) {
                 log.error("工单不存在: {}", workOrderId);
                 throw new BusinessException("工单不存在");
             }
@@ -179,14 +181,14 @@ public class WorkOrderManageService {
             Integer oldAttachmentId = old.getAttachmentId();
             Integer newAttachmentId = workOrderDTO.getAttachmentId();
             //旧工单附件id是否与新工单附件id一致
-            if(!Objects.equals(oldAttachmentId, newAttachmentId)){
+            if (!Objects.equals(oldAttachmentId, newAttachmentId)) {
                 //不一致，如果旧工单附件id不为null，删除旧工单附件,并记录要删除的文件
-                if(oldAttachmentId != null){
+                if (oldAttachmentId != null) {
                     oldFilePathToDelete.add(attachmentService.getById(old.getAttachmentId()).getFilePath());
                     acceptItemService.removeById(old.getAttachmentId());
                 }
                 //新工单附件id不为null，更新新工单附件状态为使用中
-                if(newAttachmentId != null){
+                if (newAttachmentId != null) {
                     attachmentService.updateById(new WorkOrderAttachment().setId(newAttachmentId).setStatus(BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE));
                 } else {
                     //新工单附件为null，则更新工单中附件id为null
@@ -215,17 +217,15 @@ public class WorkOrderManageService {
                 updateLineResources(workOrderId, resourceList, dynamicList, username);
             }
 
-            //删除旧语音资源信息
-            voiceResourceService.remove(new UpdateWrapper<WorkOrderVoiceResource>().lambda().eq(WorkOrderVoiceResource::getBankId, voiceResourceDTO.getBankId()).or().eq(WorkOrderVoiceResource::getWorkOrderId, workOrderId));
-            // 保存工单语音资源信息
-            WorkOrderVoiceResource workOrderVoiceResource = BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class);
-            voiceResourceService.save(workOrderVoiceResource.setWorkOrderId(workOrderId));
-
-            // 保存局点档案语音资源信息（使用新对象）
-            WorkOrderVoiceResource bankVoiceResource = BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class);
-            voiceResourceService.save(bankVoiceResource
-                    .setBankId(workOrder.getBankId())
-                    .setWorkOrderId(0));
+            WorkOrderVoiceResource voiceResource = BeanUtil.toBean(voiceResourceDTO, WorkOrderVoiceResource.class);
+            //更新语音资源信息
+            UpdateWrapper<WorkOrderVoiceResource> workOrderVoiceResourceUpdateWrapper = new UpdateWrapper<>();
+            workOrderVoiceResourceUpdateWrapper.lambda()
+                    .eq(WorkOrderVoiceResource::getWorkOrderId, workOrderId);
+            voiceResourceService.update(voiceResource, workOrderVoiceResourceUpdateWrapper);
+            workOrderVoiceResourceUpdateWrapper.lambda().eq(WorkOrderVoiceResource::getBankId, workOrder.getBankId())
+                    .isNull(WorkOrderVoiceResource::getWorkOrderId);
+            voiceResourceService.update(voiceResource, workOrderVoiceResourceUpdateWrapper);
 
             // 5. 保存操作日志
             dynamicService.saveBatch(dynamicList);
@@ -265,14 +265,14 @@ public class WorkOrderManageService {
         attachment.setAttachmentType(fileType);
         attachment.setStatus(fileType.equals(BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_NORMAL) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE : BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_NOT_USE);
         attachmentService.save(attachment);
-        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setBankId(bankId).setAttachmentId(attachment.getId()).setOperateInfo(username + "上传了" +WorkOrderEnum.AttachmentType.getByCode(fileType).getDesc() + "：" + fileName));
+        dynamicService.save(new WorkOrderDynamic().setWorkOrderId(workOrderId).setBankId(bankId).setAttachmentId(attachment.getId()).setOperateInfo(username + "上传了" + WorkOrderEnum.AttachmentType.getByCode(fileType).getDesc() + "：" + fileName));
         return attachment.getId();
     }
 
     public WorkOrderDetailVO getWorkOrderDetail(Integer id) {
         //查询工单基本信息
         WorkOrder workOrder = workOrderService.getById(id);
-        if(workOrder == null){
+        if (workOrder == null) {
             log.error("工单不存在, id: {}", id);
             return null;
         }
@@ -280,7 +280,7 @@ public class WorkOrderManageService {
         //设置工单名称、银行名称、清单文件名称、负责人名称
         //查询银行相关信息
         BankInfoVo bank = bankInfoService.getBankInfo(new BankInfoDto().setId(workOrder.getBankId()));
-        if(bank == null){
+        if (bank == null) {
             log.error("银行不存在, id: {}", workOrder.getBankId());
             throw new BusinessException("银行不存在");
         }
@@ -298,14 +298,14 @@ public class WorkOrderManageService {
         workOrderDetailVO.setEngineerName(userMap.getOrDefault(workOrder.getEngineerId(), ""));
         //负责人名称
         workOrderDetailVO.setDirectorName(userMap.getOrDefault(workOrder.getDirectorId(), ""));
-        if(workOrder.getAttachmentId() != null){
+        if (workOrder.getAttachmentId() != null) {
             //设置原始清单文件名
             workOrderDetailVO.setOriginalFileName(attachmentService.getById(workOrder.getAttachmentId()).getFileName());
             workOrderDetailVO.setAttachmentName(bankName + "账号清单");
         }
         //版本信息
         List<ReleaseVersionEntity> releaseVersionEntities = releaseVersionService.listByIds(new HashSet<>(Arrays.asList(workOrder.getXxmVersionId(), workOrder.getQaVersionId(), workOrder.getAsrVersionId(), workOrder.getTtsVersionId())));
-        if(!releaseVersionEntities.isEmpty()){
+        if (!releaseVersionEntities.isEmpty()) {
             Map<Integer, String> map = releaseVersionEntities.stream().collect(Collectors.toMap(ReleaseVersionEntity::getId, ReleaseVersionEntity::getReleaseVersion));
             workOrderDetailVO.setXxmVersion(map.getOrDefault(workOrder.getXxmVersionId(), ""));
             workOrderDetailVO.setQaVersion(map.getOrDefault(workOrder.getQaVersionId(), ""));
@@ -319,20 +319,20 @@ public class WorkOrderManageService {
     public WorkOrderOtherVO getWorkOrderOtherInfo(Integer id) {
         WorkOrderOtherVO workOrderOtherVO = new WorkOrderOtherVO();
         //查询语音资源信息
-         WorkOrderVoiceResource voiceResource = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getWorkOrderId, id).one();
-         if (voiceResource != null){
-             workOrderOtherVO.setVoiceResourceVO(BeanUtil.toBean(voiceResource, WorkOrderVoiceResourceVO.class));
-         }
+        WorkOrderVoiceResource voiceResource = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getWorkOrderId, id).one();
+        if (voiceResource != null) {
+            workOrderOtherVO.setVoiceResourceVO(BeanUtil.toBean(voiceResource, WorkOrderVoiceResourceVO.class));
+        }
         //查询线路资源信息
         List<WorkOrderLineResource> lineResourceList = lineResourceService.lambdaQuery().eq(WorkOrderLineResource::getWorkOrderId, id).list();
-         if (CollectionUtils.isNotEmpty(lineResourceList)){
-             workOrderOtherVO.setLineResourceVOList(BeanUtil.copyToList(lineResourceList, WorkOrderLineResourceVO.class));
-         }
+        if (CollectionUtils.isNotEmpty(lineResourceList)) {
+            workOrderOtherVO.setLineResourceVOList(BeanUtil.copyToList(lineResourceList, WorkOrderLineResourceVO.class));
+        }
         //查询设备信息
         List<WorkOrderServerDevice> serverDeviceList = serverDeviceService.lambdaQuery().eq(WorkOrderServerDevice::getBankId, workOrderService.getById(id).getBankId()).list();
-         if (CollectionUtils.isNotEmpty(serverDeviceList)){
-             workOrderOtherVO.setServerDeviceVOList(BeanUtil.copyToList(serverDeviceList, WorkOrderServerDeviceVO.class));
-         }
+        if (CollectionUtils.isNotEmpty(serverDeviceList)) {
+            workOrderOtherVO.setServerDeviceVOList(BeanUtil.copyToList(serverDeviceList, WorkOrderServerDeviceVO.class));
+        }
         return workOrderOtherVO;
     }
 
@@ -345,13 +345,13 @@ public class WorkOrderManageService {
                 .eq(workOrderId != null, WorkOrderDynamic::getWorkOrderId, workOrderId)
                 .eq(bankId != null, WorkOrderDynamic::getBankId, bankId)
                 .page(pageQuery.toMpPage("operate_time", false));
-        return PageDTO.of(page,WorkOrderDynamicVO.class);
+        return PageDTO.of(page, WorkOrderDynamicVO.class);
     }
 
     public WorkOrderAttachment getAttachmentFilePath(Integer workOrderId, Integer fileType, Integer attachmentId) {
         if (attachmentId != null) {
             return attachmentService.getById(attachmentId);
-        }else {
+        } else {
             return attachmentService.lambdaQuery().eq(WorkOrderAttachment::getWorkOrderId, workOrderId)
                     .eq(WorkOrderAttachment::getAttachmentType, fileType)
                     .eq(WorkOrderAttachment::getStatus, BusinessConstants.WorkOrderAttachment.ATTACHMENT_STATUS_USE)
@@ -371,14 +371,14 @@ public class WorkOrderManageService {
                     .noneMatch(item -> BusinessConstants.Accept.ACCEPT_RESULT_NOT_PASS.equals(item.getItemResult()));
 
             WorkOrder workOrder = workOrderService.getById(acceptDTO.getWorkOrderId());
-            if(workOrder == null){
+            if (workOrder == null) {
                 throw new BusinessException("工单不存在");
             }
             Integer acceptType = acceptDTO.getAcceptType();
             if ((acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST) &&
-                            !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)) ||
+                    !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)) ||
                     (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT) &&
-                            !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY))){
+                            !workOrder.getStatus().equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY))) {
                 throw new BusinessException("工单状态异常：验收类型与工单状态不匹配");
             }
             //更新工单状态
@@ -389,7 +389,7 @@ public class WorkOrderManageService {
             boolean update = workOrderService.updateById(workOrder.setStatus(targetStatus)
                     .setUpdater(username)
                     .setDirectorId(directorId));
-            if(!update){
+            if (!update) {
                 throw new BusinessException("工单状态更新失败");
             }
             //保存验收单基本信息
@@ -416,25 +416,25 @@ public class WorkOrderManageService {
 
                 String wxUserId = null;
                 // 获取企业微信人员信息
-                if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_COMPLETED)){
+                if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_COMPLETED)) {
                     List<UserEntity> userInfoByIdList = userService.getUserInfoByIdList(Arrays.asList(directorId, workOrder.getCreatorId(),
                             BusinessConstants.WorkOrder.FIRST_DEPLOY_ORDER_DEFAULT_USER_ID,
                             BusinessConstants.WorkOrder.TEST_ORDER_DEFAULT_USER_ID));
                     wxUserId = generateWxUserIdStr(userInfoByIdList.stream().map(UserEntity::getWxUserId).collect(Collectors.toList()));
-                }else {
+                } else {
                     wxUserId = userService.getUserInfo(new UserDto().setId(directorId)).getWxUserId();
                 }
 
                 if (StringUtils.isNotBlank(wxUserId)) {
                     // 构建消息内容
-                    String content = generateWxMessageStr(currentStatus, targetStatus , bankName, orderNumber, acceptDTO.getOverallRemark());
+                    String content = generateWxMessageStr(currentStatus, targetStatus, bankName, orderNumber, acceptDTO.getOverallRemark());
                     // 发送消息
-                    if(StringUtils.isNotBlank(content)){
+                    if (StringUtils.isNotBlank(content)) {
                         asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, wxUserId, content, workOrder.getId());
-                    }else{
+                    } else {
                         log.error("企业微信消息内容为空");
                     }
-                }else{
+                } else {
                     log.error("企业微信人员信息为空");
                 }
             } catch (Exception e) {
@@ -449,13 +449,13 @@ public class WorkOrderManageService {
     }
 
     private Integer generateOrderStatus(boolean pass, Integer acceptType, Integer currentStatus, Integer isDeployTest) {
-        if(!pass){
+        if (!pass) {
             return currentStatus + 1;
-        }else {
-            if(isDeployTest == 0){
+        } else {
+            if (isDeployTest == 0) {
                 return BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY;
             }
-            if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
+            if (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)) {
                 return BusinessConstants.WorkOrder.ORDER_COMPLETED;
             }
             return currentStatus + 2;
@@ -463,10 +463,10 @@ public class WorkOrderManageService {
     }
 
     private Integer generateDirector(Integer acceptType, boolean pass, WorkOrder workOrder) {
-        if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST)){
+        if (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST)) {
             return workOrder.getEngineerId();
-        }else if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
-            return pass ? workOrder.getBankManagerId(): workOrder.getEngineerId();
+        } else if (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)) {
+            return pass ? workOrder.getBankManagerId() : workOrder.getEngineerId();
         }
         throw new BusinessException("未知的验收类型");
     }
@@ -474,11 +474,11 @@ public class WorkOrderManageService {
     private String generateDynamic(String username, Integer acceptType, boolean pass) {
         String isPass = pass ? "通过" : "不通过";
         String acceptString = null;
-        if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST)){
+        if (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST)) {
             acceptString = "在测试环境";
-        }else if(acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)){
+        } else if (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)) {
             acceptString = "在生产环境";
-        }else{
+        } else {
             throw new BusinessException("未知的验收类型");
         }
         return username + acceptString + "已验收，验收结果：" + isPass;
@@ -488,7 +488,7 @@ public class WorkOrderManageService {
     public boolean updateStatus(ExamRequest examRequest, String username) {
         //1.查找工单
         WorkOrder workOrder = workOrderService.getById(examRequest.getWorkOrderId());
-        if(workOrder == null){
+        if (workOrder == null) {
             throw new BusinessException("工单不存在");
         }
 
@@ -498,14 +498,14 @@ public class WorkOrderManageService {
         Integer targetStatus = examRequest.getTargetStatus();
 
         //如果工单为无需部署测试环境工单，则需跳过测试环境部署和验收阶段
-        if(workOrder.getIsDeployTest() == 0 && (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY)
+        if (workOrder.getIsDeployTest() == 0 && (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY)
                 || targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)
-                || targetStatus.equals(BusinessConstants.WorkOrder.ORDER_TEST_VERIFY_REJECTED))){
+                || targetStatus.equals(BusinessConstants.WorkOrder.ORDER_TEST_VERIFY_REJECTED))) {
             throw new BusinessException("工单为无需部署测试环境工单，请跳过测试环境部署和验收阶段");
         }
 
         //3.判断状态流转是否合法
-        if(!WorkOrderStatusRules.isValidTransition(currentStatus, targetStatus)){
+        if (!WorkOrderStatusRules.isValidTransition(currentStatus, targetStatus)) {
             throw new BusinessException("状态流转不合法：从" +
                     WorkOrderEnum.OrderStatus.getByCode(currentStatus).getDesc() +
                     "到" + WorkOrderEnum.OrderStatus.getByCode(targetStatus).getDesc());
@@ -517,20 +517,20 @@ public class WorkOrderManageService {
         String operateInfo = null;
 
         //设置实际部署时间及日志信息
-        if(Arrays.asList( BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY, BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY).contains(targetStatus)){
+        if (Arrays.asList(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY, BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY).contains(targetStatus)) {
             setDeployTime(workOrder, targetStatus, examRequest.getDeployTime());
             operateInfo = generateDeployInfo(targetStatus, examRequest, username);
-        }else {
+        } else {
             //生成操作日志信息
             operateInfo = generateOperateInfo(targetStatus, username, examRequest.getMessage());
         }
-        if(examRequest.getXxmVersionId() != null || examRequest.getQaVersionId() != null || examRequest.getAsrVersionId() != null || examRequest.getTtsVersionId() != null){
+        if (examRequest.getXxmVersionId() != null || examRequest.getQaVersionId() != null || examRequest.getAsrVersionId() != null || examRequest.getTtsVersionId() != null) {
             workOrder.setXxmVersionId(examRequest.getXxmVersionId())
                     .setQaVersionId(examRequest.getQaVersionId())
                     .setAsrVersionId(examRequest.getAsrVersionId())
                     .setTtsVersionId(examRequest.getTtsVersionId());
 
-            //更新局点档案中的版本信息
+            //更新局点档案中的语音信息
             // 先查询是否存在
             WorkOrderVoiceResource existing = voiceResourceService.lambdaQuery()
                     .eq(WorkOrderVoiceResource::getBankId, workOrder.getBankId())
@@ -568,15 +568,15 @@ public class WorkOrderManageService {
             // 获取工单编号
             String orderNumber = workOrder.getOrderNumber();
             // 获取负责人ID
-            Integer directId =targetStatus.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED) ? workOrder.getCreatorId() : workOrder.getDirectorId();
+            Integer directId = targetStatus.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED) ? workOrder.getCreatorId() : workOrder.getDirectorId();
             // 获取企业微信人员信息
             UserEntity director = userService.getUserInfo(new UserDto().setId(directId));
             if (director != null && StringUtils.isNotBlank(director.getWxUserId())) {
                 // 构建消息内容
-                String content = generateWxMessageStr(-1, targetStatus , bankName, orderNumber, examRequest.getMessage());
+                String content = generateWxMessageStr(-1, targetStatus, bankName, orderNumber, examRequest.getMessage());
                 // 发送消息
                 asyncWecomService.sendTextMessageAsync(WorkOrderEnum.OrderType.DEPLOY.getDesc(), bankName, director.getWxUserId(), content, workOrder.getId());
-            }else{
+            } else {
                 log.error("企业微信人员信息为空");
             }
         } catch (Exception e) {
@@ -587,37 +587,37 @@ public class WorkOrderManageService {
     }
 
     private String generateWxMessageStr(Integer currentStatus, Integer targetStatus, String bankName, String orderNumber, String message) {
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_APPROVAL)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_APPROVAL)) {
             return "您有一个" + bankName + "首次部署工单需要审批，请审批并安排工程人员；工单编号：" + orderNumber;
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED)) {
             return "您提交的" + bankName + "首次部署工单审批不通过，备注：" + message + "，工单编号：" + orderNumber;
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)) {
             return bankName + "首次部署工单需要您进行测试环境验收，请及时处理；工单编号" + orderNumber;
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY)) {
             return bankName + "首次部署工单需要您进行生产环境验收，请及时处理；工单编号" + orderNumber;
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY)) {
             return bankName + "首次部署工单，沙箱环境验收已通过，请在行内测试环境进行部署，工单编号" + orderNumber;
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY) && currentStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY) && currentStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_DEPLOY)) {
             return bankName + "首次部署工单，测试环境验收已通过，请在生产环境进行部署，工单编号" + orderNumber;
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY)) {
             return bankName + "首次部署工单，沙箱环境验收已通过，请在生产环境进行部署，工单编号" + orderNumber;
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_TEST_VERIFY_REJECTED)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_TEST_VERIFY_REJECTED)) {
             return bankName + "首次部署工单，测试环境验收未通过，备注" + message + "，请即使处理，工单编号" + orderNumber;
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PROD_VERIFY_REJECTED)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PROD_VERIFY_REJECTED)) {
             return bankName + "首次部署工单，生产环境验收未通过，备注" + message + "，请即使处理，工单编号" + orderNumber;
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_COMPLETED)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_COMPLETED)) {
             return bankName + "首次部署工单，已完成，请悉知，工单编号：" + orderNumber;
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_CANCELLED)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_CANCELLED)) {
             return bankName + "首次部署工单，已取消，请悉知，工单编号：" + orderNumber;
         }
         return null;
@@ -625,7 +625,7 @@ public class WorkOrderManageService {
 
     private Integer getfileType(Integer targetStatus) {
         return targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY) ? BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_TEST_DEPLOY :
-                        BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_PRODUCT_DEPLOY;
+                BusinessConstants.WorkOrderAttachment.ATTACHMENT_TYPE_PRODUCT_DEPLOY;
     }
 
     private String generateDeployInfo(Integer targetStatus, ExamRequest examRequest, String username) {
@@ -634,10 +634,10 @@ public class WorkOrderManageService {
     }
 
     private void setDeployTime(WorkOrder workOrder, Integer targetStatus, LocalDate deployTime) {
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY)) {
             workOrder.setTestDeployTime(deployTime);
         }
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_PENDING_PROD_VERIFY)) {
             workOrder.setProductDeployTime(deployTime);
         }
     }
@@ -653,7 +653,7 @@ public class WorkOrderManageService {
             return engineerId;
         }
         //审批不通过，默认负责人依然是车财德
-        if(targetStatus.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED)){
+        if (targetStatus.equals(BusinessConstants.WorkOrder.ORDER_APPROVAL_REJECTED)) {
             return BusinessConstants.WorkOrder.FIRST_DEPLOY_ORDER_DEFAULT_USER_ID;
         }
         //测试环境验收、生产环境验收返回银行运营经理
@@ -662,6 +662,7 @@ public class WorkOrderManageService {
 
     /**
      * 判断是否由工程人员负责
+     *
      * @param status 状态
      * @return 是否由工程人员负责
      */
@@ -688,24 +689,24 @@ public class WorkOrderManageService {
                 )
                 .eq(pageQuery.getBankId() != null, WorkOrder::getBankId, pageQuery.getBankId())
                 .eq(pageQuery.getType() != null, WorkOrder::getType, pageQuery.getType())
-                .in(CollectionUtils.isNotEmpty(pageQuery.getStatus()),WorkOrder::getStatus, pageQuery.getStatus())
+                .in(CollectionUtils.isNotEmpty(pageQuery.getStatus()), WorkOrder::getStatus, pageQuery.getStatus())
                 .eq(pageQuery.getDirectorId() != null, WorkOrder::getDirectorId, pageQuery.getDirectorId())
                 .page(pageQuery.toMpPage("update_time", false));
         List<WorkOrder> records = page.getRecords();
-        if(records.isEmpty()){
+        if (records.isEmpty()) {
             return PageDTO.empty(page);
         }
         //查询银行信息
         List<Integer> bankIdList = records.stream().map(WorkOrder::getBankId).distinct().collect(Collectors.toList());
         Map<Integer, String> bankMap = new HashMap<>(bankIdList.size());
-        if(!bankIdList.isEmpty()){
+        if (!bankIdList.isEmpty()) {
             List<BankInfoEntity> bankInfoEntities = bankInfoService.getBaseMapper().selectBatchIds(bankIdList);
             bankMap = bankInfoEntities.stream().collect(Collectors.toMap(BankInfoEntity::getId, BankInfoEntity::getBankName));
         }
         //查询用户信息
         List<Integer> userIdList = records.stream().map(WorkOrder::getDirectorId).distinct().collect(Collectors.toList());
         Map<Integer, String> userMap = new HashMap<>(userIdList.size());
-        if(!userIdList.isEmpty()){
+        if (!userIdList.isEmpty()) {
             List<UserEntity> userEntities = userService.getBaseMapper().selectBatchIds(userIdList);
             userMap = userEntities.stream().collect(Collectors.toMap(UserEntity::getId, UserEntity::getName));
         }
@@ -718,7 +719,7 @@ public class WorkOrderManageService {
             vo.setDirectorName(userMap1.getOrDefault(record.getDirectorId(), ""));
             return vo;
         }).collect(Collectors.toList());
-        return PageDTO.of(page,list);
+        return PageDTO.of(page, list);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -749,11 +750,12 @@ public class WorkOrderManageService {
     public AcceptVO getAcceptItems(Integer acceptFormId) {
         AcceptForm acceptForm = acceptFormService.getById(acceptFormId);
         List<AcceptItem> itemList = acceptItemService.lambdaQuery().eq(AcceptItem::getAcceptFormId, acceptFormId).list();
-        if(acceptForm == null || CollectionUtils.isEmpty(itemList)){
+        if (acceptForm == null || CollectionUtils.isEmpty(itemList)) {
             throw new BusinessException("验收单不存在");
         }
         return new AcceptVO().setAcceptItems(BeanUtil.copyToList(itemList, AcceptItemVO.class)).setOverallRemark(acceptForm.getOverallRemark());
     }
+
     private String generateWxUserIdStr(List<String> userIds) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < userIds.size(); i++) {
