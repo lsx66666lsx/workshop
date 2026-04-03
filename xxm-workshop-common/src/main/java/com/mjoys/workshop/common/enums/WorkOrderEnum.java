@@ -115,42 +115,33 @@ public class WorkOrderEnum {
         /**
          * 完成测试环境部署
          */
-        TEST_DEPLOY_FINISH(4, "完成测试环境部署"),
+        TEST_DEPLOY_FINISH(5, "完成测试环境部署"),
 
         /**
          * 完成生产环境部署
          */
-        PROD_DEPLOY_FINISH(5, "完成生产环境部署"),
+        PROD_DEPLOY_FINISH(8, "完成生产环境部署"),
 
-        /**
-         * 沙箱环境验收通过
-         */
-        SANDBOX_ACCEPT_PASS(6, "沙箱环境验收通过"),
-
-        /**
-         * 沙箱环境验收拒绝
-         */
-        SANDBOX_ACCEPT_REJECT(7, "沙箱环境验收拒绝"),
 
         /**
          * 测试环境验收通过
          */
-        TEST_ACCEPT_PASS(8, "测试环境验收通过"),
+        TEST_ACCEPT_PASS(7, "测试环境验收通过"),
 
         /**
          * 测试环境验收拒绝
          */
-        TEST_ACCEPT_REJECT(9, "测试环境验收拒绝"),
+        TEST_ACCEPT_REJECT(6, "测试环境验收拒绝"),
 
         /**
          * 生产环境验收通过
          */
-        PROD_ACCEPT_PASS(10, "生产环境验收通过"),
+        PROD_ACCEPT_PASS(1, "生产环境验收通过"),
 
         /**
          * 生产环境验收拒绝
          */
-        PROD_ACCEPT_REJECT(11, "生产环境验收拒绝");
+        PROD_ACCEPT_REJECT(9, "生产环境验收拒绝");
 
         private final Integer code;
         private final String desc;

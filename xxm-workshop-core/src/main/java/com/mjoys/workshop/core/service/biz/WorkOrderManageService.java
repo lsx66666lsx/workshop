@@ -522,7 +522,7 @@ public class WorkOrderManageService {
             operateInfo = generateDeployInfo(targetStatus, examRequest, username);
         } else {
             //生成操作日志信息
-            operateInfo = generateOperateInfo(targetStatus, username, examRequest.getMessage());
+            operateInfo = generateOperateInfo(currentStatus, targetStatus, username, examRequest.getMessage());
         }
         if (examRequest.getXxmVersionId() != null || examRequest.getQaVersionId() != null || examRequest.getAsrVersionId() != null || examRequest.getTtsVersionId() != null) {
             workOrder.setXxmVersionId(examRequest.getXxmVersionId())
@@ -672,8 +672,11 @@ public class WorkOrderManageService {
     }
 
 
-    private String generateOperateInfo(Integer targetStatus, String username, String message) {
+    private String generateOperateInfo(Integer currentStatus, Integer targetStatus, String username, String message) {
         try {
+            if(currentStatus == 2 && targetStatus == 7){
+                return username + "审批通过了工单，审批意见：" + message;
+            }
             return username + WorkOrderEnum.WorkOrderOperateInfo.getByCode(targetStatus).getDesc() + message;
         } catch (Exception e) {
             throw new BusinessException("工单状态不合法");
