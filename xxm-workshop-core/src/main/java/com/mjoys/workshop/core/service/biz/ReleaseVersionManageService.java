@@ -1,5 +1,7 @@
 package com.mjoys.workshop.core.service.biz;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.mjoys.workshop.common.constants.BusinessConstants;
 import com.mjoys.workshop.core.dto.ReleaseVersionAcceptDTO;
 import com.mjoys.workshop.core.dto.ReleaseVersionDto;
@@ -9,6 +11,7 @@ import com.mjoys.workshop.core.entity.AcceptItem;
 import com.mjoys.workshop.core.entity.ReleaseVersionEntity;
 import com.mjoys.workshop.core.service.db.*;
 import com.mjoys.workshop.core.vo.ReleaseVersionVo;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,9 +93,14 @@ public class ReleaseVersionManageService {
         Boolean a = releaseVersionService.delReleaseVersion(id);
         return a;
     }
-    public Long releaseVersionCount() {
-        return releaseVersionService.count();
+    public Long releaseVersionCount(ReleaseVersionDto releaseVersionDto) {
+        LambdaQueryWrapper<ReleaseVersionEntity> wrapper = new LambdaQueryWrapper<ReleaseVersionEntity>().eq(!Strings.isBlank(releaseVersionDto.getReleaseVersion()), ReleaseVersionEntity::getReleaseVersion, releaseVersionDto.getReleaseVersion())
+                .eq(!Strings.isBlank(releaseVersionDto.getVersionInfo()),ReleaseVersionEntity::getVersionInfo,releaseVersionDto.getVersionInfo())
+                .eq(releaseVersionDto.getReleaseVersionModule() != null, ReleaseVersionEntity::getReleaseVersionModule, releaseVersionDto.getReleaseVersionModule());
+        return releaseVersionService.count(wrapper);
     }
+
+
 
     public List<ReleaseVersionVo> getReleaseVersionInfo() {
         List<ReleaseVersionEntity> list = releaseVersionService.getReleaseVersionInfo();
