@@ -452,13 +452,13 @@ public class WorkOrderManageService {
         if (!pass) {
             return currentStatus + 1;
         } else {
-            if (isDeployTest == 0 && currentStatus == BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY) {
+            if (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_TEST)) {
                 return BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY;
             }
             if (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)) {
                 return BusinessConstants.WorkOrder.ORDER_COMPLETED;
             }
-            return currentStatus + 2;
+            throw new BusinessException("未知的验收类型");
         }
     }
 
