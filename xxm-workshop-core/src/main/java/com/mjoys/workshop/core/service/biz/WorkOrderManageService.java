@@ -537,21 +537,22 @@ public class WorkOrderManageService {
                     .isNull(WorkOrderVoiceResource::getWorkOrderId)
                     .one();
 
-            WorkOrderVoiceResource entity = new WorkOrderVoiceResource()
-                    .setXxmVersionId(examRequest.getXxmVersionId())
-                    .setQaVersionId(examRequest.getQaVersionId())
-                    .setAsrVersionId(examRequest.getAsrVersionId())
-                    .setTtsVersionId(examRequest.getTtsVersionId());
-
             if (existing != null) {
                 // 更新
-                entity.setId(existing.getId());
-                voiceResourceService.updateById(entity);
-            } else {
-                // 新增
-                voiceResourceService.save(entity
-                        .setBankId(workOrder.getBankId()));
+                voiceResourceService.updateById(existing.setXxmVersionId(examRequest.getXxmVersionId())
+                        .setQaVersionId(examRequest.getQaVersionId())
+                        .setAsrVersionId(examRequest.getAsrVersionId())
+                        .setTtsVersionId(examRequest.getTtsVersionId()));
             }
+            UpdateWrapper<WorkOrderVoiceResource> updateWrapper = new UpdateWrapper<>();
+            updateWrapper.lambda()
+                    .eq(WorkOrderVoiceResource::getBankId, workOrder.getBankId())
+                    .eq(WorkOrderVoiceResource::getWorkOrderId, workOrder.getId())
+                    .set(WorkOrderVoiceResource::getXxmVersionId, examRequest.getXxmVersionId())
+                    .set(WorkOrderVoiceResource::getQaVersionId, examRequest.getQaVersionId())
+                    .set(WorkOrderVoiceResource::getAsrVersionId, examRequest.getAsrVersionId())
+                    .set(WorkOrderVoiceResource::getTtsVersionId, examRequest.getTtsVersionId());
+            voiceResourceService.update(updateWrapper);
         }
         workOrderService.updateById(workOrder
                 .setStatus(targetStatus)
