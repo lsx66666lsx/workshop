@@ -113,7 +113,7 @@ public class WorkOrderManageService {
 
             WorkOrderVoiceResource bankResource = voiceResourceService.lambdaQuery().eq(WorkOrderVoiceResource::getBankId, voiceResource.getBankId()).isNull(WorkOrderVoiceResource::getWorkOrderId).one();
             if (bankResource != null) {
-                voiceResourceService.updateById(voiceResource.setId(bankResource.getId()));
+                voiceResourceService.updateById(voiceResource.setId(bankResource.getId()).setWorkOrderId(null));
             } else {
                 voiceResourceService.save(voiceResource.setBankId(bankId).setWorkOrderId(null).setId(null));
             }
