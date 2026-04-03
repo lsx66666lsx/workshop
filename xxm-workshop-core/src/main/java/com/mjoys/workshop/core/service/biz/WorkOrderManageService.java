@@ -452,7 +452,7 @@ public class WorkOrderManageService {
         if (!pass) {
             return currentStatus + 1;
         } else {
-            if (isDeployTest == 0) {
+            if (isDeployTest == 0 && currentStatus == BusinessConstants.WorkOrder.ORDER_PENDING_TEST_VERIFY) {
                 return BusinessConstants.WorkOrder.ORDER_PENDING_PROD_DEPLOY;
             }
             if (acceptType.equals(BusinessConstants.Accept.ACCEPT_TYPE_PRODUCT)) {
